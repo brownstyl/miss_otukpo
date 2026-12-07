@@ -1,6 +1,6 @@
 # Miss Otukpo — Pages and User Flows
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > Access levels: **Public** (anyone), **Contestant** (mock signed-in contestant), **Admin** (mock signed-in admin). Guards live in `src/app/router.tsx`.
 
 ## 1. Route map

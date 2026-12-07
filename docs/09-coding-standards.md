@@ -1,6 +1,6 @@
 # Miss Otukpo — Coding Standards
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > These rules are non-negotiable for every phase.
 
 ## 1. Language and type safety

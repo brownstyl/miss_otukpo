@@ -1,6 +1,6 @@
 # Miss Otukpo — Architecture
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > Layer rule: **UI → feature hooks → (services → mock data) and (stores for state)**. Business rules live in `domain/` and never import React. **Only feature hooks may call services.** Components, pages, and stores must not import services.
 
 ## 1. Architectural goals

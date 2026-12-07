@@ -1,6 +1,6 @@
 # Miss Otukpo — Product Requirements
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > Priority key: **MUST** = required for the demo; **SHOULD** = valuable if time allows; **COULD** = nice to have.
 
 ## 1. Visitor stories
