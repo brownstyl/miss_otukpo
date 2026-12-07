@@ -414,5 +414,6 @@ Derived views are computed in domain selectors or hooks; they are never stored t
 | `miss-otukpo:v1:news` | `NewsPost[]` |
 | `miss-otukpo:v1:founder` | `FounderProfile` |
 | `miss-otukpo:v1:audit` | `AuditLogEntry[]` |
+| `miss-otukpo:v1:drawSeeds` | `Record<EditionId, number>` — committed seeds held privately until the draw reveals them |
 | `miss-otukpo:v1:session` | `{ userId, role, isDemo }` |
 | `miss-otukpo:v1:demo` | Demo panel state |

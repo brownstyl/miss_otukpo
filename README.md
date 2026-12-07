@@ -2,7 +2,7 @@
 
 **One permanent online home for the Miss Otukpo pageant:** meet the contestants, vote, follow the season, and see past winners.
 
-> **Status: Phase 1 complete (foundation).** The application scaffold, design tokens, public layout shell, UI primitives, and `/dev/styleguide` are in place. Public pages, contestant tools, and admin screens arrive in Phases 3–5.
+> **Status: Phase 2 complete (domain + mock services).** The application scaffold, design tokens, public layout shell, UI primitives, `/dev/styleguide`, pure business rules, mock service layer, Zustand stores, seed data, and rule/service tests are in place (47 tests passing). Public pages, contestant tools, and admin screens arrive in Phases 3–5.
 >
 > **All names, photos, contestants, winners, and founder details in this project are sample data or placeholders.** Nothing here is real pageant content until the organisers supply it.
 
@@ -112,7 +112,7 @@ All specifications live in [`docs/`](docs/):
 |---|---|---|
 | 0 | Documentation and product contract | Complete, approved |
 | 1 | Project scaffold and design system | Complete |
-| 2 | Domain rules, mock services, unit tests | Not started |
+| 2 | Domain rules, mock services, unit tests | Complete |
 | 3 | Public site | Not started |
 | 4 | Contestant area | Not started |
 | 5 | Admin area | Not started |
