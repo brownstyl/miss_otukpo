@@ -1,0 +1,204 @@
+# Miss Otukpo — Architecture
+
+> Phase 0 contract · Last updated: 2026-12-06
+> Layer rule: **UI → feature hooks → (services → mock data) and (stores for state)**. Business rules live in `domain/` and never import React. **Only feature hooks may call services.** Components, pages, and stores must not import services.
+
+## 1. Architectural goals
+
+1. Make the prototype feel like a real product while using only browser storage.
+2. Isolate all mock persistence behind a service layer with the same shape a real API would have.
+3. Keep business rules pure, deterministic, and testable without React or a browser.
+4. Prevent UI and data concerns from leaking into each other.
+5. Make the later swap to a real backend mechanical, not a rewrite.
+
+## 2. Layers
+
+| Layer | Location | Responsibility | May import |
+|---|---|---|---|
+| Pages | `src/pages` | Thin route components; compose features and layouts | `features`, `app`, `components/layout` |
+| Features | `src/features/*` | Screens, feature components, hooks, schemas | `components`, `store`, `services`, `domain`, `lib`, `types` |
+| UI primitives | `src/components/ui` | Generic accessible components | `lib` only (no features, stores, services) |
+| Layout | `src/components/layout` | Header, footer, page shells, nav | `components/ui`, `lib`, `store` (session display only) |
+| Hooks | inside features | Orchestration: call services, update stores, expose view state | `services`, `store`, `domain`, `lib` |
+| Stores | `src/store` | State and state actions only; never performs I/O | `domain` (selectors), `types`, `lib` — **never `services`** |
+| Services | `src/services` | Mock API: promises, latency, validation, persistence | `domain`, `lib`, `mocks`, `types` |
+| Domain | `src/domain` | Pure rules: draw, voting eligibility, threshold, refunds, winner, state machine | `lib` (pure helpers), `types` only |
+| Lib | `src/lib` | Dates, IDs, seeded RNG, phone normalization/hash, share links, formatting | `types` only |
+| Mocks | `src/mocks` | Seed data and demo fixtures | `types`, `lib` |
+
+**Hard rules**
+
+- `domain/` imports nothing from React, stores, services, or the DOM.
+- `components/ui/` imports nothing from `features/`, `store/`, or `services/`.
+- No component imports a service module. Data enters through hooks.
+- **Only feature hooks import and call services.** Stores expose state and setters; they never import or call services.
+- Stores do not import components.
+- Services own localStorage. Domain never touches persistence.
+
+## 3. Data-flow diagram
+
+```mermaid
+flowchart TD
+    subgraph UI["UI layer"]
+        P[Pages] --> F[Feature components]
+        F --> C[components/ui]
+    end
+
+    subgraph ORCH["Orchestration"]
+        H[Feature hooks]
+    end
+
+    subgraph STATE["Client state"]
+        S[Zustand stores<br/>one per domain]
+    end
+
+    subgraph API["Mock service layer<br/>Promise + 300–600 ms"]
+        SV[auth · editions · registrations<br/>voting · content · admin]
+    end
+
+    subgraph RULES["Pure domain"]
+        D[draw · voting · threshold<br/>refunds · winner · state machine]
+    end
+
+    subgraph DATA["Persistence"]
+        LS[(localStorage<br/>miss-otukpo:v1)]
+    end
+
+    L[lib: seeded RNG · hashing · dates]
+
+    P --> H
+    H --> S
+    H --> SV
+    SV --> D
+    SV --> LS
+    D --> L
+    H --> D
+
+    style UI fill:#0b3d2e,color:#faf7f0
+    style ORCH fill:#145241,color:#faf7f0
+    style STATE fill:#1d6652,color:#faf7f0
+    style API fill:#c9a227,color:#14201b
+    style RULES fill:#e8d48a,color:#14201b
+    style DATA fill:#faf7f0,color:#14201b
+```
+
+### Read path
+
+1. A page renders a feature screen.
+2. The feature hook calls a service function (fetch) or reads existing state from a store.
+3. The service simulates latency, reads localStorage, validates shape, and returns typed data.
+4. The hook writes the result into the relevant store and exposes it to the component.
+5. Components render state only; no business logic in JSX. Stores never call services.
+
+### Write path
+
+1. A form validates with Zod and calls a hook action.
+2. The hook calls the service; the service applies domain rules and persists.
+3. On success the hook refreshes store state and shows a toast.
+4. On failure the hook surfaces a typed error message; state is unchanged.
+
+## 4. Service layer contract
+
+Every service function:
+
+- returns a `Promise`,
+- resolves after a randomized 300–600 ms delay (`delay()` helper),
+- throws a typed `AppError` for expected failures,
+- reads/writes only through the `storage` wrapper,
+- applies domain rules before persisting,
+- returns plain typed objects, never browser-specific objects.
+
+Example shape:
+
+```ts
+// services/registrationService.ts (shape only; implemented in Phase 2)
+export async function registerForEdition(input: RegisterInput): Promise<Registration>
+export async function listRegistrationsForEdition(editionId: EditionId): Promise<Registration[]>
+export async function getMyRegistration(editionId: EditionId): Promise<Registration | null>
+```
+
+### Replacing the mock with a real API
+
+- Keep function signatures and returned types unchanged.
+- Replace the body with `fetch`/HTTP calls, mapping HTTP errors to `AppError`.
+- Delete only the `delay()` and localStorage calls.
+- Move domain enforcement to the server; keep the same rules in `domain/` for client-side preview and tests.
+- Introduce an `apiClient` in `services/http/` later; UI and stores require no changes.
+
+## 5. State design (Zustand, one store per domain)
+
+| Store | Holds | Notes |
+|---|---|---|
+| `authStore` | session user, role, login/logout state | mock session persisted |
+| `editionStore` | current edition, editions list, phase | public + admin read |
+| `registrationStore` | my registrations, admin registration lists, filters | no payment card data |
+| `votingStore` | OTP challenge state, verified voter, my votes, leaderboard | never full phone numbers |
+| `contentStore` | news posts, founder profile | admin editing flags |
+| `adminStore` | draw result, threshold preview, audit entries, demo controls | admin-only actions |
+| `uiStore` | toasts, modals, demo panel open state | ephemeral |
+
+Stores never contain React components and never call services. Cross-store coordination and all service calls happen in feature hooks.
+
+## 6. Business rules placement
+
+| Rule | Module |
+|---|---|
+| Registration lifecycle, withdrawal, disqualification | `domain/registrationStateMachine.ts` |
+| Seeded random draw | `domain/draw.ts` |
+| Draw seed commitment and verification | `lib/hash.ts` + `domain/draw.ts` |
+| Vote eligibility (both modes) | `domain/voting.ts` |
+| Vote invalidation and valid-vote counting | `domain/voting.ts` |
+| Threshold elimination and carry-over | `domain/threshold.ts` |
+| Refund assignment | `domain/refunds.ts` |
+| Winner calculation and tie handling | `domain/winner.ts` |
+
+All are pure functions with explicit inputs and outputs; tests live in `tests/domain/`. The seed is generated by `lib` with `crypto.getRandomValues`, its SHA-256 commitment is published before registration closes, and the revealed seed is verified before the pure draw function runs.
+
+## 7. Persistence
+
+- Single namespace: `miss-otukpo:v1:<domain>`.
+- A `schemaVersion` field enables future migrations; on mismatch the app offers demo reset.
+- Seed data is written once on first boot if storage is empty.
+- `resetDemoData()` clears the namespace and reseeds.
+- All reads parse defensively; malformed data falls back to seed with a visible warning.
+- localStorage is per browser and not shared between devices; this is a demo constraint.
+
+## 8. Errors and latency
+
+- `AppError` carries `code`, friendly `message`, and optional `details`.
+- Expected codes include: `AUTH_INVALID`, `EMAIL_TAKEN`, `REGISTRATION_CLOSED`, `ALREADY_REGISTERED`, `VOTING_CLOSED`, `ALREADY_VOTED`, `DRAW_NOT_ALLOWED`, `THRESHOLD_NOT_READY`, `NOT_FOUND`.
+- Hooks convert errors into inline form errors or toasts.
+- Randomized latency makes skeletons and disabled states demonstrable.
+- A mock failure toggle in the Demo Control Panel forces the next request to fail so error states can be shown.
+
+## 9. Demo mode
+
+- A floating Demo Control Panel (Phase 6) is part of the UI, gated visually as demo-only.
+- It can switch role, jump edition phases, add fake votes, inject errors, and reset data.
+- Demo actions call the same hooks and services as normal flows where possible, so the demo cannot drift from real behavior; phase jumps load a consistent scenario snapshot (see `08-mock-data.md`).
+- The current role is stored in `authStore` with a `isDemo` flag; guards still apply.
+
+## 10. Security and privacy notes (prototype)
+
+- Phone verification is simulated; OTP `123456` is accepted by design.
+- Phone values are normalized and hashed with SHA-256 plus a per-install salt; only the last four digits are stored in clear.
+- The salt and hash exist in localStorage and are not a production security boundary.
+- Votes are append-only in the service layer; no update/delete APIs are exposed.
+- No real payments, no card fields, no personal data beyond sample content.
+- In production: server-side hashing, OTP rate limiting, provider verification, and audit storage belong on the backend.
+
+## 11. Library decisions
+
+| Library | Why |
+|---|---|
+| React 18 + TypeScript | Required stack; component model and strict typing |
+| Vite | Fast dev server and simple static build |
+| React Router v6 | Nested layouts for public, contestant, and admin areas |
+| Tailwind CSS + tokens | Speed with a small token layer for brand consistency |
+| Zustand | Minimal, typed stores with one per domain |
+| React Hook Form + Zod | Low-rerender forms with one schema shared by validation and types |
+| Framer Motion | Restrained page and list animation; honors reduced motion |
+| lucide-react | Consistent, accessible icon set |
+| Vitest + React Testing Library | Unit tests for domain rules and key UI behavior |
+
+No other major libraries are permitted without documenting the reason in this file first.
