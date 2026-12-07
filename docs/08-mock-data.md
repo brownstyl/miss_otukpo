@@ -34,12 +34,13 @@ Passwords are mock hashes only; a real backend owns authentication. Seeded sessi
 | Finalist target (N) | 10 |
 | Minimum votes | 20 |
 | Voting mode | `per_edition` |
+| Self-voting mode | `block_own_entry` (placeholder default) |
 | Draw transparency | `committed_hash` (placeholder default) |
 | No-qualifier resolution | `extend_voting` (placeholder default) |
 | Carried-over fee | `pay_again` (placeholder default) |
 | Threshold-drop refund | `full_refund` (placeholder default) |
 
-The Demo Control Panel changes phases by loading one of the **four complete snapshots** below. A jump resets data to that snapshot, with confirmation, and logs `demo.phase_jump`; it never combines outcomes from different phases. The default seed and reset both load **Snapshot C — Voting**.
+The Demo Control Panel changes phases by loading one of the **four complete snapshots** below. A jump resets data to that snapshot, writes the snapshot's registration/voting/contest dates so they are consistent with the target phase, and logs `demo.phase_jump`. Dates remain authoritative; the jump never fabricates a draw into a registration-phase snapshot or leaves a pending draw next to a completed one. The default seed and reset both load **Snapshot C — Voting**.
 
 All windows are relative to first boot so the seeded phase is always valid. The registration window is **6 weeks** (matching the default) and the voting window is **3 weeks**.
 
@@ -207,7 +208,7 @@ Bodies are 2–4 short Markdown paragraphs of generic pageant copy with no real 
 
 - Role: Visitor.
 - Phase: Voting (Snapshot C).
-- **Phase jump** loads the selected complete snapshot (Registration Open / Registration Closed / Voting / Results), with a confirmation because it resets data; logs `demo.phase_jump`. It does not fabricate a draw into a registration-phase snapshot or leave a pending draw next to a completed one.
+- **Phase jump** loads the selected complete snapshot (Registration Open / Registration Closed / Voting / Results), writes that snapshot's consistent dates, resets data with confirmation, and logs `demo.phase_jump`. Dates are authoritative and always match the target phase; it does not fabricate a draw into a registration-phase snapshot or leave a pending draw next to a completed one.
 - Fake vote button adds one valid vote to a random eligible finalist and logs a demo action.
 - "Force next request to fail" is off.
 - "Use fixed draw seed" is on with seed `20270320` for reproducible snapshots; normal flows use a crypto-random seed.
