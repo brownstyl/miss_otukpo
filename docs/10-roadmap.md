@@ -71,14 +71,14 @@ These must be answered by the business owner. The "prototype default" exists onl
 | 7 | **Number of finalists (N)** | 5 / 10 / 15 / other | 10 | Draw size, contest format, production cost |
 | 8 | **Registration window** | 6 weeks / 4 weeks / 2 weeks / fixed dates | 6 weeks (dates TBC) | Campaign planning |
 | 9 | **Voting duration** | 1 / 2 / 3 / 4 weeks | 3 weeks | Fairness and urgency |
-| 10 | **Eligibility** | Age, gender, residency/connection to Otukpo, consent for minors | 18+, female, connection to Otukpo; minors not permitted (placeholder) | Defines who may enter; needs legal review and consent handling |
+| 10 | **Eligibility** | Age, gender, residency/connection to Otukpo, consent and guardian rules for minors | 18+, female, connection to Otukpo; minors require guardian consent if allowed (placeholder, pending confirmation) | Defines who may enter; needs legal review and consent handling |
 | 11 | **Brand colours and logo** | Use proposed deep green + gold + ivory / supply brand assets | Proposed palette; placeholder wordmark | Public identity |
 | 12 | **Contest night** | Date and venue | Set by the boss (date TBC; venue TBC) | Countdown and edition page |
 | 13 | **Voided-edition refunds** | Full / partial / none | Full refund (mock) | Financial exposure if an edition is cancelled |
 | 14 | **Public vote counts** | Show live counts and leaderboard / show ranks only / hide until results | Show live counts and leaderboard | Engagement vs. privacy and strategy |
 | 15 | **Admin accounts** | Single admin / multiple admins with roles | Single admin | Operational safety and accountability |
 | 16 | **Draw transparency** | (a) seed hash committed before registration closes, revealed at draw / (b) live public draw / (c) admin-run with audit only | (a) committed hash | Public trust in finalist selection |
-| 17 | **Self-voting** | Allowed / not allowed / allowed with limits | **PENDING — no rule enforced in the prototype** | Fairness and campaign dynamics |
+| 17 | **Self-voting** | Allowed / blocked for her own entry / blocked entirely | Blocked for her own entry (placeholder default; final answer pending) | Fairness and campaign dynamics |
 | 18 | **Refund for withdrawn/disqualified registrations** | Full / partial / none / case-by-case | No automatic refund; "policy pending" | Fairness and financial exposure |
 | 19 | **SMS cost per OTP** | Business absorbs / voter pays / bundled into fee / other | Not modeled — OTP is mocked at no cost | Unit economics of phone-verified voting |
 | 20 | **Community or comments feature** | Build / not needed / later | **PENDING — not built in the prototype** | Scope, moderation burden, engagement |
@@ -101,7 +101,7 @@ If the boss does not answer, the prototype proceeds with these assumptions, each
 4. Voting window: **three weeks**.
 5. Contest date: **set by the boss**; the demo seed uses a relative date.
 6. Timezone **Africa/Lagos (WAT)**; currency **NGN**; language **English**.
-7. Eligibility: **18+, female, with a connection to Otukpo** — placeholder pending confirmation and legal review; minors are not permitted and consent requirements are unresolved.
+7. Eligibility: **18+, female, with a connection to Otukpo** — placeholder pending confirmation and legal review; if minors are allowed, guardian consent rules must be defined.
 8. One **admin** account; contestant accounts are self-service.
 9. Default vote mode: **one vote per phone per edition**.
 10. Default no-qualifier behaviour: **extend voting** (requires admin confirmation).
@@ -113,8 +113,8 @@ If the boss does not answer, the prototype proceeds with these assumptions, each
 16. All content is **sample data**; founder and history use bracketed placeholders.
 17. The demo runs entirely in the browser with localStorage; no server is required.
 18. Draw transparency uses the **committed hash** mode; overrides are capped at one per edition.
-19. Self-voting, withdrawn/disqualified refunds, SMS cost, and community/comments remain **pending**; the prototype enforces no rule for self-voting and processes no automatic refund for withdrawals/disqualifications.
-20. Votes are append-only but may be **marked invalid** by an admin with a logged reason; invalid votes are excluded from all counts.
+19. Self-voting defaults to **blocked for her own entry**; withdrawn/disqualified refunds, SMS cost, and community/comments remain open decisions.
+20. Votes are append-only but may be **marked invalid** by an admin with a logged reason; invalid votes are excluded from all counts, leaderboards, and winner calculation.
 
 ## 5. Decision log
 
@@ -122,7 +122,7 @@ If the boss does not answer, the prototype proceeds with these assumptions, each
 |---|---|---|---|
 | 2026-12-06 | Phase 0 contract drafted | Engineering | Awaiting review |
 | 2026-12-07 | Review updates: draw transparency/override cap, withdrawals/disqualifications, vote invalidation, service-access rule, seed consistency, pending decisions | Engineering | Awaiting review |
-| — | Open decisions 1–20 | Business owner | Open (pending: 10 eligibility confirmation, 17 self-voting, 20 community/comments) |
+| — | Open decisions 1–20 | Business owner | Open (self-voting has a prototype default, not a final answer) |
 
 Update this log whenever the boss answers an open decision; then update `06-business-rules.md`, seed data, and UI copy together.
 
