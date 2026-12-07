@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { buttonVariants } from "@/components/ui/buttonVariants";
 import { Container } from "@/components/layout/Container";
+import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
 import { cn } from "@/lib/cn";
 
@@ -29,6 +30,10 @@ export function SiteHeader() {
   const isOpen = useUiStore((state) => state.isMobileNavOpen);
   const toggle = useUiStore((state) => state.toggleMobileNav);
   const close = useUiStore((state) => state.closeMobileNav);
+  const role = useAuthStore((state) => state.role);
+  const isHydrated = useAuthStore((state) => state.isHydrated);
+  const accountTo = role === "contestant" ? "/me" : role === "admin" ? "/admin" : "/auth/login";
+  const accountLabel = role === "contestant" ? "My account" : role === "admin" ? "Admin" : "Log in";
 
   useEffect(() => {
     close();
@@ -74,6 +79,14 @@ export function SiteHeader() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {isHydrated ? (
+              <Link
+                to={accountTo}
+                className="hidden rounded-full px-3 py-2 text-sm font-semibold text-forest-800 transition-colors hover:text-forest-900 sm:inline-flex"
+              >
+                {accountLabel}
+              </Link>
+            ) : null}
             <Link
               to="/contestants"
               className={buttonVariants({ variant: "accent", size: "sm", className: "max-sm:hidden" })}
@@ -128,6 +141,15 @@ export function SiteHeader() {
             >
               Vote now
             </Link>
+            {isHydrated ? (
+              <Link
+                to={accountTo}
+                onClick={close}
+                className="rounded-control px-3 py-2.5 text-sm font-semibold text-forest-800 hover:bg-forest-100"
+              >
+                {accountLabel}
+              </Link>
+            ) : null}
           </Container>
         </nav>
       ) : null}
