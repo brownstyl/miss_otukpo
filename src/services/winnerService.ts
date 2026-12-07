@@ -9,6 +9,16 @@ import { appendAudit } from "@/services/auditService";
 import { finalistCandidates, thresholdAlreadyConfirmed } from "@/services/resultsHelpers";
 import { readJson, storageKeys, writeJson } from "@/services/storage";
 
+export async function getWinnerForEdition(editionId: string): Promise<Winner | null> {
+  ensureSeeded();
+  await delay();
+  return (
+    readJson<Winner[]>(storageKeys.winners, []).find(
+      (winner) => winner.editionId === editionId,
+    ) ?? null
+  );
+}
+
 export async function previewWinner(editionId: string) {
   ensureSeeded();
   await delay();

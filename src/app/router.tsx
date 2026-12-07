@@ -3,9 +3,12 @@ import { AdminLayout } from "@/app/AdminLayout";
 import { AppShell } from "@/app/AppShell";
 import { ContestantLayout } from "@/app/ContestantLayout";
 import { RequireAdmin, RequireContestant } from "@/app/guards";
+import { AdminAuditPage } from "@/pages/AdminAuditPage";
+import { AdminContentPage } from "@/pages/AdminContentPage";
 import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
+import { AdminEditionPage } from "@/pages/AdminEditionPage";
 import { AdminRegistrationsPage } from "@/pages/AdminRegistrationsPage";
-import { ComingSoonPage } from "@/pages/ComingSoonPage";
+import { AdminVotingPage } from "@/pages/AdminVotingPage";
 import { ContestantDashboardPage } from "@/pages/ContestantDashboardPage";
 import { ContestantProfilePage } from "@/pages/ContestantProfilePage";
 import { ContestantsPage } from "@/pages/ContestantsPage";
@@ -59,10 +62,10 @@ export const router = createBrowserRouter([
             children: [
               { path: "admin", element: <AdminDashboardPage /> },
               { path: "admin/registrations", element: <AdminRegistrationsPage /> },
-              { path: "admin/edition", element: <ComingSoonPage /> },
-              { path: "admin/voting", element: <ComingSoonPage /> },
-              { path: "admin/content", element: <ComingSoonPage /> },
-              { path: "admin/audit", element: <ComingSoonPage /> },
+              { path: "admin/edition", element: <AdminEditionPage /> },
+              { path: "admin/voting", element: <AdminVotingPage /> },
+              { path: "admin/content", element: <AdminContentPage /> },
+              { path: "admin/audit", element: <AdminAuditPage /> },
             ],
           },
         ],

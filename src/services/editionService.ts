@@ -18,7 +18,11 @@ export function votingIsOpen(edition: Edition, now = nowIso()): boolean {
   return edition.status === "voting_open" && isWithinWindow(now, edition.votingOpensAt, edition.votingClosesAt);
 }
 
-function assertValidEdition(edition: Edition): void {
+function assertValidEdition(edition: Edition, previous?: Edition): void {
+  const currentYear = new Date().getFullYear();
+  if (edition.year < currentYear) {
+    throw new AppError("INVALID_INPUT", "Edition year cannot be in the past.");
+  }
   if (!Number.isInteger(edition.finalistTarget) || edition.finalistTarget < 1) {
     throw new AppError("INVALID_INPUT", "The finalist target must be at least one.");
   }
@@ -28,13 +32,21 @@ function assertValidEdition(edition: Edition): void {
   if (!Number.isInteger(edition.registrationFeeMinor) || edition.registrationFeeMinor < 0) {
     throw new AppError("INVALID_INPUT", "The registration fee cannot be negative.");
   }
-  const dates = [
-    edition.registrationOpensAt,
-    edition.registrationClosesAt,
-    edition.votingOpensAt,
-    edition.votingClosesAt,
-    edition.contestDate,
-  ];
+  const dateFields = [
+    "registrationOpensAt",
+    "registrationClosesAt",
+    "votingOpensAt",
+    "votingClosesAt",
+    "contestDate",
+  ] as const;
+  const dateLabels: Record<(typeof dateFields)[number], string> = {
+    registrationOpensAt: "registration open date",
+    registrationClosesAt: "registration close date",
+    votingOpensAt: "voting open date",
+    votingClosesAt: "voting close date",
+    contestDate: "contest date",
+  };
+  const dates = dateFields.map((field) => edition[field]);
   if (dates.some((date) => Number.isNaN(Date.parse(date)))) {
     throw new AppError("INVALID_INPUT", "Every edition date must be a valid date.");
   }
@@ -43,6 +55,39 @@ function assertValidEdition(edition: Edition): void {
   }
   if (Date.parse(edition.votingClosesAt) <= Date.parse(edition.votingOpensAt)) {
     throw new AppError("INVALID_INPUT", "Voting must close after it opens.");
+  }
+  if (edition.status === "draft" && Date.parse(edition.registrationClosesAt) < Date.now()) {
+    throw new AppError(
+      "INVALID_INPUT",
+      "A draft edition cannot have a registration window in the past.",
+    );
+  }
+  if (edition.status === "draft" && Date.parse(edition.contestDate) < Date.now()) {
+    throw new AppError(
+      "INVALID_INPUT",
+      "A draft edition cannot be set entirely in the past.",
+    );
+  }
+
+  if (!previous) {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    if (dateFields.some((field) => Date.parse(edition[field]) < startOfToday.getTime())) {
+      throw new AppError("INVALID_INPUT", "A new edition cannot start with dates in the past.");
+    }
+    return;
+  }
+
+  for (const field of dateFields) {
+    if (
+      edition[field] !== previous[field] &&
+      Date.parse(edition[field]) < Date.now()
+    ) {
+      throw new AppError(
+        "INVALID_INPUT",
+        `The ${dateLabels[field]} cannot be moved into the past.`,
+      );
+    }
   }
 }
 
@@ -103,20 +148,21 @@ export async function updateEdition(
   const editions = readJson<Edition[]>(storageKeys.editions, []);
   const index = editions.findIndex((edition) => edition.id === id);
   if (index < 0) throw new AppError("NOT_FOUND", "Edition not found.");
+  const previous = editions[index]!;
   const updated: Edition = {
-    ...editions[index]!,
+    ...previous,
     ...input,
-    isCurrent: input.isCurrent ?? editions[index]!.isCurrent,
+    isCurrent: input.isCurrent ?? previous.isCurrent,
     updatedAt: nowIso(),
   };
   const next = editions.map((edition) => {
     if (edition.id === id) return updated;
     return updated.isCurrent ? { ...edition, isCurrent: false } : edition;
   });
-  if (!updated.isCurrent && editions[index]!.isCurrent) {
+  if (!updated.isCurrent && previous.isCurrent) {
     throw new AppError("INVALID_INPUT", "Exactly one edition must remain current.");
   }
-  assertValidEdition(updated);
+  assertValidEdition(updated, previous);
   writeJson(storageKeys.editions, next);
   await appendAudit({
     actorId,
