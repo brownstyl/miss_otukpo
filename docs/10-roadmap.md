@@ -71,7 +71,7 @@ These must be answered by the business owner. The "prototype default" exists onl
 | 7 | **Number of finalists (N)** | 5 / 10 / 15 / other | 10 | Draw size, contest format, production cost |
 | 8 | **Registration window** | 6 weeks / 4 weeks / 2 weeks / fixed dates | 6 weeks (dates TBC) | Campaign planning |
 | 9 | **Voting duration** | 1 / 2 / 3 / 4 weeks | 3 weeks | Fairness and urgency |
-| 10 | **Eligibility** | Age, gender, residency/connection to Otukpo, consent and guardian rules for minors | 18+, female, connection to Otukpo; minors require guardian consent if allowed (placeholder, pending confirmation) | Defines who may enter; needs legal review and consent handling |
+| 10 | **Eligibility** | 18+ only / minors allowed with guardian consent / other; plus gender, residency/connection to Otukpo | 18+ (placeholder; confirmation pending) | Defines who may enter; needs legal review and consent/guardian rules |
 | 11 | **Brand colours and logo** | Use proposed deep green + gold + ivory / supply brand assets | Proposed palette; placeholder wordmark | Public identity |
 | 12 | **Contest night** | Date and venue | Set by the boss (date TBC; venue TBC) | Countdown and edition page |
 | 13 | **Voided-edition refunds** | Full / partial / none | Full refund (mock) | Financial exposure if an edition is cancelled |
