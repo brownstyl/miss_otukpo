@@ -2,7 +2,9 @@
 
 **One permanent online home for the Miss Otukpo pageant:** meet the contestants, vote, follow the season, and see past winners.
 
-> **Status: Phase 3 implemented (public site).** The public journey is live: home, current edition with draw commitment, contestant gallery and profiles, phone-verified OTP voting, Hall of Fame, founder, and news. The domain and mock-service layer remains fully tested (**59 tests passing**). Contestant tools and admin screens arrive in Phases 4–5. Run `npm run dev` for the browser walkthrough.
+> **Status: Phases 1–5 implemented and verified.** The public site, contestant area, and admin area are live: edition and draw controls, registrations and disqualification, phone-verified voting, threshold/no-qualifier handling, winner announcement, content editing, and the audit log. The full test suite passes. **Phase 6 — demo polish and the final walkthrough — is in progress:** phase snapshots and reset already work; role switching, fake-vote actions, failure injection, and the final responsive/README pass remain.
+>
+> **Working guide:** This README plus the files in [`docs/`](docs/) are the source of truth. Do not invent routes, rules, or screens outside them; update them when behavior changes.
 >
 > **All names, photos, contestants, winners, and founder details in this project are sample data or placeholders.** Nothing here is real pageant content until the organisers supply it.
 
@@ -114,9 +116,9 @@ All specifications live in [`docs/`](docs/):
 | 1 | Project scaffold and design system | Complete |
 | 2 | Domain rules, mock services, unit tests | Complete |
 | 3 | Public site | Complete |
-| 4 | Contestant area | Not started |
-| 5 | Admin area | Not started |
-| 6 | Demo mode, polish, final walkthrough | Not started |
+| 4 | Contestant area | Complete |
+| 5 | Admin area | Complete |
+| 6 | Demo mode, polish, final walkthrough | In progress — phase snapshots and reset done; role switch, fake votes, failure injection, and final polish remain |
 
 Beyond the prototype: a real backend, real payments (Paystack or Flutterwave), real SMS OTP, image uploads, anti-fraud checks, and SEO. See [`docs/10-roadmap.md`](docs/10-roadmap.md).
 
@@ -160,9 +162,54 @@ npm run test:run   # Vitest once
 | `/founder` | Founder profile (placeholder content) |
 | `/news`, `/news/:slug` | Published news list and article |
 | `/dev/styleguide` | Living design-system reference |
-| `/auth/login`, `/auth/signup`, `/me`, `/me/profile`, `/me/register` | Scaffolded stubs (Phase 4) |
-| `/admin/*` | Scaffolded stubs (Phase 5) |
 | `*` | Not-found page |
+
+### Contestant routes
+
+| Route | State |
+|---|---|
+| `/auth/login`, `/auth/signup` | Mock login and signup; session persists in localStorage |
+| `/me` | Dashboard, status tracker, finalist share link and live standing |
+| `/me/profile` | Profile builder; draft save, publish, locked after registration closes |
+| `/me/register` | Join edition, review, mock payment |
+
+### Admin routes
+
+| Route | State |
+|---|---|
+| `/admin` | Dashboard and phase health |
+| `/admin/edition` | Edition settings, validation, draw commitment |
+| `/admin/registrations` | Registrations, withdraw/disqualify, seeded draw and override |
+| `/admin/voting` | Valid/invalid votes, invalidation, threshold, no-qualifier, winner |
+| `/admin/content` | News and founder editors |
+| `/admin/audit` | Read-only audit trail, draw details, override count |
+
+### Demo access
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@example.com` | `Demo1234!` |
+| Finalist | `contestant@example.com` | `Demo1234!` |
+| Not selected + refund | `contestant11@example.com` | `Demo1234!` |
+| Dropped + refund (Results snapshot) | `contestant9@example.com` | `Demo1234!` |
+
+Use the floating **Demo controls** button at the bottom-left to load the **Registration Open**, **Registration Closed**, **Voting**, or **Results Ready** snapshot, or to reset to the default Voting snapshot. Snapshot switches replace the browser demo data and reload the page.
+
+### Verification
+
+```sh
+npm run typecheck
+npm run test:run
+npm run lint
+```
+
+All current tests pass. The latest suite covers domain rules, services, auth, profile validation, admin stats/registrations, edition/draw snapshots, content, and payment/refund reads.
+
+### Remaining before Phase 6 closes
+
+- Admin create-edition form and manual phase-transition controls (the demo snapshots currently provide phase jumps).
+- Demo role switching, fake-vote actions, and forced-failure injection.
+- Final responsive/accessibility pass and the five-minute walkthrough.
 
 ## Contributing and feedback
 

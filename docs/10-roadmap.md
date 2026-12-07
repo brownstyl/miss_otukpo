@@ -1,7 +1,7 @@
 # Miss Otukpo — Roadmap and Open Decisions
 
-> Phase 0 contract · Last updated: 2026-12-07
-> Phase 0 is documentation only. No app code exists until the business owner approves this contract.
+> Phase 0 contract · Last updated: 2026-12-08
+> Phase 0 defined the contract. Later phases implement it in order; the status column below is the current source of truth.
 
 ## 1. Build phases
 
@@ -11,9 +11,9 @@
 | **1 — Foundation** | Vite/React/TS scaffold, Tailwind tokens, router with all route stubs, public shell (header/footer/mobile menu), UI primitives, `/dev/styleguide` — **implemented** | `npm run dev` renders the shell and landing page; `/dev/styleguide` renders tokens/primitives/states; routes resolve; 360/768/1280 checks | `feat(phase-1): scaffold app and design system` |
 | **2 — Domain** | Types, mock services, stores, pure rules (draw + commitment, voting + invalid votes, withdrawals/disqualifications, threshold, refunds, winner), unit tests — **implemented** | `vitest` green; seeded draw is reproducible; service latency and persistence verified | `feat(phase-2): add domain rules and mock services` |
 | **3 — Public site** | Home, edition (with draw commitment), gallery, profile + OTP vote, Hall of Fame, founder, news — **implemented**. (About/FAQ has no route in `05-pages-and-user-flows.md`; it remains a contract decision, not built.) | Full public journey at three widths; vote flow works with `123456`; closed/already-voted states correct | `feat(phase-3): build public site` |
-| **4 — Contestant area** | Mock auth, profile builder, mock payment, status tracker (incl. withdrawn/disqualified), share link and live counter | Signup → profile → pay → status; refunded/carried-over/withdrawn/disqualified states; share links | `feat(phase-4): build contestant area` |
-| **5 — Admin area** | Dashboard, edition settings, registrations + withdrawal/disqualification, draw + commitment + single override, vote invalidation, threshold preview, no-qualifier resolution, winner, content editors, audit viewer with override count | Complete admin story; draw seed/hash visible and reproducible; every action logged | `feat(phase-5): build admin area` |
-| **6 — Polish + demo** | Demo Control Panel, skeletons, empty/error states, transitions, responsive pass, final README with walkthrough | Boss can complete the story in ~5 minutes; reset works; README accurate | `feat(phase-6): add demo controls and polish` |
+| **4 — Contestant area** | Mock auth, profile builder, mock payment, status tracker (incl. withdrawn/disqualified), share link and live counter — **implemented** | Signup → profile → pay → status; refunded/carried-over/withdrawn/disqualified states; share links | `feat(phase-4): build contestant area` |
+| **5 — Admin area** | Dashboard, edition settings + past-date validation, registrations + withdrawal/disqualification, draw + commitment + single override, vote invalidation, threshold preview, no-qualifier resolution, winner, content editors, audit viewer with override count — **implemented** (admin edits the current edition; a create-edition form and manual phase-transition controls remain follow-ups) | Complete admin story; draw seed/hash visible and reproducible; every action logged | `feat(phase-5): build admin area` |
+| **6 — Polish + demo** | Demo Control Panel (phase snapshots + reset already implemented; role switch, fake votes, failure toggle pending), skeletons, empty/error states, transitions, responsive pass, final README with walkthrough — **in progress** | Boss can complete the story in ~5 minutes; reset works; README accurate | `feat(phase-6): add demo controls and polish` |
 
 Each phase ends with: typecheck, lint, tests, a written summary of what was built, and exact steps to verify.
 
@@ -122,6 +122,7 @@ If the boss does not answer, the prototype proceeds with these assumptions, each
 |---|---|---|---|
 | 2026-12-06 | Phase 0 contract drafted | Engineering | Awaiting review |
 | 2026-12-07 | Review updates: draw transparency/override cap, withdrawals/disqualifications, vote invalidation, service-access rule, seed consistency, pending decisions | Engineering | Awaiting review |
+| 2026-12-08 | Phases 1–5 implemented and verified (no failing tests); demo phase snapshots/reset pulled forward; Phase 6 in progress | Engineering | Complete for Phases 1–5 |
 | — | Open decisions 1–20 | Business owner | Open (self-voting has a prototype default, not a final answer) |
 
 Update this log whenever the boss answers an open decision; then update `06-business-rules.md`, seed data, and UI copy together.
