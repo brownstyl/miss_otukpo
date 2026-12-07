@@ -19,6 +19,6 @@ export function finalistCandidates(editionId: string) {
     registration,
     contestantId: registration.contestantId,
     status: registration.status,
-    validVotes: countValidVotes(votes, registration.contestantId),
+    validVotes: countValidVotes(votes, registration.contestantId, editionId),
   }));
 }

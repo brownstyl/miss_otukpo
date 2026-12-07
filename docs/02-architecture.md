@@ -166,7 +166,7 @@ All are pure functions with explicit inputs and outputs; tests live in `tests/do
 ## 8. Errors and latency
 
 - `AppError` carries `code`, friendly `message`, and optional `details`.
-- Expected codes include: `AUTH_INVALID`, `EMAIL_TAKEN`, `REGISTRATION_CLOSED`, `ALREADY_REGISTERED`, `VOTING_CLOSED`, `ALREADY_VOTED`, `SELF_VOTE_BLOCKED`, `DRAW_NOT_ALLOWED`, `DRAW_COMMITMENT_MISSING`, `DRAW_COMMITMENT_INVALID`, `OVERRIDE_LIMIT_REACHED`, `INVALID_REASON_REQUIRED`, `THRESHOLD_NOT_READY`, `NOT_FOUND`.
+- Expected codes include: `AUTH_INVALID`, `EMAIL_TAKEN`, `REGISTRATION_CLOSED`, `ALREADY_REGISTERED`, `VOTING_CLOSED`, `ALREADY_VOTED`, `SELF_VOTE_BLOCKED`, `DRAW_NOT_ALLOWED`, `DRAW_COMMITMENT_MISSING`, `DRAW_COMMITMENT_INVALID`, `OVERRIDE_LIMIT_REACHED`, `INVALID_REASON_REQUIRED`, `INVALID_INPUT`, `THRESHOLD_NOT_READY`, `NOT_FOUND`.
 - Hooks convert errors into inline form errors or toasts.
 - Randomized latency makes skeletons and disabled states demonstrable.
 - A mock failure toggle in the Demo Control Panel forces the next request to fail so error states can be shown.

@@ -18,6 +18,34 @@ export function votingIsOpen(edition: Edition, now = nowIso()): boolean {
   return edition.status === "voting_open" && isWithinWindow(now, edition.votingOpensAt, edition.votingClosesAt);
 }
 
+function assertValidEdition(edition: Edition): void {
+  if (!Number.isInteger(edition.finalistTarget) || edition.finalistTarget < 1) {
+    throw new AppError("INVALID_INPUT", "The finalist target must be at least one.");
+  }
+  if (!Number.isInteger(edition.minimumVotes) || edition.minimumVotes < 0) {
+    throw new AppError("INVALID_INPUT", "The minimum vote threshold cannot be negative.");
+  }
+  if (!Number.isInteger(edition.registrationFeeMinor) || edition.registrationFeeMinor < 0) {
+    throw new AppError("INVALID_INPUT", "The registration fee cannot be negative.");
+  }
+  const dates = [
+    edition.registrationOpensAt,
+    edition.registrationClosesAt,
+    edition.votingOpensAt,
+    edition.votingClosesAt,
+    edition.contestDate,
+  ];
+  if (dates.some((date) => Number.isNaN(Date.parse(date)))) {
+    throw new AppError("INVALID_INPUT", "Every edition date must be a valid date.");
+  }
+  if (Date.parse(edition.registrationClosesAt) <= Date.parse(edition.registrationOpensAt)) {
+    throw new AppError("INVALID_INPUT", "Registration must close after it opens.");
+  }
+  if (Date.parse(edition.votingClosesAt) <= Date.parse(edition.votingOpensAt)) {
+    throw new AppError("INVALID_INPUT", "Voting must close after it opens.");
+  }
+}
+
 export async function listEditions(): Promise<Edition[]> {
   ensureSeeded();
   await delay();
@@ -51,6 +79,7 @@ export async function createEdition(input: EditionInput, actorId: string): Promi
     updatedAt: nowIso(),
   };
   const next = editions.map((item) => (edition.isCurrent ? { ...item, isCurrent: false } : item));
+  assertValidEdition(edition);
   writeJson(storageKeys.editions, [...next, edition]);
   await appendAudit({
     actorId,
@@ -84,6 +113,10 @@ export async function updateEdition(
     if (edition.id === id) return updated;
     return updated.isCurrent ? { ...edition, isCurrent: false } : edition;
   });
+  if (!updated.isCurrent && editions[index]!.isCurrent) {
+    throw new AppError("INVALID_INPUT", "Exactly one edition must remain current.");
+  }
+  assertValidEdition(updated);
   writeJson(storageKeys.editions, next);
   await appendAudit({
     actorId,
@@ -107,6 +140,15 @@ export async function publishDrawCommitment(id: EditionId, actorId: string): Pro
   const edition = editions[index]!;
   if (edition.drawCommitment) {
     throw new AppError("DRAW_NOT_ALLOWED", "A draw commitment has already been published.");
+  }
+  if (
+    edition.status !== "registration_open" ||
+    Date.parse(nowIso()) >= Date.parse(edition.registrationClosesAt)
+  ) {
+    throw new AppError(
+      "DRAW_NOT_ALLOWED",
+      "The draw commitment must be published while registration is open.",
+    );
   }
   const seed = createSeed();
   const audit = await appendAudit({

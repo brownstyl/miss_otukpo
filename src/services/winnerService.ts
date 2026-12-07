@@ -27,7 +27,10 @@ export async function announceWinner(
   const editionIndex = editions.findIndex((item) => item.id === editionId);
   if (editionIndex < 0) throw new AppError("NOT_FOUND", "Edition not found.");
   const edition = editions[editionIndex]!;
-  if (edition.status !== "voting_closed") {
+  if (
+    edition.status !== "voting_closed" ||
+    Date.parse(nowIso()) < Date.parse(edition.votingClosesAt)
+  ) {
     throw new AppError("THRESHOLD_NOT_READY", "Voting must close before announcing a winner.");
   }
   if (!(await thresholdAlreadyConfirmed(editionId))) {

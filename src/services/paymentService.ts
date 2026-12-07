@@ -6,6 +6,7 @@ import type { MockPaymentInput } from "@/types/inputs";
 import { ensureSeeded } from "@/mocks/seed";
 import { delay } from "@/services/delay";
 import { appendAudit } from "@/services/auditService";
+import { assertTransition } from "@/domain/registrationStateMachine";
 import { readJson, storageKeys, writeJson } from "@/services/storage";
 
 export async function payForRegistration(
@@ -35,6 +36,11 @@ export async function payForRegistration(
   if (input.amountMinor !== edition.registrationFeeMinor) {
     throw new AppError("AUTH_INVALID", "Payment amount does not match the edition fee.");
   }
+
+  // The documented lifecycle is draft -> paid -> registered; a successful mock
+  // payment performs both transitions in one call and persists the final state.
+  assertTransition(registration.status, "paid");
+  assertTransition("paid", "registered");
 
   const payment: Payment = {
     id: createId("pay"),

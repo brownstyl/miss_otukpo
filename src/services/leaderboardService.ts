@@ -22,7 +22,7 @@ export async function getLeaderboard(editionId: string): Promise<LeaderboardRow[
   const rows = registrations
     .map((registration) => {
       const profile = profiles.find((item) => item.id === registration.contestantId);
-      const votesForContestant = countValidVotes(votes, registration.contestantId);
+      const votesForContestant = countValidVotes(votes, registration.contestantId, editionId);
       return {
         contestantId: registration.contestantId,
         displayName: profile?.displayName ?? "Contestant",

@@ -171,4 +171,6 @@ Small files added while implementing the domain layer, all within the existing l
 - `src/services/drawService.ts`, `resultsService.ts`, `winnerService.ts`, `resultsHelpers.ts`, `leaderboardService.ts` — focused service modules (no service-to-UI imports).
 - `src/mocks/seedUtils.ts`, `seedPeople.ts`, `seedEdition.ts`, `seedContent.ts` — split seed builders, with `seed.ts` as the orchestrator.
 - `tests/domain/*` and `tests/lib/*` — rule and hash tests.
+- `tests/services/*` — persistence, refund, status-transition, and audit tests for the mock service layer.
+- `src/components/ui/buttonVariants.ts` and `src/components/ui/toastContext.ts` — non-component exports split out so each component file exports one component (React Fast Refresh).
 

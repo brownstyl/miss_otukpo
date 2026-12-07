@@ -10,14 +10,24 @@ import { appendAudit } from "@/services/auditService";
 import { finalistCandidates, thresholdAlreadyConfirmed } from "@/services/resultsHelpers";
 import { readJson, storageKeys, writeJson } from "@/services/storage";
 
+function assertVotingClosed(
+  edition: Edition,
+  message = "Voting must close before the threshold is evaluated.",
+): void {
+  if (
+    edition.status !== "voting_closed" ||
+    Date.parse(nowIso()) < Date.parse(edition.votingClosesAt)
+  ) {
+    throw new AppError("THRESHOLD_NOT_READY", message);
+  }
+}
+
 export async function previewThreshold(editionId: string) {
   ensureSeeded();
   await delay();
   const edition = readJson<Edition[]>(storageKeys.editions, []).find((item) => item.id === editionId);
   if (!edition) throw new AppError("NOT_FOUND", "Edition not found.");
-  if (edition.status !== "voting_closed") {
-    throw new AppError("THRESHOLD_NOT_READY", "Voting must close before the threshold is evaluated.");
-  }
+  assertVotingClosed(edition);
   return evaluateThreshold(finalistCandidates(editionId), edition.minimumVotes);
 }
 
@@ -28,9 +38,7 @@ export async function confirmThreshold(editionId: string, actorId: string) {
   const editionIndex = editions.findIndex((item) => item.id === editionId);
   if (editionIndex < 0) throw new AppError("NOT_FOUND", "Edition not found.");
   const edition = editions[editionIndex]!;
-  if (edition.status !== "voting_closed") {
-    throw new AppError("THRESHOLD_NOT_READY", "Voting must close before confirming the threshold.");
-  }
+  assertVotingClosed(edition, "Voting must close before confirming the threshold.");
   if (await thresholdAlreadyConfirmed(editionId)) {
     throw new AppError("THRESHOLD_NOT_READY", "The threshold has already been confirmed.");
   }
@@ -113,6 +121,11 @@ export async function resolveNoQualifier(
   const index = editions.findIndex((item) => item.id === editionId);
   if (index < 0) throw new AppError("NOT_FOUND", "Edition not found.");
   const edition = editions[index]!;
+  assertVotingClosed(edition, "Resolve the no-qualifier state only after voting closes.");
+  const preview = evaluateThreshold(finalistCandidates(editionId), edition.minimumVotes);
+  if (!preview.noQualifier) {
+    throw new AppError("THRESHOLD_NOT_READY", "At least one finalist meets the threshold.");
+  }
   const highest = Math.max(
     0,
     ...finalistCandidates(editionId).map((candidate) => candidate.validVotes),

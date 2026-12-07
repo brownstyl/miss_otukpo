@@ -1,7 +1,7 @@
 import { Crown, Menu, X } from "lucide-react";
 import { useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { buttonVariants } from "@/components/ui/Button";
+import { buttonVariants } from "@/components/ui/buttonVariants";
 import { Container } from "@/components/layout/Container";
 import { useUiStore } from "@/store/uiStore";
 import { cn } from "@/lib/cn";
