@@ -1,0 +1,23 @@
+:root {
+  /* RGB channel tokens so Tailwind opacity modifiers work. Hex in comments. */
+  --color-green-900: 11 61 46; /* #0B3D2E */
+  --color-green-800: 17 80 61; /* #11503D */
+  --color-green-700: 23 101 78; /* #17654E */
+  --color-green-100: 220 235 228; /* #DCEBE4 */
+  --color-gold-600: 168 132 28; /* #A8841C */
+  --color-gold-500: 201 162 39; /* #C9A227 */
+  --color-gold-300: 232 212 138; /* #E8D48A */
+  --color-ivory-50: 250 247 240; /* #FAF7F0 */
+  --color-ivory-100: 243 238 227; /* #F3EEE3 */
+  --color-white: 255 255 255; /* #FFFFFF */
+  --color-ink-900: 20 32 27; /* #14201B */
+  --color-ink-600: 79 95 87; /* #4F5F57 */
+  --color-ink-400: 124 139 131; /* #7C8B83 */
+  --color-line: 227 221 208; /* #E3DDD0 */
+  --color-danger-600: 164 54 43; /* #A4362B */
+  --color-success-600: 31 122 85; /* #1F7A55 */
+  --color-warning-600: 138 90 11; /* #8A5A0B */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
