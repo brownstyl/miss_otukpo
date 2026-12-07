@@ -76,9 +76,16 @@ export function isValidVote(vote: Vote): boolean {
   return vote.invalidatedAt === null;
 }
 
-export function countValidVotes(votes: readonly Vote[], contestantId?: string): number {
+export function countValidVotes(
+  votes: readonly Vote[],
+  contestantId?: string,
+  editionId?: string,
+): number {
   return votes.filter(
-    (vote) => isValidVote(vote) && (contestantId === undefined || vote.contestantId === contestantId),
+    (vote) =>
+      isValidVote(vote) &&
+      (contestantId === undefined || vote.contestantId === contestantId) &&
+      (editionId === undefined || vote.editionId === editionId),
   ).length;
 }
 

@@ -84,4 +84,14 @@ describe("valid vote counting", () => {
     expect(countValidVotes(votes)).toBe(2);
     expect(countValidVotes(votes, "cst_1")).toBe(2);
   });
+
+  it("scopes counts to one edition when an edition is provided", () => {
+    const votes = [
+      vote({ id: "vote_1" }),
+      vote({ id: "vote_2", editionId: "edt_2" }),
+      vote({ id: "vote_3", editionId: "edt_2" }),
+    ];
+    expect(countValidVotes(votes, "cst_1", "edt_1")).toBe(1);
+    expect(countValidVotes(votes, "cst_1", "edt_2")).toBe(2);
+  });
 });
