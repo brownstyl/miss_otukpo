@@ -104,7 +104,7 @@
 - Warnings: draw already run, no one qualifies, content unpublished.
 
 ### Admin edition settings
-- Form for all edition fields, including voting mode, draw transparency mode, no-qualifier resolution, carry-over fee rule, threshold-drop refund policy.
+- Form for all edition fields, including voting mode, self-voting mode, draw transparency mode, no-qualifier resolution, carry-over fee rule, threshold-drop refund policy.
 - Date validation and dependency rules.
 - Draw commitment panel: generate and publish the seed hash before registration closes; shows hash, timestamp, and reveal state. Changing transparency mode is logged.
 - Save logs `edition.updated`; changing `isCurrent` moves the current flag.
@@ -171,11 +171,15 @@ Visitor -> contestant share link (/contestants/:id)
  4. Voter enters code. Service accepts 123456, marks verification verified, logs voter.verified.
  5. Service evaluates eligibility:
     - voting open?
+    - self-voting policy: does this phone hash belong to the contestant?
+      block_own_entry rejects only her own entry; blocked rejects all her votes;
+      allowed imposes no self-vote restriction;
     - edition mode per_edition: has this phoneHash voted in this edition?
     - edition mode per_contestant: has this phoneHash voted for this contestant?
  6. If already voted: show the contestant and timestamp already chosen (and the list in per-contestant mode); disable voting.
- 7. If eligible: "Confirm vote for [name]" -> creates immutable Vote, logs vote.cast.
- 8. Success screen: confirmation, live standings, share prompt.
+ 7. If the self-vote policy blocks this vote: show a plain explanation; create no vote and leave the vote allowance unused.
+ 8. If eligible: "Confirm vote for [name]" -> creates an append-only Vote, logs vote.cast.
+ 9. Success screen: confirmation, live standings, share prompt.
 ```
 
 Service-level checks repeat the UI checks; bypassing the UI cannot create an invalid vote.
