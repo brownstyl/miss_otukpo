@@ -27,6 +27,7 @@ miss_otukpo/
 │   │   ├── news/                  News list, article, editor
 │   │   ├── founder/               Founder profile display and editor
 │   │   ├── hall-of-fame/          Winners by year
+│   │   ├── styleguide/            Dev-only design-system showcase sections
 │   │   └── admin/                 Dashboard, settings, registrations, voting,
 │   │                              content, audit, demo panel
 │   ├── services/                  Mock API layer (localStorage + latency)
@@ -60,6 +61,7 @@ miss_otukpo/
 │   │   ├── seededRng.ts           Mulberry32 + Fisher–Yates
 │   │   ├── phone.ts               Normalize, hash, last four
 │   │   ├── hash.ts                SHA-256 helpers for phone and draw commitments
+│   │   ├── cn.ts                  Class-name merge helper (Phase 1 addition)
 │   │   ├── dates.ts               Windows, countdown, formatting (WAT)
 │   │   ├── ids.ts                 Prefixed IDs (edt_, reg_, vote_…)
 │   │   ├── shareLinks.ts          WhatsApp/Facebook/X/copy links
@@ -76,6 +78,7 @@ miss_otukpo/
 │   │   └── errors.ts              AppError and error codes
 │   └── pages/                     Thin route components
 │       ├── HomePage.tsx
+│       ├── ComingSoonPage.tsx     Phase 1 route stub (replaced in later phases)
 │       ├── EditionPage.tsx
 │       ├── ContestantsPage.tsx
 │       ├── ContestantProfilePage.tsx
@@ -120,6 +123,7 @@ miss_otukpo/
 | `src/components/ui/` | Reusable presentational primitives with no domain knowledge |
 | `src/components/layout/` | Site chrome: header, footer, containers, sidebars |
 | `src/features/*` | Vertical slices: screens, feature components, hooks, Zod schemas |
+| `src/features/styleguide/` | Dev-only sections used by the thin `/dev/styleguide` page; keeps page → feature import rule intact |
 | `src/services/` | The only place that touches persistence; returns Promises |
 | `src/store/` | Zustand state and state actions, one store per business domain; never performs I/O or calls services |
 | `src/domain/` | Deterministic business rules and invariants; heavily tested |
