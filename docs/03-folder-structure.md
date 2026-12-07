@@ -199,3 +199,11 @@ Public-site slices, all within the existing layer rules:
 - `authStore` now tracks `isHydrated`; `paymentService` gained read-only payment/refund lookups.
 - Pages remain thin wrappers; auth and contestant pages compose feature screens only.
 
+## 9. Phase 5 implementation additions (in progress)
+
+- `src/features/admin/` — `AdminForbidden`, `AdminDashboardScreen`, `useAdminDashboard`, `AdminRegistrationsScreen`, `useAdminRegistrations`, `RegistrationTable`, `RegistrationDetailModal`, `registrationStatus`, `useDemoControls`, `DemoControlPanel`.
+- `src/app/AdminLayout.tsx`, `src/components/layout/AdminSidebar.tsx`, and `RequireAdmin` in `src/app/guards.tsx`.
+- `src/services/adminService.ts` — edition stats and admin registration/vote read models.
+- `src/types/views.ts` — `AdminRegistrationRow`, `AdminVoteRow`, `EditionStats`, `DemoPhase`.
+- The edition-settings, draw, voting, content, and audit screens are the next Phase 5 slice; their admin routes currently render the route stub inside the admin layout.
+
