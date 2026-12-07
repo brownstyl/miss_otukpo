@@ -207,5 +207,6 @@ Public-site slices, all within the existing layer rules:
 - `src/services/adminService.ts` — edition stats and admin registration/vote read models.
 - `src/types/views.ts` — `AdminRegistrationRow`, `AdminVoteRow`, `EditionStats`, `DemoPhase`.
 - Edition validation rejects a past edition year, a new edition with past dates, and any edit that moves a date into the past; unchanged past dates on a live edition remain valid (see `06-business-rules.md §1`).
-- The voting, content, and audit screens are the next Phase 5 slice; their admin routes currently render the route stub inside the admin layout.
+- `src/features/admin/` voting/content/audit slice — `AdminVotingScreen`, `useAdminVoting`, `VoteTable`, `InvalidateVoteModal`, `ThresholdPanel`, `NoQualifierPanel`, `noQualifierSchema`, `WinnerPanel`; `AdminContentScreen`, `useAdminContent`, `NewsEditor`, `FounderEditor`, `contentSchemas`; `AdminAuditScreen`, `useAdminAudit`.
+- All admin routes now render real screens; `ComingSoonPage` is retained only as an unused Phase 1 stub file.
 
