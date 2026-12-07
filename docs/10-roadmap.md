@@ -9,10 +9,10 @@
 |---|---|---|---|
 | **0 — Documentation** | All eleven docs; business rules; open decisions | User reviews and approves this contract | `docs(phase-0): add product contracts` |
 | **1 — Foundation** | Vite/React/TS scaffold, Tailwind tokens, router, public shell, header/footer/mobile menu, UI primitives, `/dev/styleguide` | Style guide renders all primitives/states; routes resolve; 360/768/1280 checks | `feat(phase-1): scaffold app and design system` |
-| **2 — Domain** | Types, mock services, stores, pure rules (draw, voting, threshold, refunds, winner), unit tests | `vitest` green; seeded draw is reproducible; service latency and persistence verified | `feat(phase-2): add domain rules and mock services` |
-| **3 — Public site** | Home, edition, gallery, profile + OTP vote, Hall of Fame, founder, news, about/FAQ | Full public journey at three widths; vote flow works with `123456`; closed/already-voted states correct | `feat(phase-3): build public site` |
-| **4 — Contestant area** | Mock auth, profile builder, mock payment, status tracker, share link and live counter | Signup → profile → pay → status; refunded/carried-over states; share links | `feat(phase-4): build contestant area` |
-| **5 — Admin area** | Dashboard, edition settings, registrations, draw + override, threshold preview, no-qualifier resolution, winner, content editors, audit viewer | Complete admin story; draw seed visible and reproducible; every action logged | `feat(phase-5): build admin area` |
+| **2 — Domain** | Types, mock services, stores, pure rules (draw + commitment, voting + invalid votes, withdrawals/disqualifications, threshold, refunds, winner), unit tests | `vitest` green; seeded draw is reproducible; service latency and persistence verified | `feat(phase-2): add domain rules and mock services` |
+| **3 — Public site** | Home, edition (with draw commitment), gallery, profile + OTP vote, Hall of Fame, founder, news, about/FAQ | Full public journey at three widths; vote flow works with `123456`; closed/already-voted states correct | `feat(phase-3): build public site` |
+| **4 — Contestant area** | Mock auth, profile builder, mock payment, status tracker (incl. withdrawn/disqualified), share link and live counter | Signup → profile → pay → status; refunded/carried-over/withdrawn/disqualified states; share links | `feat(phase-4): build contestant area` |
+| **5 — Admin area** | Dashboard, edition settings, registrations + withdrawal/disqualification, draw + commitment + single override, vote invalidation, threshold preview, no-qualifier resolution, winner, content editors, audit viewer with override count | Complete admin story; draw seed/hash visible and reproducible; every action logged | `feat(phase-5): build admin area` |
 | **6 — Polish + demo** | Demo Control Panel, skeletons, empty/error states, transitions, responsive pass, final README with walkthrough | Boss can complete the story in ~5 minutes; reset works; README accurate | `feat(phase-6): add demo controls and polish` |
 
 Each phase ends with: typecheck, lint, tests, a written summary of what was built, and exact steps to verify.
@@ -43,6 +43,7 @@ Each phase ends with: typecheck, lint, tests, a written summary of what was buil
 ### Trust, safety, and compliance
 
 - Anti-fraud: disposable-number blocking, device/IP anomaly detection, admin review queue.
+- Publicly verifiable draw commitments: server-published seed hash before registration closes, revealed and independently reproducible at draw.
 - Privacy policy, terms and conditions, contest rules, consent for photos and minors.
 - Data retention and deletion policy; NDPR compliance.
 - Content moderation for profiles and news.
@@ -70,12 +71,17 @@ These must be answered by the business owner. The "prototype default" exists onl
 | 7 | **Number of finalists (N)** | 5 / 10 / 15 / other | 10 | Draw size, contest format, production cost |
 | 8 | **Registration window** | 6 weeks / 4 weeks / 2 weeks / fixed dates | 6 weeks (dates TBC) | Campaign planning |
 | 9 | **Voting duration** | 1 / 2 / 3 / 4 weeks | 3 weeks | Fairness and urgency |
-| 10 | **Eligibility** | Age, gender, residency/connection to Otukpo | 18+, female, connection to Otukpo (placeholder) | Defines who may enter; needs legal review |
+| 10 | **Eligibility** | Age, gender, residency/connection to Otukpo, consent for minors | 18+, female, connection to Otukpo; minors not permitted (placeholder) | Defines who may enter; needs legal review and consent handling |
 | 11 | **Brand colours and logo** | Use proposed deep green + gold + ivory / supply brand assets | Proposed palette; placeholder wordmark | Public identity |
 | 12 | **Contest night** | Date and venue | Set by the boss (date TBC; venue TBC) | Countdown and edition page |
 | 13 | **Voided-edition refunds** | Full / partial / none | Full refund (mock) | Financial exposure if an edition is cancelled |
 | 14 | **Public vote counts** | Show live counts and leaderboard / show ranks only / hide until results | Show live counts and leaderboard | Engagement vs. privacy and strategy |
 | 15 | **Admin accounts** | Single admin / multiple admins with roles | Single admin | Operational safety and accountability |
+| 16 | **Draw transparency** | (a) seed hash committed before registration closes, revealed at draw / (b) live public draw / (c) admin-run with audit only | (a) committed hash | Public trust in finalist selection |
+| 17 | **Self-voting** | Allowed / not allowed / allowed with limits | **PENDING — no rule enforced in the prototype** | Fairness and campaign dynamics |
+| 18 | **Refund for withdrawn/disqualified registrations** | Full / partial / none / case-by-case | No automatic refund; "policy pending" | Fairness and financial exposure |
+| 19 | **SMS cost per OTP** | Business absorbs / voter pays / bundled into fee / other | Not modeled — OTP is mocked at no cost | Unit economics of phone-verified voting |
+| 20 | **Community or comments feature** | Build / not needed / later | **PENDING — not built in the prototype** | Scope, moderation burden, engagement |
 
 ### Related open decisions already fixed as demo requirements
 
@@ -95,7 +101,7 @@ If the boss does not answer, the prototype proceeds with these assumptions, each
 4. Voting window: **three weeks**.
 5. Contest date: **set by the boss**; the demo seed uses a relative date.
 6. Timezone **Africa/Lagos (WAT)**; currency **NGN**; language **English**.
-7. Eligibility: **18+, female, with a connection to Otukpo** — placeholder pending confirmation and legal review.
+7. Eligibility: **18+, female, with a connection to Otukpo** — placeholder pending confirmation and legal review; minors are not permitted and consent requirements are unresolved.
 8. One **admin** account; contestant accounts are self-service.
 9. Default vote mode: **one vote per phone per edition**.
 10. Default no-qualifier behaviour: **extend voting** (requires admin confirmation).
@@ -106,13 +112,17 @@ If the boss does not answer, the prototype proceeds with these assumptions, each
 15. Payment and OTP are simulated; the full phone number is never stored or displayed.
 16. All content is **sample data**; founder and history use bracketed placeholders.
 17. The demo runs entirely in the browser with localStorage; no server is required.
+18. Draw transparency uses the **committed hash** mode; overrides are capped at one per edition.
+19. Self-voting, withdrawn/disqualified refunds, SMS cost, and community/comments remain **pending**; the prototype enforces no rule for self-voting and processes no automatic refund for withdrawals/disqualifications.
+20. Votes are append-only but may be **marked invalid** by an admin with a logged reason; invalid votes are excluded from all counts.
 
 ## 5. Decision log
 
 | Date | Decision | Owner | Status |
 |---|---|---|---|
 | 2026-12-06 | Phase 0 contract drafted | Engineering | Awaiting review |
-| — | Open decisions 1–15 | Business owner | Open |
+| 2026-12-07 | Review updates: draw transparency/override cap, withdrawals/disqualifications, vote invalidation, service-access rule, seed consistency, pending decisions | Engineering | Awaiting review |
+| — | Open decisions 1–20 | Business owner | Open (pending: 10 eligibility confirmation, 17 self-voting, 20 community/comments) |
 
 Update this log whenever the boss answers an open decision; then update `06-business-rules.md`, seed data, and UI copy together.
 
