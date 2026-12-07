@@ -2,8 +2,7 @@
 
 **One permanent online home for the Miss Otukpo pageant:** meet the contestants, vote, follow the season, and see past winners.
 
-> **Status: Phase 0 complete (documentation). No application code yet.**
-> This repository currently holds the product contract: requirements, architecture, business rules, and design direction. The clickable prototype is built phase by phase after the contract is approved.
+> **Status: Phase 1 complete (foundation).** The application scaffold, design tokens, public layout shell, UI primitives, and `/dev/styleguide` are in place. Public pages, contestant tools, and admin screens arrive in Phases 3–5.
 >
 > **All names, photos, contestants, winners, and founder details in this project are sample data or placeholders.** Nothing here is real pageant content until the organisers supply it.
 
@@ -111,8 +110,8 @@ All specifications live in [`docs/`](docs/):
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| 0 | Documentation and product contract | Complete, awaiting approval |
-| 1 | Project scaffold and design system | Not started |
+| 0 | Documentation and product contract | Complete, approved |
+| 1 | Project scaffold and design system | Complete |
 | 2 | Domain rules, mock services, unit tests | Not started |
 | 3 | Public site | Not started |
 | 4 | Contestant area | Not started |
@@ -127,7 +126,38 @@ Twenty business decisions are still open, including vote limits, refund treatmen
 
 ## Getting started
 
-Setup instructions will be added in Phase 1, when the application scaffold exists.
+Requires Node.js 18+ and npm.
+
+```sh
+cd C:\Users\brownstyl\miss_otukpo
+npm install
+npm run dev
+```
+
+Open the URL Vite prints (usually <http://localhost:5173>). The style guide is at <http://localhost:5173/dev/styleguide>.
+
+### Scripts
+
+```sh
+npm run dev        # Start the Vite dev server
+npm run build      # Type-check and build to dist/
+npm run preview    # Preview the production build
+npm run typecheck  # TypeScript only
+npm run lint       # ESLint
+npm run test       # Vitest in watch mode
+npm run test:run   # Vitest once
+```
+
+### Phase 1 routes
+
+| Route | State |
+|---|---|
+| `/` | Foundation landing page |
+| `/dev/styleguide` | Living design-system reference |
+| `/edition`, `/contestants`, `/contestants/:id`, `/hall-of-fame`, `/founder`, `/news`, `/news/:slug` | Scaffolded stubs (Phase 3) |
+| `/auth/login`, `/auth/signup`, `/me`, `/me/profile`, `/me/register` | Scaffolded stubs (Phase 4) |
+| `/admin/*` | Scaffolded stubs (Phase 5) |
+| `*` | Not-found page |
 
 ## Contributing and feedback
 

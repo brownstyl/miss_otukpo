@@ -8,7 +8,7 @@
 | Phase | Deliverable | Verification | Example commit |
 |---|---|---|---|
 | **0 — Documentation** | All eleven docs; business rules; open decisions | User reviews and approves this contract | `docs(phase-0): add product contracts` |
-| **1 — Foundation** | Vite/React/TS scaffold, Tailwind tokens, router, public shell, header/footer/mobile menu, UI primitives, `/dev/styleguide` | Style guide renders all primitives/states; routes resolve; 360/768/1280 checks | `feat(phase-1): scaffold app and design system` |
+| **1 — Foundation** | Vite/React/TS scaffold, Tailwind tokens, router with all route stubs, public shell (header/footer/mobile menu), UI primitives, `/dev/styleguide` — **implemented** | `npm run dev` renders the shell and landing page; `/dev/styleguide` renders tokens/primitives/states; routes resolve; 360/768/1280 checks | `feat(phase-1): scaffold app and design system` |
 | **2 — Domain** | Types, mock services, stores, pure rules (draw + commitment, voting + invalid votes, withdrawals/disqualifications, threshold, refunds, winner), unit tests | `vitest` green; seeded draw is reproducible; service latency and persistence verified | `feat(phase-2): add domain rules and mock services` |
 | **3 — Public site** | Home, edition (with draw commitment), gallery, profile + OTP vote, Hall of Fame, founder, news, about/FAQ | Full public journey at three widths; vote flow works with `123456`; closed/already-voted states correct | `feat(phase-3): build public site` |
 | **4 — Contestant area** | Mock auth, profile builder, mock payment, status tracker (incl. withdrawn/disqualified), share link and live counter | Signup → profile → pay → status; refunded/carried-over/withdrawn/disqualified states; share links | `feat(phase-4): build contestant area` |
