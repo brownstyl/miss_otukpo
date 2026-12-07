@@ -1,0 +1,159 @@
+# Miss Otukpo — Folder Structure and Import Rules
+
+> Phase 0 contract · Last updated: 2026-12-06
+> Deviations from the required structure must be justified in this file before implementation.
+
+## 1. Repository tree
+
+```text
+miss_otukpo/
+├── docs/                          Phase 0 specifications (this folder)
+├── public/                        Static assets: favicon, placeholder art
+├── src/
+│   ├── app/                       Router, providers, app shell
+│   │   ├── router.tsx             Route tree and guards
+│   │   ├── providers.tsx          Global providers (toasts, motion config)
+│   │   └── AppShell.tsx           Root layout switch (public/contestant/admin)
+│   ├── components/
+│   │   ├── ui/                    Generic primitives, feature-agnostic
+│   │   └── layout/                Header, footer, containers, admin sidebar
+│   ├── features/
+│   │   ├── auth/                  Login/signup screens, session hook, schemas
+│   │   ├── contestants/           Gallery, cards, profile, filters, schemas
+│   │   ├── editions/              Edition page, timeline, countdown, rules
+│   │   ├── voting/                OTP flow, vote action, leaderboard, share
+│   │   ├── registration/          Register flow, status tracker
+│   │   ├── payments/              Mock payment screen and refund display
+│   │   ├── news/                  News list, article, editor
+│   │   ├── founder/               Founder profile display and editor
+│   │   ├── hall-of-fame/          Winners by year
+│   │   └── admin/                 Dashboard, settings, registrations, voting,
+│   │                              content, audit, demo panel
+│   ├── services/                  Mock API layer (localStorage + latency)
+│   │   ├── storage.ts             Namespaced, versioned localStorage wrapper
+│   │   ├── delay.ts               Randomized 300–600 ms latency helper
+│   │   ├── authService.ts
+│   │   ├── editionService.ts
+│   │   ├── registrationService.ts
+│   │   ├── paymentService.ts
+│   │   ├── votingService.ts
+│   │   ├── newsService.ts
+│   │   ├── founderService.ts
+│   │   ├── hallOfFameService.ts
+│   │   └── auditService.ts
+│   ├── store/                     Zustand stores, one per domain
+│   │   ├── authStore.ts
+│   │   ├── editionStore.ts
+│   │   ├── registrationStore.ts
+│   │   ├── votingStore.ts
+│   │   ├── contentStore.ts
+│   │   ├── adminStore.ts
+│   │   └── uiStore.ts
+│   ├── domain/                    Pure business rules, no React
+│   │   ├── registrationStateMachine.ts
+│   │   ├── draw.ts
+│   │   ├── voting.ts
+│   │   ├── threshold.ts
+│   │   ├── refunds.ts
+│   │   └── winner.ts
+│   ├── lib/                       Framework-free utilities
+│   │   ├── seededRng.ts           Mulberry32 + Fisher–Yates
+│   │   ├── phone.ts               Normalize, hash, last four
+│   │   ├── hash.ts                SHA-256 helpers for phone and draw commitments
+│   │   ├── dates.ts               Windows, countdown, formatting (WAT)
+│   │   ├── ids.ts                 Prefixed IDs (edt_, reg_, vote_…)
+│   │   ├── shareLinks.ts          WhatsApp/Facebook/X/copy links
+│   │   └── format.ts              Currency, numbers, names
+│   ├── mocks/                     Seed data and demo fixtures
+│   │   ├── seed.ts                Editions, contestants, votes, news, founder
+│   │   └── sampleNames.ts         Fictional names and bios
+│   ├── styles/                    Design tokens and global CSS
+│   │   ├── tokens.css             CSS variables from 07-ui-ux-design
+│   │   └── globals.css            Base, typography, focus, motion defaults
+│   ├── types/                     Shared TypeScript types
+│   │   ├── models.ts              Entities and enums
+│   │   ├── inputs.ts              Service input/result shapes
+│   │   └── errors.ts              AppError and error codes
+│   └── pages/                     Thin route components
+│       ├── HomePage.tsx
+│       ├── EditionPage.tsx
+│       ├── ContestantsPage.tsx
+│       ├── ContestantProfilePage.tsx
+│       ├── HallOfFamePage.tsx
+│       ├── FounderPage.tsx
+│       ├── NewsPage.tsx
+│       ├── NewsArticlePage.tsx
+│       ├── LoginPage.tsx
+│       ├── SignupPage.tsx
+│       ├── ContestantDashboardPage.tsx
+│       ├── ProfileBuilderPage.tsx
+│       ├── RegisterPage.tsx
+│       ├── AdminDashboardPage.tsx
+│       ├── AdminEditionPage.tsx
+│       ├── AdminRegistrationsPage.tsx
+│       ├── AdminVotingPage.tsx
+│       ├── AdminContentPage.tsx
+│       ├── AdminAuditPage.tsx
+│       ├── StyleguidePage.tsx
+│       └── NotFoundPage.tsx
+├── tests/
+│   ├── domain/                    Vitest unit tests for pure rules
+│   ├── services/                  Mock service behavior tests
+│   └── setup.ts                   Testing Library setup
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+├── tailwind.config.ts
+├── postcss.config.js
+├── .eslintrc.cjs
+└── README.md
+```
+
+## 2. Folder purposes
+
+| Folder | Purpose |
+|---|---|
+| `docs/` | Contract documents; no runtime code |
+| `public/` | Static files served as-is |
+| `src/app/` | Composition root: router, providers, shell |
+| `src/components/ui/` | Reusable presentational primitives with no domain knowledge |
+| `src/components/layout/` | Site chrome: header, footer, containers, sidebars |
+| `src/features/*` | Vertical slices: screens, feature components, hooks, Zod schemas |
+| `src/services/` | The only place that touches persistence; returns Promises |
+| `src/store/` | Zustand state and state actions, one store per business domain; never performs I/O or calls services |
+| `src/domain/` | Deterministic business rules and invariants; heavily tested |
+| `src/lib/` | Framework-free helpers used across layers |
+| `src/mocks/` | Clearly fictional seed data and demo fixtures |
+| `src/styles/` | Tokens and global styles |
+| `src/types/` | Shared types; no runtime logic beyond const enums |
+| `src/pages/` | Thin route components that compose features |
+| `tests/` | Unit tests outside feature folders to keep the tree honest |
+
+## 3. Import rules
+
+| From | May import | Must not import |
+|---|---|---|
+| `src/pages` | `features`, `app`, `components/layout` | `services`, `store`, `domain` directly |
+| `src/features/*` | `components`, `store`, `services`, `domain`, `lib`, `types` | another feature's internal files; another feature's hooks |
+| `src/components/ui` | `lib`, `types` | `features`, `store`, `services`, `domain` |
+| `src/components/layout` | `components/ui`, `store` (session display), `lib` | `services`, `domain`, `features` |
+| `src/store` | `domain` (selectors), `types`, `lib` | `services`, React components |
+| `src/services` | `domain`, `lib`, `mocks`, `types` | React, stores, features |
+| `src/domain` | `lib` (pure), `types` | React, stores, services, browser APIs |
+| `src/lib` | `types` | React, stores, services, features |
+| `src/mocks` | `types`, `lib` | React, stores, services |
+
+**Only feature hooks import and call services.** Stores expose state and setters; components, pages, and stores must not import services. Feature-to-feature reuse goes through `components/ui`, `lib`, or `domain`—never by importing a sibling feature's private files. Shared feature pieces are promoted to `components/ui` with a documented reason.
+
+## 4. File and naming conventions
+
+- One exported React component per file; filename matches the component (`Button.tsx`).
+- Hooks: `useContestantProfile.ts`; stores: `useVotingStore.ts`; services: `votingService.ts`; domain: noun-verb module names (`draw.ts`).
+- Tests mirror the module path: `tests/domain/draw.test.ts`.
+- Each folder may contain an `index.ts` barrel only for public feature exports; avoid deep barrels that hide import direction.
+- Maximum about 200 lines per file. If a file grows, extract a hook, a subcomponent, or a domain function.
+
+## 5. Route-to-page mapping
+
+Every page listed in `05-pages-and-user-flows.md` has exactly one `pages/*Page.tsx` file. Route guards live in `app/router.tsx`; pages never perform auth checks themselves.
