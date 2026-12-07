@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getLeaderboard } from "@/services/leaderboardService";
-import { castVote, invalidateVote, requestOtp, verifyOtp } from "@/services/votingService";
+import {
+  castVote,
+  getVoteEligibility,
+  invalidateVote,
+  requestOtp,
+  verifyOtp,
+} from "@/services/votingService";
 import type { Registration } from "@/types/models";
 import { currentEdition, freshSeed, minutesFromNow, readRegistrations, setEdition } from "./helpers";
 
@@ -35,6 +41,28 @@ describe("voting service", () => {
         verificationId: verification.id,
       }),
     ).rejects.toThrow(/already voted/i);
+  });
+
+  it("reports an existing vote after OTP verification", async () => {
+    const edition = currentEdition();
+    const target = finalists()[0]!;
+    const verification = await verifiedPhone(edition.id, "+2348099990006");
+
+    await castVote({
+      editionId: edition.id,
+      contestantId: target.contestantId,
+      verificationId: verification.id,
+    });
+
+    const view = await getVoteEligibility({
+      editionId: edition.id,
+      contestantId: target.contestantId,
+      verificationId: verification.id,
+    });
+
+    expect(view.allowed).toBe(false);
+    expect(view.code).toBe("ALREADY_VOTED");
+    expect(view.existingVotes[0]?.displayName).toBe("Ada Sample");
   });
 
   it("blocks a contestant from voting for her own entry", async () => {
