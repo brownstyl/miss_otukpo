@@ -188,3 +188,14 @@ Public-site slices, all within the existing layer rules:
 - Shared primitives: `Avatar`, `Countdown`, `VoteBar`, `ShareMenu`, `Select`, `Textarea`, `StatCard`, `ErrorState`, `EditionStatusBadge`; layout: `SectionHeading`, `PageSkeleton`.
 - Pages are now thin wrappers around feature screens. `EditionStatusBadge` was promoted to `components/ui` because both the home and edition screens render the same edition-status presentation.
 
+## 8. Phase 4 implementation additions
+
+- `src/features/auth/` — `useAuth` (session actions), `AuthHydrator` (one-time session bootstrap), `schemas`, `redirect` (`safeNext`), `LoginScreen`, `SignupScreen`.
+- `src/features/registration/` — `useRegisterFlow`, `RegisterScreen`, `useContestantDashboard`, `StatusTracker`, `FinalistShareCard`.
+- `src/features/payments/` — `MockPaymentPanel` and `RefundNotice`.
+- `src/features/contestants/` — `useMyProfile`, `ProfileBuilderScreen`, `ProfileFormFields`, `profileSchema`, `PhotoPlaceholderPicker`.
+- `src/app/guards.tsx` and `src/app/ContestantLayout.tsx` — route guard and contestant subnav layout.
+- `src/components/layout/AccountNav.tsx` — dashboard/profile/join-edition navigation and sign-out.
+- `authStore` now tracks `isHydrated`; `paymentService` gained read-only payment/refund lookups.
+- Pages remain thin wrappers; auth and contestant pages compose feature screens only.
+

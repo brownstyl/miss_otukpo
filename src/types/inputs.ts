@@ -27,6 +27,7 @@ export interface ProfileInput {
   location: string;
   bio: string;
   aboutMe: string;
+  photoPlaceholders?: string[];
   socials?: ContestantProfile["socials"];
 }
 
