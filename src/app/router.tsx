@@ -4,6 +4,7 @@ import { AppShell } from "@/app/AppShell";
 import { ContestantLayout } from "@/app/ContestantLayout";
 import { RequireAdmin, RequireContestant } from "@/app/guards";
 import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
+import { AdminEditionPage } from "@/pages/AdminEditionPage";
 import { AdminRegistrationsPage } from "@/pages/AdminRegistrationsPage";
 import { ComingSoonPage } from "@/pages/ComingSoonPage";
 import { ContestantDashboardPage } from "@/pages/ContestantDashboardPage";
@@ -59,7 +60,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "admin", element: <AdminDashboardPage /> },
               { path: "admin/registrations", element: <AdminRegistrationsPage /> },
-              { path: "admin/edition", element: <ComingSoonPage /> },
+              { path: "admin/edition", element: <AdminEditionPage /> },
               { path: "admin/voting", element: <ComingSoonPage /> },
               { path: "admin/content", element: <ComingSoonPage /> },
               { path: "admin/audit", element: <ComingSoonPage /> },

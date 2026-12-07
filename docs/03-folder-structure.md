@@ -202,8 +202,10 @@ Public-site slices, all within the existing layer rules:
 ## 9. Phase 5 implementation additions (in progress)
 
 - `src/features/admin/` — `AdminForbidden`, `AdminDashboardScreen`, `useAdminDashboard`, `AdminRegistrationsScreen`, `useAdminRegistrations`, `RegistrationTable`, `RegistrationDetailModal`, `registrationStatus`, `useDemoControls`, `DemoControlPanel`.
+- `src/features/admin/` edition/draw slice — `AdminEditionScreen`, `useAdminEdition`, `editionSchema`, `EditionFormFields`, `DrawCommitmentPanel`, `DrawPanel`, `useAdminDraw`, `DrawResultSummary`, `drawTypes`.
 - `src/app/AdminLayout.tsx`, `src/components/layout/AdminSidebar.tsx`, and `RequireAdmin` in `src/app/guards.tsx`.
 - `src/services/adminService.ts` — edition stats and admin registration/vote read models.
 - `src/types/views.ts` — `AdminRegistrationRow`, `AdminVoteRow`, `EditionStats`, `DemoPhase`.
-- The edition-settings, draw, voting, content, and audit screens are the next Phase 5 slice; their admin routes currently render the route stub inside the admin layout.
+- Edition validation rejects a past edition year, a new edition with past dates, and any edit that moves a date into the past; unchanged past dates on a live edition remain valid (see `06-business-rules.md §1`).
+- The voting, content, and audit screens are the next Phase 5 slice; their admin routes currently render the route stub inside the admin layout.
 

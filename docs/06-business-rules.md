@@ -12,6 +12,7 @@ Any non-completed state -> voided (admin resolution only)
 ```
 
 - Exactly one edition may be `isCurrent`.
+- An edition's year cannot be earlier than the current year. A new edition cannot start with any date in the past. When editing an existing edition, a changed date cannot be moved into the past; dates already in the past on a live edition may remain unchanged. A draft edition may not have a registration window or contest date in the past. Past editions cannot be reopened or re-run.
 - Phase transitions are performed by the admin, validated by the service layer, and logged.
 - Public actions are allowed only in the matching phase:
   - registration: `registration_open` and now within the registration window,
