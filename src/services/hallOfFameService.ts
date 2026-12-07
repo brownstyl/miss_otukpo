@@ -1,14 +1,9 @@
 import { AppError } from "@/types/errors";
 import type { ContestantProfile, Edition, Winner } from "@/types/models";
+import type { HallOfFameEntry } from "@/types/views";
 import { ensureSeeded } from "@/mocks/seed";
 import { delay } from "@/services/delay";
 import { readJson, storageKeys } from "@/services/storage";
-
-export interface HallOfFameEntry {
-  winner: Winner;
-  edition: Edition;
-  contestant: ContestantProfile | null;
-}
 
 export async function listHallOfFame(): Promise<HallOfFameEntry[]> {
   ensureSeeded();

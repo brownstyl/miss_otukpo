@@ -174,3 +174,17 @@ Small files added while implementing the domain layer, all within the existing l
 - `tests/services/*` — persistence, refund, status-transition, and audit tests for the mock service layer.
 - `src/components/ui/buttonVariants.ts` and `src/components/ui/toastContext.ts` — non-component exports split out so each component file exports one component (React Fast Refresh).
 
+## 7. Phase 3 implementation additions
+
+Public-site slices, all within the existing layer rules:
+
+- `src/features/home/` — `useHomeData`, `HomeScreen`, `HomeHero`, `FeaturedContestants`, `LatestNews`, `HomePoll`.
+- `src/features/editions/` — `useCurrentEdition`, `EditionScreen`, `EditionTimeline`, `EditionRules`, `DrawCommitmentCard`.
+- `src/features/contestants/` — `usePublicContestants`, `usePublicContestant`, `ContestantsScreen`, `ContestantGallery`, `ContestantCard`, `ContestantProfileScreen`, `ContestantProfileView`, `ContestantHero`, `PhotoGallery`.
+- `src/features/voting/` — `schemas`, `useContestantVote`, `VotePanel`, `VotingClosedNotice`.
+- `src/features/news/`, `founder/`, `hall-of-fame/` — public read hooks and screens.
+- `src/services/contestantService.ts` and `votingHelpers.ts` — public contestant view and vote-eligibility read model; `votingService` also exports `getVoteEligibility`.
+- `src/lib/format.ts`, `src/lib/shareLinks.ts`, and date milestone/countdown helpers in `src/lib/dates.ts`.
+- Shared primitives: `Avatar`, `Countdown`, `VoteBar`, `ShareMenu`, `Select`, `Textarea`, `StatCard`, `ErrorState`, `EditionStatusBadge`; layout: `SectionHeading`, `PageSkeleton`.
+- Pages are now thin wrappers around feature screens. `EditionStatusBadge` was promoted to `components/ui` because both the home and edition screens render the same edition-status presentation.
+
