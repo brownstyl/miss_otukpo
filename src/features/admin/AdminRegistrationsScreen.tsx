@@ -10,6 +10,7 @@ import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/toastContext";
 import { RegistrationDetailModal } from "@/features/admin/RegistrationDetailModal";
 import { RegistrationTable } from "@/features/admin/RegistrationTable";
+import { DrawPanel } from "@/features/admin/DrawPanel";
 import { registrationStatusLabel } from "@/features/admin/registrationStatus";
 import { useAdminRegistrations } from "@/features/admin/useAdminRegistrations";
 import type { AdminRegistrationRow } from "@/types/views";
@@ -143,6 +144,8 @@ export function AdminRegistrationsScreen({ actorId }: { actorId: string }) {
           />
         )}
       </div>
+
+      <DrawPanel actorId={actorId} rows={rows} onDrawn={reload} />
 
       <RegistrationDetailModal
         row={selected}
