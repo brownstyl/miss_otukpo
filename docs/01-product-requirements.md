@@ -99,8 +99,9 @@ As a verified voter, I want to vote for a contestant, so I can support them.
 Acceptance criteria:
 - Vote succeeds only while voting is open and the phone has not already voted under the edition's mode.
 - Confirmation names the contestant and states that the vote is final.
-- Vote is stored as an immutable record; no UI action edits or deletes it.
+- Vote records are append-only; admins may mark a vote invalid with a reason but never edit or delete it.
 - Under "per edition", the voter picks exactly one contestant; under "per contestant", they may vote for several but only once each.
+- Under the default self-voting policy, a contestant's registered phone cannot vote for her own entry; the attempt is blocked with a clear message and creates no vote record.
 
 ### O-03 — See that I already voted — **MUST**
 As a returning voter, I want a clear message about my existing vote, so I do not try to vote twice.
@@ -194,7 +195,7 @@ Acceptance criteria:
 As an admin, I want to create and edit an edition, so I can run the season.
 
 Acceptance criteria:
-- Editable: name/year, registration fee, registration open/close, finalist target N, voting open/close, minimum votes, contest date, voting mode, draw transparency mode, no-one-qualifies default, carried-over fee rule.
+- Editable: name/year, registration fee, registration open/close, finalist target N, voting open/close, minimum votes, contest date, voting mode, self-voting mode, draw transparency mode, no-one-qualifies default, carried-over fee rule.
 - Validation prevents close dates before open dates and negative fees/thresholds.
 - Changes are logged in the audit trail.
 - Exactly one edition can be "current" at a time.
