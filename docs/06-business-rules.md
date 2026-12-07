@@ -1,6 +1,6 @@
 # Miss Otukpo — Business Rules
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > These rules are implemented as pure functions in `src/domain/` and enforced again in the mock service layer. `[BOSS DECISION]` items are placeholders with prototype defaults, never final business answers.
 
 ## 1. Edition lifecycle
@@ -147,6 +147,7 @@ Implementation:
 - In `block_own_entry`, a matching hash rejects only the vote for that contestant; the voter may still vote for others according to the vote-limit mode.
 - In `blocked`, a phone hash linked to any contestant is rejected for all votes.
 - A blocked self-vote creates no vote record and shows a friendly explanation; it does not consume the phone's vote allowance.
+- Only the contestant's **registered** phone can be detected in the prototype; alternate numbers are a production anti-fraud concern.
 - This default is a demo placeholder, not a final business answer. The owner's choice is tracked in `10-roadmap.md`.
 
 ### One phone, one vote
