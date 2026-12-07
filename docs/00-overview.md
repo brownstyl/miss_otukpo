@@ -1,6 +1,6 @@
 # Miss Otukpo — Product Overview
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > This document is the source of truth for vision and scope. Every later decision must trace back to it.
 
 ## 1. Vision
