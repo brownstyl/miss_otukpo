@@ -31,3 +31,5 @@ export interface HallOfFameEntry {
   edition: Edition;
   contestant: ContestantProfile | null;
 }
+
+export type DemoPhase = "registration_open" | "registration_closed" | "voting" | "results";
