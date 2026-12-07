@@ -1,7 +1,10 @@
 import { createBrowserRouter } from "react-router-dom";
+import { AdminLayout } from "@/app/AdminLayout";
 import { AppShell } from "@/app/AppShell";
 import { ContestantLayout } from "@/app/ContestantLayout";
-import { RequireContestant } from "@/app/guards";
+import { RequireAdmin, RequireContestant } from "@/app/guards";
+import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
+import { AdminRegistrationsPage } from "@/pages/AdminRegistrationsPage";
 import { ComingSoonPage } from "@/pages/ComingSoonPage";
 import { ContestantDashboardPage } from "@/pages/ContestantDashboardPage";
 import { ContestantProfilePage } from "@/pages/ContestantProfilePage";
@@ -18,15 +21,6 @@ import { ProfileBuilderPage } from "@/pages/ProfileBuilderPage";
 import { RegisterPage } from "@/pages/RegisterPage";
 import { SignupPage } from "@/pages/SignupPage";
 import { StyleguidePage } from "@/pages/StyleguidePage";
-
-const soonRoutes = [
-  "admin",
-  "admin/edition",
-  "admin/registrations",
-  "admin/voting",
-  "admin/content",
-  "admin/audit",
-];
 
 export const router = createBrowserRouter([
   {
@@ -57,8 +51,23 @@ export const router = createBrowserRouter([
           },
         ],
       },
+      {
+        element: <RequireAdmin />,
+        children: [
+          {
+            element: <AdminLayout />,
+            children: [
+              { path: "admin", element: <AdminDashboardPage /> },
+              { path: "admin/registrations", element: <AdminRegistrationsPage /> },
+              { path: "admin/edition", element: <ComingSoonPage /> },
+              { path: "admin/voting", element: <ComingSoonPage /> },
+              { path: "admin/content", element: <ComingSoonPage /> },
+              { path: "admin/audit", element: <ComingSoonPage /> },
+            ],
+          },
+        ],
+      },
       { path: "dev/styleguide", element: <StyleguidePage /> },
-      ...soonRoutes.map((path) => ({ path, element: <ComingSoonPage /> })),
       { path: "*", element: <NotFoundPage /> },
     ],
   },

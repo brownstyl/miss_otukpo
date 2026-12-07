@@ -2,7 +2,11 @@ import type {
   ContestantId,
   ContestantProfile,
   Edition,
+  Payment,
+  Refund,
   Registration,
+  User,
+  Vote,
   Winner,
 } from "@/types/models";
 
@@ -33,3 +37,28 @@ export interface HallOfFameEntry {
 }
 
 export type DemoPhase = "registration_open" | "registration_closed" | "voting" | "results";
+
+export interface AdminRegistrationRow {
+  registration: Registration;
+  profile: ContestantProfile | null;
+  user: User | null;
+  payment: Payment | null;
+  refund: Refund | null;
+  validVotes: number;
+}
+
+export interface AdminVoteRow {
+  vote: Vote;
+  contestantName: string;
+}
+
+export interface EditionStats {
+  paidRegistrations: number;
+  finalists: number;
+  votesCast: number;
+  uniqueVoters: number;
+  mockRevenueMinor: number;
+  mockRefundedMinor: number;
+  invalidVotes: number;
+  daysToNextMilestone: number;
+}
