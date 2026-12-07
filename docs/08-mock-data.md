@@ -152,6 +152,7 @@ These profiles appear only in admin tables. In Snapshot C/D their registrations 
 - Votes are synthetic and tied to fake phone hashes such as `hash(sample-0803-000-0001)`; only the last four digits (`0001`) are displayable.
 - Vote counts per finalist match Section 4 for Snapshots C and D, excluding dropped contestants from eligibility; the Section 4 numbers are total recorded votes, before any invalidation.
 - One fake verified voter is seeded with an existing vote for Ada Sample, so "already voted" can be demonstrated using the Demo Panel's phone hint.
+- Because the default self-voting mode is `block_own_entry`, voting for Ada Sample with the phone registered to the seeded Ada contestant is blocked; the UI explains that a contestant cannot vote for her own entry.
 - In Snapshot D, two recorded votes for Joy Example (already below the threshold) are marked invalid. This demonstrates invalid-vote exclusion without changing the winner; eligible finalists' valid counts still match Section 4. Invalid votes remain visible to the admin with `invalidReason` and do not reopen voter eligibility.
 - No voter identities are exposed in any admin screen.
 
