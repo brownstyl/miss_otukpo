@@ -1,6 +1,6 @@
 # Miss Otukpo — Roadmap and Open Decisions
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > Phase 0 is documentation only. No app code exists until the business owner approves this contract.
 
 ## 1. Build phases
@@ -77,7 +77,7 @@ These must be answered by the business owner. The "prototype default" exists onl
 | 13 | **Voided-edition refunds** | Full / partial / none | Full refund (mock) | Financial exposure if an edition is cancelled |
 | 14 | **Public vote counts** | Show live counts and leaderboard / show ranks only / hide until results | Show live counts and leaderboard | Engagement vs. privacy and strategy |
 | 15 | **Admin accounts** | Single admin / multiple admins with roles | Single admin | Operational safety and accountability |
-| 16 | **Draw transparency** | (a) seed hash committed before registration closes, revealed at draw / (b) live public draw / (c) admin-run with audit only | (a) committed hash | Public trust in finalist selection |
+| 16 | **Draw transparency** | (a) seed hash committed and published before registration closes, revealed at draw / (b) live public draw / (c) admin-run with audit log only | (a) committed, published hash | Public trust in finalist selection |
 | 17 | **Self-voting** | Allowed / blocked for her own entry / blocked entirely | Blocked for her own entry (placeholder default; final answer pending) | Fairness and campaign dynamics |
 | 18 | **Refund for withdrawn/disqualified registrations** | Full / partial / none / case-by-case | No automatic refund; "policy pending" | Fairness and financial exposure |
 | 19 | **SMS cost per OTP** | Business absorbs / voter pays / bundled into fee / other | Not modeled — OTP is mocked at no cost | Unit economics of phone-verified voting |
