@@ -1,0 +1,302 @@
+# Miss Otukpo — Pages and User Flows
+
+> Phase 0 contract · Last updated: 2026-12-06
+> Access levels: **Public** (anyone), **Contestant** (mock signed-in contestant), **Admin** (mock signed-in admin). Guards live in `src/app/router.tsx`.
+
+## 1. Route map
+
+| Route | Page | Access | Purpose |
+|---|---|---|---|
+| `/` | Home | Public | Vision, current edition, countdown, featured contestants, news, CTA |
+| `/edition` | Current edition | Public | Phase, timeline, rules, dates, fee, how it works |
+| `/contestants` | Gallery | Public | Search, filters, contestant cards |
+| `/contestants/:id` | Profile + vote | Public | Bio, gallery, votes, OTP voting entry |
+| `/hall-of-fame` | Hall of Fame | Public | Winners by year |
+| `/founder` | Founder | Public | Founder profile (placeholder content) |
+| `/news` | News list | Public | Published updates, newest first |
+| `/news/:slug` | News article | Public | Single published post |
+| `/auth/login` | Log in | Public | Mock contestant/admin login |
+| `/auth/signup` | Sign up | Public | Create mock contestant account |
+| `/me` | Contestant dashboard | Contestant | Status, next steps, quick links |
+| `/me/profile` | Profile builder | Contestant | Profile fields and media placeholders |
+| `/me/register` | Join edition | Contestant | Review fee, mock payment, status |
+| `/admin` | Dashboard | Admin | Edition stats, shortcuts, warnings |
+| `/admin/edition` | Edition settings | Admin | Dates, fee, N, threshold, boss-decision toggles |
+| `/admin/registrations` | Registrations | Admin | Table, filters, draw, override |
+| `/admin/voting` | Voting control | Admin | Votes, threshold preview, no-qualifier resolution, winner |
+| `/admin/content` | Content | Admin | News editor, founder editor |
+| `/admin/audit` | Audit log | Admin | Read-only trail with draw seeds |
+| `/dev/styleguide` | Style guide | Public (dev) | Tokens and UI primitives |
+| `*` | Not found | Public | Friendly 404 with links home |
+
+**Layouts:** public (header + footer), contestant (public header + account subnav), admin (sidebar on ≥768 px, drawer below). The footer shows **"Prototype: sample data"** at all times.
+
+## 2. Page details
+
+### Home
+- Hero: pageant name, current edition, one-line pitch, primary CTA ("Meet the contestants" / "Vote now") and secondary ("How it works").
+- Live countdown to the next milestone, with phase badge.
+- Featured finalists (top four by votes) with vote counts.
+- Latest two published news posts.
+- Founder teaser and Hall of Fame teaser.
+- Simple home poll ("Who will you pick?") — clearly not an official vote.
+- Loading skeleton while edition/contestants load; graceful empty state before first edition.
+
+### Current edition
+- Phase, registration window, voting window, contest date, fee, finalist target, minimum votes.
+- Vertical timeline with completed/current/upcoming milestones.
+- Rules summary: eligibility, payment/refund, draw, voting, threshold, winner.
+- Draw transparency: commitment hash and committed time while registration is open; revealed seed and verification status after the draw (mode a).
+- CTA adapts: register (open), vote (voting), results (closed).
+
+### Contestants gallery
+- Search by name or location; filters: All / Finalists / Trending.
+- Cards: avatar (gradient + initials), name, age, location, vote count, rank, profile link.
+- Only published profiles from the current edition appear; `withdrawn` and `disqualified` registrations are excluded.
+- Empty state with clear-filters action.
+
+### Contestant profile
+- Hero with name, age, location, avatar/gallery placeholders, socials.
+- Vote count and rank; threshold progress bar.
+- About me and share actions.
+- Vote panel: CTA, or closed-state explanation, or "you voted for this contestant" state.
+- If the contestant is withdrawn/disqualified, show "No longer in this edition" and hide the vote panel; their vote record is not counted.
+- Lightbox for gallery placeholders.
+
+### Hall of Fame
+- Year cards, newest first, with winner name, edition, votes snapshot, and a short quote placeholder.
+- Empty state until the first completed edition.
+
+### Founder
+- Portrait placeholder, name, title, multi-paragraph bio, social links.
+- Placeholder badge in demo ("Content placeholder — replace with real details").
+
+### News
+- List: title, date, excerpt, cover placeholder.
+- Article: title, date, body (Markdown subset), back link.
+- Unknown/unpublished slug => 404 state.
+
+### Auth
+- Login: email + password; demo credential hint for admin; generic error on failure.
+- Signup: name, email, phone, password, confirm password; links to login.
+- On success, redirect: admin → `/admin`, contestant → `/me`.
+
+### Contestant dashboard
+- Status card (registration state, explanation, next step).
+- For finalists: shareable voting link, copy/share buttons, live valid-vote count and rank, threshold gap.
+- Profile completion prompt.
+- If refunded: refund status and reason. If carried over: target season notice.
+- If withdrawn or disqualified: show the status, the recorded reason where appropriate, and "Refund policy pending" with no automatic refund.
+
+### Profile builder
+- Sections: basics, about me, photos (placeholder chooser), socials.
+- Draft save and publish; inline Zod errors; locked after registration closes with explanation.
+
+### Join edition
+- Edition summary and fee; refund policy link.
+- Mock payment screen: amount, card fields disabled or clearly fake, "Demo payment — no real money" banner.
+- Success -> paid status; failure -> retry.
+- Closed state when registration is not open.
+
+### Admin dashboard
+- Stat cards: paid registrations, mock revenue, finalists, votes, unique voters, phase, days to next milestone.
+- Action shortcuts based on phase (draw, confirm threshold, announce winner).
+- Warnings: draw already run, no one qualifies, content unpublished.
+
+### Admin edition settings
+- Form for all edition fields, including voting mode, draw transparency mode, no-qualifier resolution, carry-over fee rule, threshold-drop refund policy.
+- Date validation and dependency rules.
+- Draw commitment panel: generate and publish the seed hash before registration closes; shows hash, timestamp, and reveal state. Changing transparency mode is logged.
+- Save logs `edition.updated`; changing `isCurrent` moves the current flag.
+
+### Admin registrations
+- Filters: edition, status (including withdrawn/disqualified), payment, refund, search.
+- Table with row detail drawer.
+- Admin actions: mark `withdrawn` or `disqualified`, each requiring a reason of 10+ characters; logged; refund shows "Policy pending".
+- Draw panel: eligibility (registration closed), paid count, N, commitment verification, confirm, result with ordered list, seed, and hash.
+- Override re-run: allowed at most once per edition; requires a 10+ character reason; warns about replacing previous results/refunds; shows the current override count; logs `draw.override`.
+
+### Admin voting
+- Valid vote counts and leaderboard, unique voter count, threshold line, and separate invalid-vote count.
+- Vote records table exposes vote ID, contestant, timestamp, last-four reference, and invalid status. Admin can mark a vote invalid with a 10+ character reason; the action is logged and counts update immediately. No delete/edit action exists.
+- After voting closes: elimination preview (below-threshold eligible finalists, carried-over flags), confirm button.
+- No-qualifier resolution panel when applicable: choose lower threshold / extend voting / void edition, enter reason, confirm.
+- Winner panel: computed winner from valid votes or tie list; tie requires choice + reason; confirm announces. Withdrawn/disqualified and dropped contestants never appear as winner candidates.
+
+### Admin audit
+- Reverse-chronological table; filter by action and edition.
+- Draw entries expand to show commitment hash, seed, verification state, ordered result, and draw number.
+- Header shows the edition's **draw override count**; at one override the control is disabled.
+- Read-only; export/copy is allowed, editing is not.
+
+### Admin content
+- Tabs: News, Founder.
+- News: list, create/edit, Markdown editor, save draft, publish/unpublish, slug validation.
+- Founder: form with placeholder fields and socials.
+- Unsaved-changes guard.
+
+### Admin audit
+- Reverse-chronological table; filter by action and edition.
+- Draw entries expand to show commitment hash, seed, verification state, ordered result, and draw number.
+- Header shows the edition's **draw override count**; at one override the control is disabled.
+- Read-only; export/copy is allowed, editing is not.
+
+### Style guide (`/dev/styleguide`)
+- Color tokens, type scale, spacing, buttons, inputs, badges, cards, modal, tabs, skeleton, toast, empty state, vote bar, countdown.
+- Used during Phase 1 and as living documentation.
+
+## 3. Flows
+
+### 3.1 Contestant registration and payment
+
+```text
+Visitor -> /auth/signup
+ 1. Visitor creates an account (name, email, phone, password).
+ 2. Mock auth creates User + empty ContestantProfile, signs them in.
+ 3. Redirect to /me with a profile-completion prompt.
+ 4. Contestant fills /me/profile (Zod validation) and publishes.
+ 5. Contestant opens /me/register.
+ 6. UI checks edition.status = registration_open and no existing registration.
+ 7. Review screen shows fee and refund policy.
+ 8. Mock payment screen; "Pay ₦[fee]" calls paymentService.
+ 9. Service creates Payment(paid) + Registration(paid -> registered), logs registration.paid.
+10. Dashboard shows status "Registered — awaiting the draw".
+11. Admin closes registration and runs the draw.
+12. Contestant becomes selected/finalist (share link unlocked) or not_selected + full refund.
+```
+
+Failure states: registration closed, already registered, payment failed, validation errors, unauthenticated access (redirect to login with return path).
+
+### 3.2 Voter OTP and voting
+
+```text
+Visitor -> contestant share link (/contestants/:id)
+ 1. Vote panel checks voting window; if closed, show phase + next date and stop.
+ 2. Voter enters phone (+234 normalization) and requests OTP.
+ 3. Service creates VoterVerification(pending) with a 10-minute expiry; mock delivery notice shows 123456.
+ 4. Voter enters code. Service accepts 123456, marks verification verified, logs voter.verified.
+ 5. Service evaluates eligibility:
+    - voting open?
+    - edition mode per_edition: has this phoneHash voted in this edition?
+    - edition mode per_contestant: has this phoneHash voted for this contestant?
+ 6. If already voted: show the contestant and timestamp already chosen (and the list in per-contestant mode); disable voting.
+ 7. If eligible: "Confirm vote for [name]" -> creates immutable Vote, logs vote.cast.
+ 8. Success screen: confirmation, live standings, share prompt.
+```
+
+Service-level checks repeat the UI checks; bypassing the UI cannot create an invalid vote.
+
+### 3.3 Admin random draw
+
+```text
+Admin -> /admin/registrations
+ 1. Screen shows registration status. Draw disabled unless status = registration_closed.
+ 2. Admin sees paid count, target N, commitment status (hash published/verified),
+    draw state, and the override count.
+ 3. Before registration closes, the admin publishes the draw commitment (default mode a):
+    the app generates a seed, publishes SHA-256(seed) + timestamp on the edition page
+    and in the audit log, and keeps the seed for reveal.
+ 4. "Run random draw" opens a confirmation dialog explaining:
+    - exactly N will be selected (or all if paid <= N),
+    - the commitment will be verified,
+    - the seed is revealed and the ordered result is stored in the audit log,
+    - not selected registrations are refunded in full (mock).
+ 5. Confirm -> draw service:
+    a. Revalidates phase and that no draw exists (unless override).
+    b. Blocks mode (a) if the commitment is missing; the admin may explicitly
+       switch this run to audit-only mode (c), which is logged as a deviation.
+    c. Builds the candidate list from paid/registered registrations, excluding
+       withdrawn and disqualified entries.
+    d. If count <= N: selects all, no shuffle needed; logs draw.run with seed null/ordered list.
+    e. Else: reveals the committed seed and verifies SHA-256; runs mulberry32 +
+       Fisher–Yates on the sorted candidate list; takes first N.
+    f. Sets selected -> selected/finalist; others -> not_selected and creates mock full Refund.
+    g. Stores seed, seed hash/verification, draw number, ordered candidate IDs,
+       selected IDs, and not-selected IDs in the AuditLogEntry.
+ 6. UI shows ordered result, selected count, refund count, seed, and hash; copy/export available.
+ 7. A second run is blocked. One override is allowed per edition: it requires a
+    10+ character reason, warns that previous selections and refunds will be
+    recalculated, reuses the committed seed over the current eligible list (mode a),
+    and logs draw.override with overrideNumber = 1. The override control is disabled
+    after that; the audit screen displays the override count.
+```
+
+### 3.4 Threshold confirmation
+
+```text
+Voting closes -> Admin -> /admin/voting
+ 1. Service confirms votingClosesAt has passed.
+ 2. UI lists eligible finalists below minimumVotes with valid-vote counts and
+    carried-over flags. Withdrawn/disqualified entries are excluded.
+ 3. Nothing is changed yet; admin may review profiles.
+ 4. "Confirm eliminations" requires confirmation and logs threshold.confirmed
+    with the dropped IDs and threshold value.
+ 5. Each dropped registration -> dropped, carriedOverToEditionId set (next season),
+    excluded from winner calculation.
+ 6. If at least one eligible finalist meets the threshold, the winner panel becomes available.
+ 7. If none meet the threshold, the no-qualifier panel appears instead.
+```
+
+### 3.5 No one qualifies
+
+```text
+ 1. Panel shows all eligible finalists and the threshold.
+ 2. Admin chooses one option:
+    a. Lower threshold -> enter a new value below the top vote count; re-evaluate; log threshold.lowered.
+    b. Extend voting -> choose a future close date; set status voting_open; log voting.extended.
+       Threshold confirmation runs again after the new close.
+    c. Void edition -> confirm; edition status voided; no winner; log edition.voided.
+       Refund policy for voided editions is still a boss decision (see 10-roadmap).
+ 3. Every option requires a typed reason and explicit confirmation.
+```
+
+### 3.6 Winner announcement
+
+```text
+Admin -> /admin/voting (after threshold confirmed)
+ 1. Service computes the highest count of valid votes among eligible finalists
+    (not dropped, withdrawn, or disqualified).
+ 2. If a single leader: show winner card with valid vote count and "Announce winner".
+ 3. If tied: show tied contestants and require the admin to select one and enter a reason.
+ 4. Confirm -> creates Winner (valid voteCount snapshot, method = votes | admin_tiebreak),
+    sets registration status winner, writes Hall of Fame entry, logs winner.announced
+    (or winner.tiebreak) with the reason.
+ 5. Public site updates Hall of Fame; edition moves to completed.
+ 6. Announcement is irreversible in the UI.
+```
+
+### 3.7 Authentication and route guards
+
+- Unauthenticated access to `/me/*` redirects to `/auth/login?next=/me`.
+- Non-admin access to `/admin/*` shows a friendly 403-style page with a demo role-switch hint.
+- Admin session is a mock user (`admin@example.com`); the login page shows a demo hint.
+- Demo Control Panel role switching changes the session role and logs a demo action.
+
+### 3.8 Demo walkthrough (target: five minutes)
+
+1. Open `/` as Visitor — see current edition, countdown, featured contestants.
+2. Switch to Contestant in the Demo Panel; open `/me/register`, complete mock payment.
+3. Switch to Admin; close registration on `/admin/edition`; run the draw; view commitment hash, revealed seed, result, and audit entry.
+4. Switch to Visitor; open a finalist, verify a phone with OTP `123456`, vote.
+5. Switch to Admin; close voting; preview and confirm threshold drops.
+6. Announce the winner; open Hall of Fame.
+7. Open audit log and show draw commitment, seed, override count, and winner trail; reset demo.
+
+### 3.9 Admin fraud and exit actions
+
+```text
+Withdraw / disqualify a registration
+ 1. Admin opens /admin/registrations, selects a non-terminal registration.
+ 2. Chooses "Record withdrawal" or "Disqualify".
+ 3. Enters a reason of at least 10 characters and confirms.
+ 4. Service sets status withdrawn/disqualified, stores statusReason, logs the action,
+    excludes the contestant from draw/voting/leaderboard/winner, and shows
+    "Refund policy pending" (no automatic refund until the boss decides).
+
+Invalidate a vote
+ 1. Admin opens /admin/voting and selects a vote record (no voter identity shown).
+ 2. Chooses "Mark invalid", enters a reason of at least 10 characters, confirms.
+ 3. Service sets invalidatedAt/invalidReason, logs vote.invalidated, and recalculates
+    valid counts and the leaderboard. The vote record remains; eligibility is not reopened.
+ 4. Winner calculation and threshold evaluation use valid votes only.
+```
