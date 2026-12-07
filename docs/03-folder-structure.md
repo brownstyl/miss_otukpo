@@ -161,3 +161,14 @@ miss_otukpo/
 ## 5. Route-to-page mapping
 
 Every page listed in `05-pages-and-user-flows.md` has exactly one `pages/*Page.tsx` file. Route guards live in `app/router.tsx`; pages never perform auth checks themselves.
+
+## 6. Phase 2 implementation additions
+
+Small files added while implementing the domain layer, all within the existing layer rules:
+
+- `src/types/audit.ts` and `src/types/views.ts` — split from `models.ts` to keep files near 200 lines.
+- `src/lib/hash.ts`, `src/lib/seededRng.ts`, `src/lib/phone.ts`, `src/lib/ids.ts`, `src/lib/dates.ts` — pure/deterministic helpers.
+- `src/services/drawService.ts`, `resultsService.ts`, `winnerService.ts`, `resultsHelpers.ts`, `leaderboardService.ts` — focused service modules (no service-to-UI imports).
+- `src/mocks/seedUtils.ts`, `seedPeople.ts`, `seedEdition.ts`, `seedContent.ts` — split seed builders, with `seed.ts` as the orchestrator.
+- `tests/domain/*` and `tests/lib/*` — rule and hash tests.
+
