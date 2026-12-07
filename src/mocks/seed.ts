@@ -22,23 +22,49 @@ import {
   buildSeedAudit,
   buildWinners,
 } from "@/mocks/seedContent";
-import { at, SAMPLE_SALT } from "@/mocks/seedUtils";
+import { selectFinalistsBySeed } from "@/domain/draw";
+import { at, createSalt, SAMPLE_SEED } from "@/mocks/seedUtils";
 
 export function ensureSeeded(): void {
   if (readMeta()) return;
 
-  const { users, profiles, admin } = buildPeople();
+  const salt = createSalt();
+  const { users, profiles, admin, historicalWinnerIds } = buildPeople(salt);
   const { edition, historical } = buildEditions();
   const allPeople = [...sampleFinalists, ...sampleNotSelected];
+
+  // The seeded draw result is derived from the published seed, so the snapshot,
+  // the audit entry, and the seed agreement are all reproducible.
+  const candidateIds = allPeople.map(
+    (_, index) => `reg_${String(index + 1).padStart(3, "0")}`,
+  );
+  const draw = selectFinalistsBySeed({
+    candidateIds,
+    finalistTarget: edition.finalistTarget,
+    seed: SAMPLE_SEED,
+  });
+  const selectedIds = new Set(draw.selectedIds);
+
+  // Map the documented finalist and not-selected people onto the registration
+  // IDs the seed actually selects and rejects.
+  const registrationIdByPerson = new Map<number, string>();
+  sampleFinalists.forEach((_, index) => {
+    registrationIdByPerson.set(index, draw.selectedIds[index]!);
+  });
+  sampleNotSelected.forEach((_, index) => {
+    registrationIdByPerson.set(sampleFinalists.length + index, draw.notSelectedIds[index]!);
+  });
+
   const registrations: Registration[] = [];
   const payments: Payment[] = [];
   const refunds: Refund[] = [];
 
   allPeople.forEach((_, index) => {
-    const selected = index < sampleFinalists.length;
-    const registrationId = `reg_${String(index + 1).padStart(3, "0")}`;
+    const registrationId = registrationIdByPerson.get(index)!;
     const paymentId = `pay_${String(index + 1).padStart(3, "0")}`;
-    const refundId = selected ? null : `ref_${String(index + 1).padStart(3, "0")}`;
+    const isSelected = selectedIds.has(registrationId);
+    const refundId = isSelected ? null : `ref_${String(index + 1).padStart(3, "0")}`;
+
     payments.push({
       id: paymentId,
       registrationId,
@@ -51,7 +77,8 @@ export function ensureSeeded(): void {
       createdAt: at(-40),
       paidAt: at(-40),
     });
-    if (!selected && refundId) {
+
+    if (!isSelected && refundId) {
       refunds.push({
         id: refundId,
         paymentId,
@@ -65,16 +92,17 @@ export function ensureSeeded(): void {
         note: "Sample full refund.",
       });
     }
+
     registrations.push({
       id: registrationId,
       editionId: edition.id,
       contestantId: profiles[index]!.id,
-      status: selected ? "finalist" : "not_selected",
+      status: isSelected ? "finalist" : "not_selected",
       paymentId,
       refundId,
       registeredAt: at(-40),
       paidAt: at(-40),
-      selectedAt: selected ? at(-14) : null,
+      selectedAt: isSelected ? at(-14) : null,
       droppedAt: null,
       carriedOverToEditionId: null,
       isCarriedOver: false,
@@ -91,7 +119,7 @@ export function ensureSeeded(): void {
   sampleFinalists.forEach((person, personIndex) => {
     for (let i = 0; i < person.votes; i += 1) {
       voteIndex += 1;
-      const phoneHash = sha256Hex(`${SAMPLE_SALT}:sample-voter-${voteIndex}`);
+      const phoneHash = sha256Hex(`${salt}:sample-voter-${voteIndex}`);
       const suffix = String(1000 + voteIndex).padStart(4, "0");
       const verificationId = `ver_${String(voteIndex).padStart(5, "0")}`;
       verifications.push({
@@ -123,7 +151,9 @@ export function ensureSeeded(): void {
     editionId: edition.id,
     adminId: admin.id,
     seedHash: edition.drawCommitment?.seedHash,
-    winnerIds: [profiles[0]!.id, profiles[1]!.id] as [string, string],
+    winnerIds: historicalWinnerIds,
+    finalistTarget: edition.finalistTarget,
+    draw,
   };
 
   writeJson(storageKeys.users, users);
@@ -138,5 +168,5 @@ export function ensureSeeded(): void {
   writeJson(storageKeys.news, buildNews());
   writeJson(storageKeys.founder, buildFounder());
   writeJson(storageKeys.audit, buildSeedAudit(seedInput));
-  writeMeta({ schemaVersion: 1, seededAt: nowIso(), salt: SAMPLE_SALT });
+  writeMeta({ schemaVersion: 1, seededAt: nowIso(), salt });
 }

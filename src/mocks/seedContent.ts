@@ -1,5 +1,7 @@
 import type { AuditLogEntry } from "@/types/audit";
 import type { FounderProfile, NewsPost, Winner } from "@/types/models";
+import type { DrawResult } from "@/domain/draw";
+import { seedToHex } from "@/lib/seededRng";
 import { at, SAMPLE_SEED } from "@/mocks/seedUtils";
 
 export interface SeedContentInput {
@@ -7,6 +9,8 @@ export interface SeedContentInput {
   adminId: string;
   seedHash: string | undefined;
   winnerIds: [string, string];
+  finalistTarget: number;
+  draw: DrawResult;
 }
 
 export function buildWinners({ winnerIds }: SeedContentInput): Winner[] {
@@ -104,7 +108,13 @@ export function buildFounder(): FounderProfile {
   };
 }
 
-export function buildSeedAudit({ editionId, adminId, seedHash }: SeedContentInput): AuditLogEntry[] {
+export function buildSeedAudit({
+  editionId,
+  adminId,
+  seedHash,
+  finalistTarget,
+  draw,
+}: SeedContentInput): AuditLogEntry[] {
   return [
     {
       id: "aud_seed_commitment",
@@ -130,10 +140,16 @@ export function buildSeedAudit({ editionId, adminId, seedHash }: SeedContentInpu
       summary: "Ran the seeded sample draw.",
       metadata: {
         seed: SAMPLE_SEED,
+        seedHex: seedToHex(SAMPLE_SEED),
         seedHash,
         commitmentVerified: true,
+        drawNeeded: draw.drawNeeded,
         drawNumber: 1,
-        finalistTarget: 10,
+        finalistTarget,
+        candidateIds: draw.orderedCandidateIds,
+        selectedIds: draw.selectedIds,
+        notSelectedIds: draw.notSelectedIds,
+        algorithm: "mulberry32+fisher-yates",
       },
     },
   ];

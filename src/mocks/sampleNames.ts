@@ -25,3 +25,9 @@ export const sampleNotSelected: SamplePerson[] = [
   { name: "Mercy Example", age: 25, location: "Adoka (sample)", gradient: "ivory-jade", votes: 0 },
   { name: "Nneka Sample", age: 20, location: "Otukpo (sample)", gradient: "sand-forest", votes: 0 },
 ];
+
+/** Fictional winners for the archived editions; never current-edition contestants. */
+export const sampleHistoricalWinners: SamplePerson[] = [
+  { name: "Ngozi Sample", age: 25, location: "Otukpo (sample)", gradient: "gold-forest", votes: 214 },
+  { name: "Amara Example", age: 24, location: "Otukpo (sample)", gradient: "emerald-gold", votes: 180 },
+];
