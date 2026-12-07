@@ -22,13 +22,15 @@ Acceptance criteria:
 - Timeline marks completed, current, and upcoming milestones.
 - Rules summary matches `docs/06-business-rules.md`.
 - Countdown targets the next milestone.
+- Shows the draw commitment hash and committed time before the draw, then the revealed seed and verification state after it (transparency mode a).
 
 ### V-03 — Browse contestants — **MUST**
 As a visitor, I want a gallery of contestants with search and filters, so I can find and compare them.
 
 Acceptance criteria:
-- Grid of contestant cards: name, age, location, avatar, current vote count (if public), and profile link.
+- Grid of contestant cards: name, age, location, avatar, current valid-vote count (if public), and profile link.
 - Search by name/location; filter by all / finalists / trending.
+- `withdrawn` and `disqualified` registrations do not appear.
 - Empty state when filters return nothing.
 - Responsive 1/2/3/4-column layout.
 
@@ -36,8 +38,9 @@ Acceptance criteria:
 As a visitor, I want a contestant's profile with photos, bio, and voting status, so I can decide whom to support.
 
 Acceptance criteria:
-- Shows display name, age, location, "about me", gallery (placeholder avatars), vote count, and share action.
+- Shows display name, age, location, "about me", gallery (placeholder avatars), valid-vote count, and share action.
 - Primary CTA opens the vote flow; when voting is closed the CTA is disabled with an explanation.
+- A withdrawn/disqualified contestant shows "No longer in this edition" and no vote panel.
 - Full phone numbers are never shown.
 
 ### V-05 — See past winners — **MUST**
@@ -96,8 +99,9 @@ As a verified voter, I want to vote for a contestant, so I can support them.
 Acceptance criteria:
 - Vote succeeds only while voting is open and the phone has not already voted under the edition's mode.
 - Confirmation names the contestant and states that the vote is final.
-- Vote is stored as an immutable record; no UI action edits or deletes it.
+- Vote records are append-only; admins may mark a vote invalid with a reason but never edit or delete it.
 - Under "per edition", the voter picks exactly one contestant; under "per contestant", they may vote for several but only once each.
+- Under the default self-voting policy, a contestant's registered phone cannot vote for her own entry; the attempt is blocked with a clear message and creates no vote record.
 
 ### O-03 — See that I already voted — **MUST**
 As a returning voter, I want a clear message about my existing vote, so I do not try to vote twice.
@@ -118,7 +122,7 @@ Acceptance criteria:
 As a voter, I want a leaderboard, so I can see how my contestant is doing.
 
 Acceptance criteria:
-- Leaderboard ranks non-dropped finalists by votes with animated bars.
+- Leaderboard ranks eligible finalists by valid votes with animated bars; invalid votes are excluded.
 - Counts refresh after a vote and on a short polling interval in the prototype.
 - Voter identities are never shown.
 
@@ -156,9 +160,10 @@ Acceptance criteria:
 As a contestant, I want a status tracker, so I always know where I stand.
 
 Acceptance criteria:
-- Shows one of: draft, paid, registered, selected/finalist, not selected + refunded, dropped + carried over, winner.
+- Shows one of: draft, paid, registered, selected/finalist, not selected + refunded, dropped + carried over, withdrawn, disqualified, winner.
 - Each status has a plain-language explanation and next step.
 - Refund and carried-over states show mock refund status and target season.
+- Withdrawn/disqualified shows the recorded reason where appropriate and "Refund policy pending"; no automatic refund is implied.
 
 ### C-05 — Get and share my voting link — **MUST**
 As a finalist, I want my voting link and live vote count, so I can campaign.
@@ -190,7 +195,7 @@ Acceptance criteria:
 As an admin, I want to create and edit an edition, so I can run the season.
 
 Acceptance criteria:
-- Editable: name/year, registration fee, registration open/close, finalist target N, voting open/close, minimum votes, contest date, voting mode, no-one-qualifies default, carried-over fee rule.
+- Editable: name/year, registration fee, registration open/close, finalist target N, voting open/close, minimum votes, contest date, voting mode, self-voting mode, draw transparency mode, no-one-qualifies default, carried-over fee rule.
 - Validation prevents close dates before open dates and negative fees/thresholds.
 - Changes are logged in the audit trail.
 - Exactly one edition can be "current" at a time.
@@ -199,26 +204,29 @@ Acceptance criteria:
 As an admin, I want a searchable registrations table, so I can operate the season.
 
 Acceptance criteria:
-- Columns: contestant, status, payment, registered date, refund, carried over.
+- Columns: contestant, status (including withdrawn/disqualified), payment, registered date, refund, carried over.
 - Filter by status and edition; search by name/email.
 - Row detail drawer shows profile and payment/refund state.
+- Admin can mark a registration `withdrawn` or `disqualified` with a reason of 10+ characters; the action is logged and the refund shows "Policy pending".
 - No full phone numbers displayed.
 
 ### A-04 — Run the seeded draw — **MUST**
 As an admin, I want a fair, auditable random draw, so finalist selection is trustworthy.
 
 Acceptance criteria:
-- Draw is disabled before registration closes and if already run.
-- Confirmation dialog explains seed, exact N, and audit logging.
-- Draw selects exactly N (or all if paid ≤ N) and records seed + ordered result in the audit log.
+- Draw is disabled before registration closes, after the initial run, and after the single allowed override has been used.
+- Before registration closes, the admin can publish a seed commitment (SHA-256 hash + timestamp); it appears on the edition page and audit log.
+- Confirmation dialog explains commitment verification, exact N, and audit logging.
+- Draw selects exactly N (or all if paid ≤ N) from paid/registered candidates excluding withdrawn/disqualified, and records seed, hash verification, and ordered result in the audit log.
 - Not selected registrations are marked `not_selected` with mock full refund.
-- A re-run requires an explicit override with a reason and is logged.
+- A re-run requires an explicit override with a 10+ character reason, is allowed at most once per edition, and is logged; the audit screen shows the override count.
 
 ### A-05 — Confirm threshold eliminations — **MUST**
 As an admin, I want a preview before dropping finalists, so I stay in control.
 
 Acceptance criteria:
-- After voting closes, the admin sees finalists below the minimum with counts and projected carried-over status.
+- After voting closes, the admin sees eligible finalists below the minimum with valid-vote counts and projected carried-over status.
+- Withdrawn and disqualified registrations are excluded.
 - Nothing changes until "Confirm eliminations" is pressed.
 - Confirmation logs the list and each dropped registration gets a carried-over flag.
 - Dropped finalists are excluded from winner calculation.
@@ -227,7 +235,7 @@ Acceptance criteria:
 As an admin, I want controlled options when nobody reaches the threshold, so the edition can continue fairly.
 
 Acceptance criteria:
-- Screen appears only when no remaining finalist meets the threshold.
+- Screen appears only when no eligible finalist meets the threshold.
 - Options: lower threshold, extend voting, void edition.
 - Each option requires confirmation and a reason; each is logged.
 - Lowering the threshold re-evaluates eligibility; extending voting reopens the window; voiding closes the edition with no winner.
@@ -236,9 +244,9 @@ Acceptance criteria:
 As an admin, I want to announce the winner, so the season can conclude.
 
 Acceptance criteria:
-- Winner is the highest vote count among non-dropped finalists.
+- Winner is the highest count of valid votes among eligible, non-dropped finalists; invalid votes and withdrawn/disqualified contestants are excluded.
 - A tie requires the admin to choose and enter a reason; the decision and snapshot are logged.
-- Confirmation creates a Winner record, sets the registration to `winner`, and adds the entry to the Hall of Fame.
+- Confirmation creates a Winner record with a valid-vote snapshot, sets the registration to `winner`, and adds the entry to the Hall of Fame.
 - Winner announcement is irreversible in the UI.
 
 ### A-08 — Manage news and founder content — **MUST**
@@ -254,7 +262,8 @@ As an admin, I want a read-only audit log, so important actions are traceable.
 
 Acceptance criteria:
 - Entries show timestamp, actor, action, entity, and metadata.
-- Seeded draw entries include the seed and ordered result.
+- Draw entries include the seed, commitment hash/verification state, draw number, and ordered result.
+- The header shows the edition's draw override count; the control is disabled after one override.
 - The log cannot be edited or deleted from the UI.
 
 ### A-10 — Reset and control the demo — **MUST** (Phase 6)
@@ -263,9 +272,19 @@ As the boss, I want a Demo Control Panel, so I can experience the whole story qu
 Acceptance criteria:
 - Collapsible floating panel.
 - Switch role: Visitor / Contestant / Admin.
-- Jump edition phase: Registration Open / Registration Closed / Voting / Results.
+- Jump edition phase: Registration Open / Registration Closed / Voting / Results. Each jump loads a consistent scenario snapshot and resets inconsistent outcomes with confirmation.
 - Add fake votes and reset demo data (with confirmation).
 - Every demo action is labelled as demo-only.
+
+### A-11 — Invalidate a vote — **MUST**
+As an admin, I want to mark a vote invalid with a logged reason, so fraud can be handled without deleting records.
+
+Acceptance criteria:
+- Admin can select a vote record (no voter identity) and mark it invalid with a reason of 10+ characters.
+- The vote keeps its record and phone hash; `invalidatedAt` and `invalidReason` are set; `vote.invalidated` is logged.
+- Invalid votes are excluded from counts, leaderboards, threshold evaluation, and winner calculation.
+- Invalidation does not reopen the phone's voting eligibility.
+- No edit or delete action exists for votes.
 
 ## 5. Cross-cutting requirements
 

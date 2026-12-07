@@ -1,6 +1,6 @@
 # Miss Otukpo — UI/UX Design Direction
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > Mood: elegant, celebratory, modern, unmistakably Nigerian, never tacky. Premium editorial layout with restrained motion.
 
 ## 1. Design principles
@@ -87,7 +87,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - `Card` — default, interactive, feature (green).
 - `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup` — label, hint, error, required indicator.
 - `Modal` / `ConfirmDialog` — focus trap, Escape to close, scroll lock, destructive variant.
-- `Badge` — status colours: draft, open, closed, finalist, not selected, dropped, winner, carried over.
+- `Badge` — status colours: draft, open, closed, finalist, not selected, dropped, carried over, withdrawn, disqualified, invalid vote, winner.
 - `Tabs` — keyboard arrow navigation.
 - `Skeleton` — text, card, avatar, table row.
 - `Toast` — success, error, info; aria-live.
@@ -115,7 +115,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - **Home:** green hero with ivory display type, gold CTA; contestant strip; countdown band on ivory; news cards. Avoid a carousel.
 - **Gallery:** ivory background, white cards, gold hover border, gradient initials avatars. Filters sticky on mobile.
 - **Profile:** two-column desktop (story left, sticky vote card right); single column mobile with vote CTA fixed at bottom while reading.
-- **Admin:** dense but calm; green sidebar, ivory content, white tables, status chips consistent with public badges.
+- **Admin:** dense but calm; green sidebar, ivory content, white tables, status chips consistent with public badges. The audit header shows draw override count; the voting screen separates valid and invalid vote counts.
 - **Hall of Fame:** year tabs or vertical timeline; winner card with gold laurel motif.
 
 ## 7. Responsive rules
@@ -169,7 +169,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 **Error**
 - Inline form errors with specific guidance.
 - Service failures show a retry card or toast; the page keeps its last good data.
-- Voting errors distinguish closed window, already voted, unverified phone, and network/mock failure.
+- Voting errors distinguish closed window, already voted, unverified phone, blocked self-vote, and network/mock failure.
 - Global error boundary with "Something went wrong" and a reload action.
 - 404 page with links to Home, Contestants, and News.
 

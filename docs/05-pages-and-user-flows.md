@@ -22,8 +22,8 @@
 | `/me/register` | Join edition | Contestant | Review fee, mock payment, status |
 | `/admin` | Dashboard | Admin | Edition stats, shortcuts, warnings |
 | `/admin/edition` | Edition settings | Admin | Dates, fee, N, threshold, boss-decision toggles |
-| `/admin/registrations` | Registrations | Admin | Table, filters, draw, override |
-| `/admin/voting` | Voting control | Admin | Votes, threshold preview, no-qualifier resolution, winner |
+| `/admin/registrations` | Registrations | Admin | Table, filters, withdrawals/disqualifications, draw, single override |
+| `/admin/voting` | Voting control | Admin | Valid votes, vote invalidation, threshold preview, no-qualifier resolution, winner |
 | `/admin/content` | Content | Admin | News editor, founder editor |
 | `/admin/audit` | Audit log | Admin | Read-only trail with draw seeds |
 | `/dev/styleguide` | Style guide | Public (dev) | Tokens and UI primitives |
@@ -104,7 +104,7 @@
 - Warnings: draw already run, no one qualifies, content unpublished.
 
 ### Admin edition settings
-- Form for all edition fields, including voting mode, draw transparency mode, no-qualifier resolution, carry-over fee rule, threshold-drop refund policy.
+- Form for all edition fields, including voting mode, self-voting mode, draw transparency mode, no-qualifier resolution, carry-over fee rule, threshold-drop refund policy.
 - Date validation and dependency rules.
 - Draw commitment panel: generate and publish the seed hash before registration closes; shows hash, timestamp, and reveal state. Changing transparency mode is logged.
 - Save logs `edition.updated`; changing `isCurrent` moves the current flag.
@@ -122,12 +122,6 @@
 - After voting closes: elimination preview (below-threshold eligible finalists, carried-over flags), confirm button.
 - No-qualifier resolution panel when applicable: choose lower threshold / extend voting / void edition, enter reason, confirm.
 - Winner panel: computed winner from valid votes or tie list; tie requires choice + reason; confirm announces. Withdrawn/disqualified and dropped contestants never appear as winner candidates.
-
-### Admin audit
-- Reverse-chronological table; filter by action and edition.
-- Draw entries expand to show commitment hash, seed, verification state, ordered result, and draw number.
-- Header shows the edition's **draw override count**; at one override the control is disabled.
-- Read-only; export/copy is allowed, editing is not.
 
 ### Admin content
 - Tabs: News, Founder.
@@ -177,11 +171,15 @@ Visitor -> contestant share link (/contestants/:id)
  4. Voter enters code. Service accepts 123456, marks verification verified, logs voter.verified.
  5. Service evaluates eligibility:
     - voting open?
+    - self-voting policy: does this phone hash belong to the contestant?
+      block_own_entry rejects only her own entry; blocked rejects all her votes;
+      allowed imposes no self-vote restriction;
     - edition mode per_edition: has this phoneHash voted in this edition?
     - edition mode per_contestant: has this phoneHash voted for this contestant?
  6. If already voted: show the contestant and timestamp already chosen (and the list in per-contestant mode); disable voting.
- 7. If eligible: "Confirm vote for [name]" -> creates immutable Vote, logs vote.cast.
- 8. Success screen: confirmation, live standings, share prompt.
+ 7. If the self-vote policy blocks this vote: show a plain explanation; create no vote and leave the vote allowance unused.
+ 8. If eligible: "Confirm vote for [name]" -> creates an append-only Vote, logs vote.cast.
+ 9. Success screen: confirmation, live standings, share prompt.
 ```
 
 Service-level checks repeat the UI checks; bypassing the UI cannot create an invalid vote.
@@ -274,13 +272,15 @@ Admin -> /admin/voting (after threshold confirmed)
 
 ### 3.8 Demo walkthrough (target: five minutes)
 
-1. Open `/` as Visitor — see current edition, countdown, featured contestants.
-2. Switch to Contestant in the Demo Panel; open `/me/register`, complete mock payment.
-3. Switch to Admin; close registration on `/admin/edition`; run the draw; view commitment hash, revealed seed, result, and audit entry.
-4. Switch to Visitor; open a finalist, verify a phone with OTP `123456`, vote.
-5. Switch to Admin; close voting; preview and confirm threshold drops.
+Each Demo Panel phase jump loads a complete snapshot and resets earlier demo edits; treat the steps below as separate scenes rather than one continuous data session.
+
+1. Start on **Voting** (default snapshot) as Visitor — see the current edition, countdown, featured contestants, and live leaderboard.
+2. Demo Panel → **Registration Open**; switch to Contestant and complete `/me/register` with mock payment; view the status tracker.
+3. Demo Panel → **Registration Closed**; switch to Admin, publish/show the commitment, run the draw; view hash, revealed seed, result, and audit entry.
+4. Demo Panel → **Voting**; switch to Visitor, open a finalist, verify a phone with OTP `123456`, vote.
+5. Demo Panel → **Results** (threshold already confirmed) or close voting and confirm eliminations as Admin.
 6. Announce the winner; open Hall of Fame.
-7. Open audit log and show draw commitment, seed, override count, and winner trail; reset demo.
+7. Open audit log and show draw commitment, seed, override count, and winner trail; reset demo to the default Voting snapshot.
 
 ### 3.9 Admin fraud and exit actions
 

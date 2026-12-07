@@ -70,6 +70,7 @@ Information lives in scattered social posts and word of mouth. The pageant lacks
 
 - localStorage is **per browser profile and per device**. Accounts, registrations, votes, refunds, and the audit log do **not** sync between devices or browsers.
 - Two phones cannot vote against the same shared demo state; each browser has its own copy of the data. OTP and vote uniqueness are enforced only within one browser.
+- **One-phone-one-vote, self-vote detection, and vote integrity can only be truly enforced by a real backend.** In the prototype these are local checks over one browser's stored dataset.
 - Clearing site data resets the demo. On first open, each browser receives the same seeded sample data and then diverges.
 - There is no real multi-user concurrency, server authority, or cross-device persistence.
 - The **Demo Control Panel** exists to compensate: it switches roles, loads phase snapshots, adds fake votes, and resets data so the entire business story can be demonstrated on one device.
@@ -81,9 +82,9 @@ Information lives in scattered social posts and word of mouth. The pageant lacks
 - **Registration** — a contestant's paid entry into one edition, carrying a status through the lifecycle.
 - **Draw** — the seeded random selection of exactly N finalists from paid registrations.
 - **Finalist** — a selected contestant who competes in the edition.
-- **Threshold** — the minimum number of votes a finalist needs to remain in the edition after voting closes.
+- **Threshold** — the minimum number of valid votes a finalist needs to remain in the edition after voting closes.
 - **Carried over** — a finalist dropped by the threshold who is flagged for the next season.
-- **Vote** — an immutable record tying a verified phone hash to one contestant in one edition.
+- **Vote** — an append-only record tying a verified phone hash to one contestant in one edition; it may be marked invalid with a logged reason but is never edited or deleted.
 - **Sample data** — fictional content generated for the prototype; never presented as real.
 
 ## 10. Related documents

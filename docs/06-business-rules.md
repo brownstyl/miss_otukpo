@@ -1,14 +1,14 @@
 # Miss Otukpo — Business Rules
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > These rules are implemented as pure functions in `src/domain/` and enforced again in the mock service layer. `[BOSS DECISION]` items are placeholders with prototype defaults, never final business answers.
 
 ## 1. Edition lifecycle
 
 ```text
 draft -> registration_open -> registration_closed -> voting_open
-      -> voting_closed -> results -> completed
-Any pre-completed state -> voided (admin resolution only)
+      -> voting_closed -> completed
+Any non-completed state -> voided (admin resolution only)
 ```
 
 - Exactly one edition may be `isCurrent`.
@@ -63,9 +63,9 @@ Terminal states: `not_selected` (refunded), `dropped` (carried over), `withdrawn
 
 `[BOSS DECISION]` How the public can trust the draw:
 
-1. **Seed committed before registration closes** — a hash of the seed is published while registration is open; the seed is revealed at the draw and anyone can verify the hash. **Prototype default.**
-2. **Live public draw** — the shuffle is streamed or shown live.
-3. **Admin-run with audit only** — the draw is recorded in the audit log with no public commitment.
+1. **(a) Seed committed before registration closes** — a hash of the seed is published while registration is open; the seed is revealed at the draw and anyone can verify the hash. **Prototype default.**
+2. **(b) Live public draw** — the shuffle is streamed or shown live.
+3. **(c) Admin-run with audit only** — the draw is recorded in the audit log with no public commitment.
 
 How the prototype implements default (a):
 
@@ -115,7 +115,7 @@ How the prototype implements default (a):
   - previously `not_selected` refunds are marked `reversed`;
   - in transparency mode (a), the override reuses the committed seed over the current eligible candidate list; if that list is unchanged the result will be identical, and the UI says so;
   - in audit-only mode, a new seed is generated;
-  - a `draw.override` entry recording `overrideNumber: 1`, the reason, the previous batch, the new seed/hash, and the new results.
+  - a `draw.override` entry recording `overrideNumber: 1`, the reason, the previous batch, the seed/hash used, and the new results.
 - The audit screen displays the **draw override count** for the edition (derived from `draw.override` entries) next to the draw history. If the count is 1, the override control is disabled.
 - There is no silent re-run and no UI path to delete draw history.
 - Anyone can reproduce a draw by re-running mulberry32 with the logged seed over the logged ordered candidate IDs and taking the first N.
@@ -127,10 +127,28 @@ How the prototype implements default (a):
 - Voting is allowed only when:
   - edition status is `voting_open`, and
   - the current time is within `[votingOpensAt, votingClosesAt)`, and
-  - the contestant is a finalist in that edition and is not `dropped`, `withdrawn`, or `disqualified`.
+  - the contestant is a finalist in that edition and is not `dropped`, `withdrawn`, or `disqualified`, and
+  - the edition's self-voting policy allows this voter (see below).
 - A voter must complete phone verification for that edition before voting.
 - OTP is simulated: code `123456` is accepted; the UI displays a dev hint. The challenge expires after 10 minutes, allows at most 5 attempts, and a resend has a 30-second cooldown. Real SMS is future work.
-- `[PENDING]` **Self-voting:** whether contestants may vote for themselves is an open business decision (`10-roadmap.md`). The prototype enforces **no self-voting rule** until the owner confirms one; do not assume a policy.
+
+### Self-voting
+
+`[BOSS DECISION]` **Can a contestant vote for herself or use her registered phone to vote?**
+
+- **Allowed** — no restriction.
+- **Blocked for her own entry** — she may vote for other contestants but not for herself. **Prototype default.**
+- **Blocked entirely** — a verified contestant may not vote at all in the edition.
+
+Implementation:
+
+- Stored as the edition setting `selfVotingMode` and passed to the pure voting-eligibility function.
+- Detection compares the voter's normalized phone **hash** with the contestant's registered phone **hash**. Raw numbers are never compared or shown.
+- In `block_own_entry`, a matching hash rejects only the vote for that contestant; the voter may still vote for others according to the vote-limit mode.
+- In `blocked`, a phone hash linked to any contestant is rejected for all votes.
+- A blocked self-vote creates no vote record and shows a friendly explanation; it does not consume the phone's vote allowance.
+- Only the contestant's **registered** phone can be detected in the prototype; alternate numbers are a production anti-fraud concern.
+- This default is a demo placeholder, not a final business answer. The owner's choice is tracked in `10-roadmap.md`.
 
 ### One phone, one vote
 
@@ -143,7 +161,7 @@ How the prototype implements default (a):
 
 ### Immutability, invalidation, and privacy
 
-- A vote is append-only: `voterPhoneHash`, `contestantId`, `editionId`, timestamp. No update or delete function exists, including for admins.
+- A vote is append-only: `voterPhoneHash`, `contestantId`, `editionId`, timestamp. No function edits or deletes the vote record, including for admins; invalidation only sets the two audit fields below.
 - An admin may **mark a vote invalid** with a reason of at least 10 characters:
   - sets `invalidatedAt` and `invalidReason` on the vote; the original record and phone hash remain;
   - writes an audit entry `vote.invalidated` with the vote ID, contestant, reason, and actor;
@@ -220,7 +238,7 @@ Rate limiting on OTP requests, disposable-number blocking, device/IP anomaly det
   - creates exactly one `Winner` per edition with a valid-vote-count snapshot,
   - sets the registration to `winner`,
   - adds the winner to the Hall of Fame,
-  - sets edition status to `results` then `completed`,
+  - sets edition status to `completed` (single terminal transition),
   - logs `winner.announced`.
 - Announcement is irreversible in the UI; no re-announcement or deletion path exists.
 - If the edition is voided, no winner is created.
@@ -245,7 +263,7 @@ These are demo placeholders only, not business answers:
 |---|---|---|
 | Draw transparency | committed hash / live public draw / audit only | committed hash published before registration closes |
 | Vote limit | per edition / per contestant | per edition |
-| Self-voting | allowed / not allowed / restricted | **PENDING — no rule enforced** |
+| Self-voting | allowed / blocked for her own entry / blocked entirely | blocked for her own entry |
 | No one qualifies | lower threshold / extend voting / void edition | extend voting (preselected, requires confirmation) |
 | Carried-over fee | pay again / free entry | pay again |
 | Threshold-drop refund | full / partial / none | full refund (mock) |
