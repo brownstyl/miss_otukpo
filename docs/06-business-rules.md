@@ -63,7 +63,7 @@ Terminal states: `not_selected` (refunded), `dropped` (carried over), `withdrawn
 
 `[BOSS DECISION]` How the public can trust the draw:
 
-1. **(a) Seed committed before registration closes** — a hash of the seed is published while registration is open; the seed is revealed at the draw and anyone can verify the hash. **Prototype default.**
+1. **(a) Seed hash committed and published before registration closes** — a hash of the seed is published while registration is open; the seed is revealed at the draw and anyone can verify the hash. **Prototype default.**
 2. **(b) Live public draw** — the shuffle is streamed or shown live.
 3. **(c) Admin-run with audit only** — the draw is recorded in the audit log with no public commitment.
 
