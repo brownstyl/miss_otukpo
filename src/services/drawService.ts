@@ -1,6 +1,6 @@
 import { nowIso } from "@/lib/dates";
 import { createId } from "@/lib/ids";
-import { createSeed } from "@/lib/seededRng";
+import { createSeed, seedToHex } from "@/lib/seededRng";
 import { assertDrawAllowed, selectFinalistsBySeed, verifySeedCommitment } from "@/domain/draw";
 import { AppError } from "@/types/errors";
 import type { Edition, EditionId, Payment, Refund, Registration } from "@/types/models";
@@ -104,6 +104,7 @@ export async function runDraw(
 
   const selected = new Set(result.selectedIds);
   const notSelected = new Set(result.notSelectedIds);
+  const auditSeed = result.drawNeeded ? seed : null;
   let refundsCreated = 0;
 
   registrations.forEach((registration) => {
@@ -139,7 +140,7 @@ export async function runDraw(
   const updatedEdition: Edition = {
     ...edition,
     drawCommitment:
-      edition.drawCommitment && seed !== null
+      edition.drawCommitment && result.drawNeeded && seed !== null
         ? {
             ...edition.drawCommitment,
             revealedSeed: String(seed),
@@ -159,9 +160,12 @@ export async function runDraw(
     entityId: editionId,
     summary: isOverride ? "Re-ran the draw with the single allowed override." : "Ran the finalist draw.",
     metadata: {
-      seed,
+      seed: auditSeed,
+      seedHex: auditSeed === null ? null : seedToHex(auditSeed),
       seedHash: edition.drawCommitment?.seedHash ?? null,
-      commitmentVerified: edition.drawCommitment ? true : null,
+      commitmentVerified:
+        result.drawNeeded && edition.drawTransparencyMode === "committed_hash" ? true : null,
+      drawNeeded: result.drawNeeded,
       drawNumber: drawRuns + 1,
       overrideNumber: isOverride ? 1 : 0,
       reason: isOverride ? reason : null,
