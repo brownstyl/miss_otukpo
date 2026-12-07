@@ -135,7 +135,7 @@ miss_otukpo/
 | From | May import | Must not import |
 |---|---|---|
 | `src/pages` | `features`, `app`, `components/layout` | `services`, `store`, `domain` directly |
-| `src/features/*` | `components`, `store`, `services`, `domain`, `lib`, `types` | another feature's internal files; another feature's hooks |
+| `src/features/*` | `components`, `store`, `services` (hooks only), `domain`, `lib`, `types` | another feature's internal files; another feature's hooks |
 | `src/components/ui` | `lib`, `types` | `features`, `store`, `services`, `domain` |
 | `src/components/layout` | `components/ui`, `store` (session display), `lib` | `services`, `domain`, `features` |
 | `src/store` | `domain` (selectors), `types`, `lib` | `services`, React components |
