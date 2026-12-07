@@ -90,6 +90,16 @@ export function LoginScreen() {
             Contestant: <span className="font-mono text-ink-900">contestant@example.com</span> /{" "}
             <span className="font-mono text-ink-900">Demo1234!</span>
           </li>
+          <li>
+            Not selected + refund:{" "}
+            <span className="font-mono text-ink-900">contestant11@example.com</span> /{" "}
+            <span className="font-mono text-ink-900">Demo1234!</span>
+          </li>
+          <li>
+            Dropped + refund (Results snapshot):{" "}
+            <span className="font-mono text-ink-900">contestant9@example.com</span> /{" "}
+            <span className="font-mono text-ink-900">Demo1234!</span>
+          </li>
         </ul>
       </Card>
     </Container>

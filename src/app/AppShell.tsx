@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { DemoControlPanel } from "@/features/admin/DemoControlPanel";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 
@@ -28,6 +29,7 @@ export function AppShell() {
         <Outlet />
       </main>
       <SiteFooter />
+      <DemoControlPanel />
     </div>
   );
 }
