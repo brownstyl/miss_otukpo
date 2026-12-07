@@ -128,7 +128,7 @@ How the prototype implements default (a):
   - edition status is `voting_open`, and
   - the current time is within `[votingOpensAt, votingClosesAt)`, and
   - the contestant is a finalist in that edition and is not `dropped`, `withdrawn`, or `disqualified`, and
-  - the edition's self-voting policy allows this voter (Section 4.1).
+  - the edition's self-voting policy allows this voter (see below).
 - A voter must complete phone verification for that edition before voting.
 - OTP is simulated: code `123456` is accepted; the UI displays a dev hint. The challenge expires after 10 minutes, allows at most 5 attempts, and a resend has a 30-second cooldown. Real SMS is future work.
 
