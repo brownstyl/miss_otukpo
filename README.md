@@ -2,7 +2,7 @@
 
 **One permanent online home for the Miss Otukpo pageant:** meet the contestants, vote, follow the season, and see past winners.
 
-> **Status: Phase 2 complete (domain + mock services).** The application scaffold, design tokens, public layout shell, UI primitives, `/dev/styleguide`, pure business rules, mock service layer, Zustand stores, seed data, and rule/service tests are in place (47 tests passing). Public pages, contestant tools, and admin screens arrive in Phases 3–5.
+> **Status: Phase 3 implemented (public site).** The public journey is live: home, current edition with draw commitment, contestant gallery and profiles, phone-verified OTP voting, Hall of Fame, founder, and news. The domain and mock-service layer remains fully tested (**59 tests passing**). Contestant tools and admin screens arrive in Phases 4–5. Run `npm run dev` for the browser walkthrough.
 >
 > **All names, photos, contestants, winners, and founder details in this project are sample data or placeholders.** Nothing here is real pageant content until the organisers supply it.
 
@@ -113,7 +113,7 @@ All specifications live in [`docs/`](docs/):
 | 0 | Documentation and product contract | Complete, approved |
 | 1 | Project scaffold and design system | Complete |
 | 2 | Domain rules, mock services, unit tests | Complete |
-| 3 | Public site | Not started |
+| 3 | Public site | Complete |
 | 4 | Contestant area | Not started |
 | 5 | Admin area | Not started |
 | 6 | Demo mode, polish, final walkthrough | Not started |
@@ -148,13 +148,18 @@ npm run test       # Vitest in watch mode
 npm run test:run   # Vitest once
 ```
 
-### Phase 1 routes
+### Public routes
 
 | Route | State |
 |---|---|
-| `/` | Foundation landing page |
+| `/` | Home: edition, countdown, featured finalists, news, poll, founder/Hall of Fame teasers |
+| `/edition` | Current edition: phase, timeline, rules, dates, draw commitment |
+| `/contestants` | Contestant gallery with search and filters |
+| `/contestants/:id` | Profile, photos, standing, OTP voting, sharing |
+| `/hall-of-fame` | Winners by year |
+| `/founder` | Founder profile (placeholder content) |
+| `/news`, `/news/:slug` | Published news list and article |
 | `/dev/styleguide` | Living design-system reference |
-| `/edition`, `/contestants`, `/contestants/:id`, `/hall-of-fame`, `/founder`, `/news`, `/news/:slug` | Scaffolded stubs (Phase 3) |
 | `/auth/login`, `/auth/signup`, `/me`, `/me/profile`, `/me/register` | Scaffolded stubs (Phase 4) |
 | `/admin/*` | Scaffolded stubs (Phase 5) |
 | `*` | Not-found page |
