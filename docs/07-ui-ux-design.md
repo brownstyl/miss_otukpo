@@ -1,6 +1,6 @@
 # Miss Otukpo — UI/UX Design Direction
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > Mood: elegant, celebratory, modern, unmistakably Nigerian, never tacky. Premium editorial layout with restrained motion.
 
 ## 1. Design principles
@@ -169,7 +169,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 **Error**
 - Inline form errors with specific guidance.
 - Service failures show a retry card or toast; the page keeps its last good data.
-- Voting errors distinguish closed window, already voted, unverified phone, and network/mock failure.
+- Voting errors distinguish closed window, already voted, unverified phone, blocked self-vote, and network/mock failure.
 - Global error boundary with "Something went wrong" and a reload action.
 - 404 page with links to Home, Contestants, and News.
 
