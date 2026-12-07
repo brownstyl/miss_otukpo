@@ -1,7 +1,7 @@
 import { createId } from "@/lib/ids";
 import { nowIso, isWithinWindow } from "@/lib/dates";
 import { AppError } from "@/types/errors";
-import type { Edition, Payment, Registration } from "@/types/models";
+import type { Edition, Payment, Refund, Registration } from "@/types/models";
 import type { MockPaymentInput } from "@/types/inputs";
 import { ensureSeeded } from "@/mocks/seed";
 import { delay } from "@/services/delay";
@@ -78,4 +78,26 @@ export async function payForRegistration(
   });
 
   return { registration: updated, payment };
+}
+
+export async function getPaymentForRegistration(
+  registrationId: string,
+): Promise<Payment | null> {
+  ensureSeeded();
+  await delay();
+  return (
+    readJson<Payment[]>(storageKeys.payments, []).find(
+      (payment) => payment.registrationId === registrationId,
+    ) ?? null
+  );
+}
+
+export async function getRefundForRegistration(registrationId: string): Promise<Refund | null> {
+  ensureSeeded();
+  await delay();
+  return (
+    readJson<Refund[]>(storageKeys.refunds, []).find(
+      (refund) => refund.registrationId === registrationId,
+    ) ?? null
+  );
 }
