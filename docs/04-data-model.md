@@ -14,7 +14,6 @@ export type EditionStatus =
   | "registration_closed"
   | "voting_open"
   | "voting_closed"
-  | "results"
   | "completed"
   | "voided";
 
@@ -31,6 +30,11 @@ export type RegistrationStatus =
   | "winner";
 
 export type VotingMode = "per_edition" | "per_contestant";
+
+export type SelfVotingMode =
+  | "allowed"
+  | "block_own_entry"
+  | "blocked";
 
 export type NoQualifierResolution =
   | "lower_threshold"
@@ -51,11 +55,18 @@ export type RefundStatus = "pending" | "processed" | "reversed";
 export type RefundReason =
   | "not_selected"
   | "threshold_dropped"
+  | "withdrawn"
+  | "disqualified"
   | "edition_voided";
 
 export type NewsStatus = "draft" | "published";
 
 export type WinnerMethod = "votes" | "admin_tiebreak";
+
+export type DrawTransparencyMode =
+  | "committed_hash"
+  | "live_public"
+  | "audit_only";
 ```
 
 ## 2. Entities
@@ -131,6 +142,9 @@ export interface Edition {
   status: EditionStatus;
   /** BOSS DECISION content; see 06 and 10. */
   votingMode: VotingMode;
+  /** Open decision; prototype default is "block_own_entry". */
+  selfVotingMode: SelfVotingMode;
+  drawTransparencyMode: DrawTransparencyMode;
   noQualifierResolution: NoQualifierResolution;
   carryOverFeeRule: CarryOverFeeRule;
   thresholdDropRefundPolicy: ThresholdDropRefundPolicy;
@@ -354,6 +368,7 @@ Relationship notes:
 14. Every admin action that changes edition outcomes writes an `AuditLogEntry` in the same service call.
 15. `drawCommitment.revealedSeed` must hash to `drawCommitment.seedHash` before it is used or displayed; a mismatch blocks the draw.
 16. An announced `winner` cannot be moved to `withdrawn` or `disqualified` in the prototype; that would require a separate business decision and flow.
+17. Self-voting is evaluated by comparing the voter's normalized phone hash with the contestant's registered phone hash. Under `block_own_entry` (prototype default), the contestant's own phone cannot vote for her entry; under `blocked`, a verified contestant cannot vote at all; under `allowed`, no self-vote restriction applies. Raw phone numbers are never compared or displayed.
 
 ## 5. Derived view models (not persisted)
 
@@ -362,6 +377,7 @@ export interface LeaderboardRow {
   contestantId: ContestantId;
   displayName: string;
   avatarGradient: string;
+  /** Valid votes only; invalid votes are excluded. */
   votes: number;
   rank: number;
   isTrending: boolean;
