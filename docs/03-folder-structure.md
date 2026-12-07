@@ -199,7 +199,7 @@ Public-site slices, all within the existing layer rules:
 - `authStore` now tracks `isHydrated`; `paymentService` gained read-only payment/refund lookups.
 - Pages remain thin wrappers; auth and contestant pages compose feature screens only.
 
-## 9. Phase 5 implementation additions (in progress)
+## 9. Phase 5 implementation additions (implemented)
 
 - `src/features/admin/` — `AdminForbidden`, `AdminDashboardScreen`, `useAdminDashboard`, `AdminRegistrationsScreen`, `useAdminRegistrations`, `RegistrationTable`, `RegistrationDetailModal`, `registrationStatus`, `useDemoControls`, `DemoControlPanel`.
 - `src/features/admin/` edition/draw slice — `AdminEditionScreen`, `useAdminEdition`, `editionSchema`, `EditionFormFields`, `DrawCommitmentPanel`, `DrawPanel`, `useAdminDraw`, `DrawResultSummary`, `drawTypes`.
