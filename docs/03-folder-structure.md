@@ -1,6 +1,6 @@
 # Miss Otukpo — Folder Structure and Import Rules
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > Deviations from the required structure must be justified in this file before implementation.
 
 ## 1. Repository tree
