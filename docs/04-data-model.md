@@ -1,6 +1,6 @@
 # Miss Otukpo — Data Model
 
-> Phase 0 contract · Last updated: 2026-12-06
+> Phase 0 contract · Last updated: 2026-12-07
 > Types are implemented in `src/types/models.ts` in Phase 2. IDs are strings with readable prefixes (`usr_`, `edt_`, `reg_`, `vote_`). Dates are ISO 8601 strings in UTC; display converts to Africa/Lagos.
 
 ## 1. Enumerations
