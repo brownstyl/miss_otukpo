@@ -26,6 +26,12 @@ describe("auth service", () => {
     expect(await getSessionUser()).toBeNull();
   });
 
+  it("logs in the seeded admin", async () => {
+    const user = await login({ email: "admin@example.com", password: "Demo1234!" });
+    expect(user.role).toBe("admin");
+    expect((await getSessionUser())?.id).toBe(user.id);
+  });
+
   it("rejects invalid credentials with a generic error", async () => {
     await expect(
       login({ email: "contestant@example.com", password: "wrong" }),
