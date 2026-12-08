@@ -210,3 +210,11 @@ Public-site slices, all within the existing layer rules:
 - `src/features/admin/` voting/content/audit slice — `AdminVotingScreen`, `useAdminVoting`, `VoteTable`, `InvalidateVoteModal`, `ThresholdPanel`, `NoQualifierPanel`, `noQualifierSchema`, `WinnerPanel`; `AdminContentScreen`, `useAdminContent`, `NewsEditor`, `FounderEditor`, `contentSchemas`; `AdminAuditScreen`, `useAdminAudit`.
 - All admin routes now render real screens; `ComingSoonPage` is retained only as an unused Phase 1 stub file.
 
+## 10. Phase 6 implementation additions (in progress)
+
+- `DemoControlPanel` now supports role switching, phase snapshots, fake votes, fixed draw seed, one-shot request failure, and reset.
+- `src/services/demoSettings.ts` — fixed/reproducible draw seed setting used by commitment and audit-only draw generation.
+- `src/services/mockFailure.ts` — one-shot mock service failure consumed by `delay()`.
+- `AppShell` uses a reduced-motion-aware page transition.
+- Remaining Phase 6 work: create-edition form, manual phase-transition controls, final responsive/accessibility pass, and the five-minute walkthrough.
+
