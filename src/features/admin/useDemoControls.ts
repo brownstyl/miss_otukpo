@@ -1,9 +1,23 @@
 import { useCallback, useState } from "react";
-import { loadSnapshot, resetDemoData } from "@/services/demoService";
-import type { DemoPhase } from "@/types/views";
+import {
+  addFakeVote,
+  loadSnapshot,
+  resetDemoData,
+  switchDemoRole,
+} from "@/services/demoService";
+import {
+  FIXED_DEMO_SEED,
+  getDemoSettings,
+  saveDemoSettings,
+} from "@/services/demoSettings";
+import { armMockFailure } from "@/services/mockFailure";
+import type { DemoPhase, DemoRole } from "@/types/views";
 
 export function useDemoControls() {
   const [pending, setPending] = useState(false);
+  const [actionPending, setActionPending] = useState(false);
+  const [fixedSeed, setFixedSeed] = useState(() => getDemoSettings().fixedSeed);
+  const [failureArmed, setFailureArmed] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const applyPhase = useCallback(async (phase: DemoPhase) => {
@@ -30,5 +44,53 @@ export function useDemoControls() {
     }
   }, []);
 
-  return { pending, error, applyPhase, reset };
+  const switchRole = useCallback(async (role: DemoRole) => {
+    setActionPending(true);
+    setError(null);
+    try {
+      await switchDemoRole(role);
+      window.location.assign(role === "admin" ? "/admin" : role === "contestant" ? "/me" : "/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not switch the demo role.");
+      setActionPending(false);
+    }
+  }, []);
+
+  const addVote = useCallback(async () => {
+    setActionPending(true);
+    setError(null);
+    try {
+      await addFakeVote();
+      window.location.reload();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not add a fake vote.");
+      setActionPending(false);
+    }
+  }, []);
+
+  const toggleFixedSeed = useCallback(() => {
+    const next = !fixedSeed;
+    saveDemoSettings({ fixedSeed: next });
+    setFixedSeed(next);
+  }, [fixedSeed]);
+
+  const armFailure = useCallback(() => {
+    armMockFailure();
+    setFailureArmed(true);
+  }, []);
+
+  return {
+    pending,
+    actionPending,
+    fixedSeed,
+    failureArmed,
+    error,
+    fixedSeedValue: FIXED_DEMO_SEED,
+    applyPhase,
+    reset,
+    switchRole,
+    addVote,
+    toggleFixedSeed,
+    armFailure,
+  };
 }

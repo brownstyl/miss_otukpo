@@ -1,6 +1,7 @@
 import { nowIso } from "@/lib/dates";
 import { createId } from "@/lib/ids";
-import { createSeed, seedToHex } from "@/lib/seededRng";
+import { seedToHex } from "@/lib/seededRng";
+import { nextDrawSeed } from "@/services/demoSettings";
 import { assertDrawAllowed, selectFinalistsBySeed, verifySeedCommitment } from "@/domain/draw";
 import { AppError } from "@/types/errors";
 import type { Edition, EditionId, Payment, Refund, Registration } from "@/types/models";
@@ -83,7 +84,7 @@ export async function runDraw(
 
   let seed: number | null = null;
   if (edition.drawTransparencyMode !== "committed_hash") {
-    seed = createSeed();
+    seed = nextDrawSeed();
   } else {
     if (!edition.drawCommitment) {
       throw new AppError("DRAW_COMMITMENT_MISSING", "Publish the draw commitment before running the draw.");
