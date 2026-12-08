@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useDemoControls } from "@/features/admin/useDemoControls";
-import type { DemoPhase } from "@/types/views";
+import type { DemoPhase, DemoRole } from "@/types/views";
 
 const phases: Array<{ phase: DemoPhase; label: string; hint: string }> = [
   { phase: "registration_open", label: "Registration Open", hint: "Signup, profile, and mock payment" },
@@ -13,12 +13,32 @@ const phases: Array<{ phase: DemoPhase; label: string; hint: string }> = [
   { phase: "results", label: "Results Ready", hint: "Threshold drops, refunds, carry-over" },
 ];
 
+const roles: Array<{ role: DemoRole; label: string }> = [
+  { role: "visitor", label: "Visitor" },
+  { role: "contestant", label: "Contestant" },
+  { role: "admin", label: "Admin" },
+];
+
 type Confirmation = { type: "phase"; phase: DemoPhase } | { type: "reset" } | null;
 
 export function DemoControlPanel() {
   const [open, setOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<Confirmation>(null);
-  const { pending, error, applyPhase, reset } = useDemoControls();
+  const {
+    pending,
+    actionPending,
+    fixedSeed,
+    failureArmed,
+    fixedSeedValue,
+    error,
+    applyPhase,
+    reset,
+    switchRole,
+    addVote,
+    toggleFixedSeed,
+    armFailure,
+  } = useDemoControls();
+  const busy = pending || actionPending;
 
   const selected = confirmation?.type === "phase"
     ? phases.find((item) => item.phase === confirmation.phase)
@@ -33,7 +53,7 @@ export function DemoControlPanel() {
   return (
     <div className="fixed bottom-4 left-4 z-50 flex flex-col items-start gap-2">
       {open ? (
-        <div className="w-[19rem] rounded-feature border border-line bg-ivory-50 p-4 shadow-lift">
+        <div className="max-h-[calc(100vh-6rem)] w-[20rem] overflow-y-auto rounded-feature border border-line bg-ivory-50 p-4 shadow-lift">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="flex items-center gap-2 font-display text-lg font-semibold text-ink-900">
@@ -55,15 +75,58 @@ export function DemoControlPanel() {
           </div>
 
           <p className="mt-3 text-caption text-ink-600">
-            Load a complete, internally consistent snapshot. The page reloads after switching.
+            Demo-only controls. Phase switches replace sample data and reload the page.
           </p>
 
-          <div className="mt-3 flex flex-col gap-2">
+          <p className="mt-4 text-label font-semibold uppercase tracking-[0.1em] text-forest-800">
+            Role
+          </p>
+          <div className="mt-1 flex flex-wrap gap-1">
+            {roles.map((item) => (
+              <Button
+                key={item.role}
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => void switchRole(item.role)}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </div>
+
+          <p className="mt-4 text-label font-semibold uppercase tracking-[0.1em] text-forest-800">
+            Demo actions
+          </p>
+          <div className="mt-1 flex flex-col gap-1">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={busy}
+              onClick={() => void addVote()}
+            >
+              Add fake vote
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={toggleFixedSeed}>
+              Fixed draw seed: {fixedSeed ? `On (${fixedSeedValue})` : "Off (crypto)"}
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={armFailure}>
+              {failureArmed ? "Failure armed — next request" : "Arm next request failure"}
+            </Button>
+          </div>
+
+          <p className="mt-4 text-label font-semibold uppercase tracking-[0.1em] text-forest-800">
+            Phase snapshot
+          </p>
+
+          <div className="mt-1 flex flex-col gap-2">
             {phases.map((item) => (
               <button
                 key={item.phase}
                 type="button"
-                disabled={pending}
+                disabled={busy}
                 onClick={() => setConfirmation({ type: "phase", phase: item.phase })}
                 className="rounded-control border border-line bg-white px-3 py-2 text-left transition hover:border-gold-500 disabled:opacity-60"
               >
@@ -78,7 +141,7 @@ export function DemoControlPanel() {
             variant="outline"
             size="sm"
             className="mt-3 w-full"
-            disabled={pending}
+            disabled={busy}
             onClick={() => setConfirmation({ type: "reset" })}
           >
             Reset demo data

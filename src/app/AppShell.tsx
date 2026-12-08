@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { DemoControlPanel } from "@/features/admin/DemoControlPanel";
@@ -15,6 +16,8 @@ function ScrollToTop() {
 }
 
 export function AppShell() {
+  const { pathname } = useLocation();
+
   return (
     <div className="flex min-h-screen flex-col bg-ivory-50">
       <a
@@ -25,9 +28,16 @@ export function AppShell() {
       </a>
       <ScrollToTop />
       <SiteHeader />
-      <main id="main" className="flex-1">
+      <motion.main
+        key={pathname}
+        id="main"
+        className="flex-1"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+      >
         <Outlet />
-      </main>
+      </motion.main>
       <SiteFooter />
       <DemoControlPanel />
     </div>

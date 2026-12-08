@@ -37,6 +37,7 @@ export interface HallOfFameEntry {
 }
 
 export type DemoPhase = "registration_open" | "registration_closed" | "voting" | "results";
+export type DemoRole = "visitor" | "contestant" | "admin";
 
 export interface AdminRegistrationRow {
   registration: Registration;

@@ -193,7 +193,16 @@ npm run test:run   # Vitest once
 | Not selected + refund | `contestant11@example.com` | `Demo1234!` |
 | Dropped + refund (Results snapshot) | `contestant9@example.com` | `Demo1234!` |
 
-Use the floating **Demo controls** button at the bottom-left to load the **Registration Open**, **Registration Closed**, **Voting**, or **Results Ready** snapshot, or to reset to the default Voting snapshot. Snapshot switches replace the browser demo data and reload the page.
+Use the floating **Demo controls** button at the bottom-left to:
+
+- switch the demo role: Visitor / Contestant / Admin;
+- load the **Registration Open**, **Registration Closed**, **Voting**, or **Results Ready** snapshot;
+- add a fake valid vote to a random finalist;
+- toggle the fixed draw seed (`20270320` on by default);
+- arm a one-shot mock request failure;
+- reset to the default Voting snapshot.
+
+Snapshot switches replace the browser demo data and reload the page.
 
 ### Verification
 
@@ -203,13 +212,22 @@ npm run test:run
 npm run lint
 ```
 
-All current tests pass. The latest suite covers domain rules, services, auth, profile validation, admin stats/registrations, edition/draw snapshots, content, and payment/refund reads.
+All current tests pass. The latest suite covers domain rules, services, auth, profile validation, admin stats/registrations, edition/draw snapshots, content, payment/refund reads, and the Phase 6 demo controls.
+
+### Five-minute demo walkthrough
+
+1. Start on **Voting** as Visitor: home page, countdown, featured finalists, news, poll, and live standings.
+2. Demo controls → **Registration Open** → Contestant: sign up, build and publish a profile, review the edition, complete the mock payment, and see the **Registered — awaiting the draw** status.
+3. Demo controls → **Registration Closed** → Admin: publish the commitment if needed, run the seeded draw, inspect the hash/seed/result/refunds, and use the single override.
+4. Demo controls → **Voting** → Visitor: open a finalist, verify a phone with OTP `123456`, vote, and see the updated count and already-voted state.
+5. Demo controls → **Results Ready** → Admin: review the threshold drops, test no-qualifier resolution if desired, announce the winner, and open the Hall of Fame.
+6. Open the audit log: draw hash/seed, override count, vote invalidation, threshold, winner, and content changes.
+7. Reset demo data and return to the default Voting snapshot.
 
 ### Remaining before Phase 6 closes
 
 - Admin create-edition form and manual phase-transition controls (the demo snapshots currently provide phase jumps).
-- Demo role switching, fake-vote actions, and forced-failure injection.
-- Final responsive/accessibility pass and the five-minute walkthrough.
+- Final responsive/accessibility pass and the five-minute walkthrough above.
 
 ## Contributing and feedback
 

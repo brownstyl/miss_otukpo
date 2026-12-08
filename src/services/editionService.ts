@@ -1,7 +1,7 @@
 import { isWithinWindow, nowIso } from "@/lib/dates";
 import { createId } from "@/lib/ids";
 import { commitSeed, verifySeedCommitment } from "@/domain/draw";
-import { createSeed } from "@/lib/seededRng";
+import { nextDrawSeed } from "@/services/demoSettings";
 import { AppError } from "@/types/errors";
 import type { Edition, EditionId } from "@/types/models";
 import type { EditionInput } from "@/types/inputs";
@@ -196,7 +196,7 @@ export async function publishDrawCommitment(id: EditionId, actorId: string): Pro
       "The draw commitment must be published while registration is open.",
     );
   }
-  const seed = createSeed();
+  const seed = nextDrawSeed();
   const audit = await appendAudit({
     actorId,
     actorRole: "admin",
