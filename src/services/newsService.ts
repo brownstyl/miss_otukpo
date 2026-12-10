@@ -3,7 +3,7 @@ import { createId } from "@/lib/ids";
 import { AppError } from "@/types/errors";
 import type { NewsPost } from "@/types/models";
 import type { NewsInput } from "@/types/inputs";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { appendAudit } from "@/services/auditService";
 import { readJson, storageKeys, writeJson } from "@/services/storage";

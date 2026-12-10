@@ -5,7 +5,7 @@ import { AppError } from "@/types/errors";
 import type { AppErrorCode } from "@/types/errors";
 import type { Edition, VoterVerification, Vote } from "@/types/models";
 import type { CastVoteInput, InvalidateVoteInput, OtpRequestInput, OtpVerifyInput } from "@/types/inputs";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { appendAudit } from "@/services/auditService";
 import { evaluateVote } from "@/services/votingHelpers";

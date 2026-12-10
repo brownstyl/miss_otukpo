@@ -5,7 +5,7 @@ import { sha256Hex } from "@/lib/hash";
 import { AppError } from "@/types/errors";
 import type { ContestantProfile, User } from "@/types/models";
 import type { ProfileInput, SignupInput, LoginInput } from "@/types/inputs";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { readJson, readMeta, storageKeys, writeJson } from "@/services/storage";
 

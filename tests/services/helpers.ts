@@ -1,4 +1,4 @@
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { readJson, resetStorage, storageKeys, writeJson } from "@/services/storage";
 import type { Edition, Refund, Registration } from "@/types/models";
 
