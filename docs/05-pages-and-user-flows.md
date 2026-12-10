@@ -21,8 +21,8 @@
 | `/me/profile` | Profile builder | Contestant | Profile fields and media placeholders |
 | `/me/register` | Join edition | Contestant | Review fee, mock payment, status |
 | `/admin` | Dashboard | Admin | Edition stats, shortcuts, warnings |
-| `/admin/edition` | Edition settings | Admin | Dates, fee, N, threshold, boss-decision toggles |
-| `/admin/registrations` | Registrations | Admin | Table, filters, withdrawals/disqualifications, draw, single override |
+| `/admin/edition` | Edition settings | Admin | Create/select/edit editions, date-gated phase transitions, draw commitment |
+| `/admin/registrations` | Registrations | Admin | Edition/status/search filters, withdrawals/disqualifications, draw, single override |
 | `/admin/voting` | Voting control | Admin | Valid votes, vote invalidation, threshold preview, no-qualifier resolution, winner |
 | `/admin/content` | Content | Admin | News editor, founder editor |
 | `/admin/audit` | Audit log | Admin | Read-only trail with draw seeds |
@@ -105,6 +105,8 @@
 
 ### Admin edition settings
 - Form for all edition fields, including voting mode, self-voting mode, draw transparency mode, no-qualifier resolution, carry-over fee rule, threshold-drop refund policy.
+- Create a new edition in `draft`, select an existing edition, and mark exactly one as current.
+- Manual phase transitions are available only when their date and prerequisite gates are met; each transition is recorded in the audit log.
 - Date validation and dependency rules.
 - Draw commitment panel: generate and publish the seed hash before registration closes; shows hash, timestamp, and reveal state. Changing transparency mode is logged.
 - Save logs `edition.updated`; changing `isCurrent` moves the current flag.

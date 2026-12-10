@@ -101,7 +101,7 @@ Names describe meaning, not mechanics: `selectFinalistsBySeed`, not `doDraw`; `r
 - Every business rule in `domain/` has unit tests: draw determinism, N selection, once-only and single override cap, commitment hash verification, both voting modes, self-voting modes, window checks, already-voted, vote invalidation and valid-vote counts, withdrawal/disqualification exclusions, threshold drop/carry-over, no-qualifier options, refund assignment, winner and tie.
 - Tests use fixed seeds and fixed `now` values; never depend on real time or randomness.
 - Service tests cover persistence, refunds, status transitions, and audit writes.
-- Key UI tests cover the OTP flow, vote confirmation, and admin confirmation dialogs.
+- Key UI tests cover the OTP-to-vote confirmation flow, admin exit-reason validation, and route-error recovery.
 - All tests must pass before moving to the next phase.
 - Test names describe behavior: `selects exactly N finalists for a given seed`.
 

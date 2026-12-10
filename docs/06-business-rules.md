@@ -13,7 +13,7 @@ Any non-completed state -> voided (admin resolution only)
 
 - Exactly one edition may be `isCurrent`.
 - An edition's year cannot be earlier than the current year. A new edition cannot start with any date in the past. When editing an existing edition, a changed date cannot be moved into the past; dates already in the past on a live edition may remain unchanged. A draft edition may not have a registration window or contest date in the past. Past editions cannot be reopened or re-run.
-- Phase transitions are performed by the admin, validated by the service layer, and logged.
+- Phase transitions are performed by the admin, validated by the service layer, and logged as `edition.phase_changed`. A status cannot be changed through the ordinary settings update. Manual transitions are forward-only: opening registration/voting requires the corresponding date window to be active; closing requires the close time to have passed; moving to voting requires a completed draw. Completed and voided remain terminal and use their dedicated resolution flows.
 - Public actions are allowed only in the matching phase:
   - registration: `registration_open` and now within the registration window,
   - voting: `voting_open` and now within the voting window.
@@ -248,7 +248,7 @@ Rate limiting on OTP requests, disposable-number blocking, device/IP anomaly det
 
 The following actions always write an `AuditLogEntry`:
 
-`edition.created`, `edition.updated`, `registration.paid`, `registration.withdrawn`, `registration.disqualified`, `draw.commitment`, draw run/override, threshold confirmation, threshold lowering, voting extension, edition voiding, winner announcement and tie-break, refunds, `vote.cast`, `vote.invalidated`, voter verification, content updates, demo role/phase/vote actions, demo reset.
+`edition.created`, `edition.updated`, `edition.phase_changed`, `registration.paid`, `registration.withdrawn`, `registration.disqualified`, `draw.commitment`, draw run/override, threshold confirmation, threshold lowering, voting extension, edition voiding, winner announcement and tie-break, refunds, `vote.cast`, `vote.invalidated`, voter verification, content updates, demo role/phase/vote actions, demo reset.
 
 - Entries are append-only; no update/delete API exists.
 - Entries include actor, role, action, entity, timestamp, and action-specific metadata.
