@@ -2,7 +2,7 @@ import { countValidVotes } from "@/domain/voting";
 import { AppError } from "@/types/errors";
 import type { ContestantProfile, Edition, Registration, Vote } from "@/types/models";
 import type { LeaderboardRow } from "@/types/views";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { readJson, storageKeys } from "@/services/storage";
 

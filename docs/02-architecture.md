@@ -21,7 +21,7 @@
 | Layout | `src/components/layout` | Header, footer, page shells, nav | `components/ui`, `lib`, `store` (session display only) |
 | Hooks | inside features | Orchestration: call services, update stores, expose view state | `services`, `store`, `domain`, `lib` |
 | Stores | `src/store` | State and state actions only; never performs I/O | `domain` (selectors), `types`, `lib` — **never `services`** |
-| Services | `src/services` | Mock API: promises, latency, validation, persistence | `domain`, `lib`, `mocks`, `types` |
+| Services | `src/services` | Mock API: promises, latency, validation, persistence | `domain`, `lib`, `mocks`, `types`, shared service-layer helpers |
 | Domain | `src/domain` | Pure rules: draw, voting eligibility, threshold, refunds, winner, state machine | `lib` (pure helpers), `types` only |
 | Lib | `src/lib` | Dates, IDs, seeded RNG, phone normalization/hash, share links, formatting | `types` only |
 | Mocks | `src/mocks` | Seed data and demo fixtures | `types`, `lib` |
@@ -31,9 +31,9 @@
 - `domain/` imports nothing from React, stores, services, or the DOM.
 - `components/ui/` imports nothing from `features/`, `store/`, or `services/`.
 - No component imports a service module. Data enters through hooks.
-- **Only feature hooks import and call services.** Stores expose state and setters; they never import or call services.
+- **Only feature hooks import and call service entrypoints.** Services may compose shared service-layer helpers for storage, latency, audit logging, demo settings, and read-model construction. Stores expose state and setters; they never import or call services.
 - Stores do not import components.
-- Services own localStorage. Domain never touches persistence.
+- Services own localStorage. Seed initialization lives in `services/seedService.ts`; `mocks/` contains fixture builders only. Domain never touches persistence.
 
 ## 3. Data-flow diagram
 

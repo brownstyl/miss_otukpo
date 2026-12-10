@@ -3,7 +3,7 @@ import { isWithinWindow, nowIso } from "@/lib/dates";
 import { AppError } from "@/types/errors";
 import type { ContestantProfile, Edition, Registration } from "@/types/models";
 import type { RegisterInput, RegistrationExitInput } from "@/types/inputs";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { appendAudit } from "@/services/auditService";
 import { canBeWithdrawnOrDisqualified } from "@/domain/registrationStateMachine";

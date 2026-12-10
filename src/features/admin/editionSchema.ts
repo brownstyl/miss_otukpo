@@ -1,6 +1,13 @@
 import { z } from "zod";
 
 const currentYear = new Date().getFullYear();
+const dateFields = [
+  "registrationOpensAt",
+  "registrationClosesAt",
+  "votingOpensAt",
+  "votingClosesAt",
+  "contestDate",
+] as const;
 
 export const EditionFormSchema = z
   .object({
@@ -34,6 +41,15 @@ export const EditionFormSchema = z
     isCurrent: z.boolean(),
   })
   .superRefine((values, ctx) => {
+    dateFields.forEach((field) => {
+      if (Number.isNaN(Date.parse(values[field]))) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: [field],
+          message: "Choose a valid date and time",
+        });
+      }
+    });
     if (Date.parse(values.registrationClosesAt) <= Date.parse(values.registrationOpensAt)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

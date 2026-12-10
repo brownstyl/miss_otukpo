@@ -6,7 +6,7 @@ import { assertDrawAllowed, selectFinalistsBySeed, verifySeedCommitment } from "
 import { AppError } from "@/types/errors";
 import type { Edition, EditionId, Payment, Refund, Registration } from "@/types/models";
 import type { DrawResult } from "@/domain/draw";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { appendAudit, listAudit } from "@/services/auditService";
 import { readJson, storageKeys, writeJson } from "@/services/storage";

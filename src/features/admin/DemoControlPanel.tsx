@@ -4,14 +4,9 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { useDemoControls } from "@/features/admin/useDemoControls";
+import { DemoSnapshotControls } from "@/features/admin/DemoSnapshotControls";
+import { demoPhases } from "@/features/admin/demoPhases";
 import type { DemoPhase, DemoRole } from "@/types/views";
-
-const phases: Array<{ phase: DemoPhase; label: string; hint: string }> = [
-  { phase: "registration_open", label: "Registration Open", hint: "Signup, profile, and mock payment" },
-  { phase: "registration_closed", label: "Registration Closed", hint: "Commitment published; draw pending" },
-  { phase: "voting", label: "Voting", hint: "Default snapshot with live votes" },
-  { phase: "results", label: "Results Ready", hint: "Threshold drops, refunds, carry-over" },
-];
 
 const roles: Array<{ role: DemoRole; label: string }> = [
   { role: "visitor", label: "Visitor" },
@@ -41,7 +36,7 @@ export function DemoControlPanel() {
   const busy = pending || actionPending;
 
   const selected = confirmation?.type === "phase"
-    ? phases.find((item) => item.phase === confirmation.phase)
+    ? demoPhases.find((item) => item.phase === confirmation.phase)
     : null;
 
   const confirm = () => {
@@ -121,20 +116,10 @@ export function DemoControlPanel() {
             Phase snapshot
           </p>
 
-          <div className="mt-1 flex flex-col gap-2">
-            {phases.map((item) => (
-              <button
-                key={item.phase}
-                type="button"
-                disabled={busy}
-                onClick={() => setConfirmation({ type: "phase", phase: item.phase })}
-                className="rounded-control border border-line bg-white px-3 py-2 text-left transition hover:border-gold-500 disabled:opacity-60"
-              >
-                <span className="block text-caption font-semibold text-ink-900">{item.label}</span>
-                <span className="block text-[0.7rem] text-ink-600">{item.hint}</span>
-              </button>
-            ))}
-          </div>
+          <DemoSnapshotControls
+            disabled={busy}
+            onSelect={(phase) => setConfirmation({ type: "phase", phase })}
+          />
 
           <Button
             type="button"

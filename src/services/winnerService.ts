@@ -3,7 +3,7 @@ import { createId } from "@/lib/ids";
 import { calculateWinner } from "@/domain/winner";
 import { AppError } from "@/types/errors";
 import type { Edition, Registration, Winner } from "@/types/models";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { appendAudit } from "@/services/auditService";
 import { finalistCandidates, thresholdAlreadyConfirmed } from "@/services/resultsHelpers";

@@ -1,7 +1,7 @@
 import { nowIso } from "@/lib/dates";
 import type { FounderProfile } from "@/types/models";
 import type { FounderInput } from "@/types/inputs";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { appendAudit } from "@/services/auditService";
 import { readJson, storageKeys, writeJson } from "@/services/storage";

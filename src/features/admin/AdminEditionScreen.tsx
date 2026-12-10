@@ -1,51 +1,44 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { Button } from "@/components/ui/Button";
-import { EditionStatusBadge } from "@/components/ui/EditionStatusBadge";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useToast } from "@/components/ui/toastContext";
-import { DrawCommitmentPanel } from "@/features/admin/DrawCommitmentPanel";
+import { EditionAdminActions } from "@/features/admin/EditionAdminActions";
 import { EditionFormFields } from "@/features/admin/EditionFormFields";
+import { blankEditionValues } from "@/features/admin/editionFormDefaults";
 import { EditionFormSchema, type EditionFormValues } from "@/features/admin/editionSchema";
 import { useAdminEdition } from "@/features/admin/useAdminEdition";
 import { toDateTimeInput } from "@/lib/dates";
 import type { EditionInput } from "@/types/inputs";
 
 export function AdminEditionScreen({ actorId }: { actorId: string }) {
-  const { edition, loading, saving, error, reload, save, publishCommitment } =
-    useAdminEdition(actorId);
+  const {
+    edition,
+    editions,
+    transitions,
+    loading,
+    saving,
+    error,
+    reload,
+    selectEdition,
+    save,
+    create,
+    publishCommitment,
+    transition,
+  } = useAdminEdition(actorId);
   const { toast } = useToast();
+  const [creating, setCreating] = useState(false);
   const form = useForm<EditionFormValues>({
     resolver: zodResolver(EditionFormSchema),
-    defaultValues: {
-      name: "",
-      year: new Date().getFullYear(),
-      slug: "",
-      registrationFeeNaira: 2000,
-      registrationOpensAt: "",
-      registrationClosesAt: "",
-      finalistTarget: 10,
-      votingOpensAt: "",
-      votingClosesAt: "",
-      minimumVotes: 20,
-      contestDate: "",
-      votingMode: "per_edition",
-      selfVotingMode: "block_own_entry",
-      drawTransparencyMode: "committed_hash",
-      noQualifierResolution: "extend_voting",
-      carryOverFeeRule: "pay_again",
-      thresholdDropRefundPolicy: "full_refund",
-      isCurrent: true,
-    },
+    defaultValues: blankEditionValues(editions.length === 0),
   });
   const { formState, reset } = form;
 
   useEffect(() => {
-    if (!edition) return;
+    if (creating || !edition) return;
     reset({
       name: edition.name,
       year: edition.year,
@@ -66,18 +59,22 @@ export function AdminEditionScreen({ actorId }: { actorId: string }) {
       thresholdDropRefundPolicy: edition.thresholdDropRefundPolicy,
       isCurrent: edition.isCurrent,
     });
-  }, [edition, reset]);
+  }, [creating, edition, reset]);
 
   if (loading) return <PageSkeleton cards={3} />;
-  if (error && !edition) return <ErrorState description={error} onRetry={reload} />;
-  if (!edition) {
-    return (
-      <EmptyState
-        title="No current edition"
-        description="Create an edition before editing settings."
-      />
-    );
+  if (error && !edition && editions.length === 0) {
+    return <ErrorState description={error} onRetry={reload} />;
   }
+
+  const beginCreate = () => {
+    setCreating(true);
+    reset(blankEditionValues(!editions.some((item) => item.isCurrent)));
+  };
+
+  const chooseEdition = (id: string) => {
+    setCreating(false);
+    selectEdition(id);
+  };
 
   const onSubmit = form.handleSubmit(async (values) => {
     const input: EditionInput = {
@@ -93,7 +90,7 @@ export function AdminEditionScreen({ actorId }: { actorId: string }) {
       votingClosesAt: new Date(values.votingClosesAt).toISOString(),
       minimumVotes: values.minimumVotes,
       contestDate: new Date(values.contestDate).toISOString(),
-      status: edition.status,
+      status: creating ? "draft" : edition?.status ?? "draft",
       votingMode: values.votingMode,
       selfVotingMode: values.selfVotingMode,
       drawTransparencyMode: values.drawTransparencyMode,
@@ -102,8 +99,15 @@ export function AdminEditionScreen({ actorId }: { actorId: string }) {
       thresholdDropRefundPolicy: values.thresholdDropRefundPolicy,
       isCurrent: values.isCurrent,
     };
-    const ok = await save(input);
-    if (ok) toast({ title: "Edition saved", description: "The change is in the audit log.", variant: "success" });
+    const ok = creating ? await create(input) : await save(input);
+    if (ok) {
+      toast({
+        title: creating ? "Edition created" : "Edition saved",
+        description: "The change is in the audit log.",
+        variant: "success",
+      });
+      setCreating(false);
+    }
   });
 
   const handlePublish = async () => {
@@ -111,13 +115,41 @@ export function AdminEditionScreen({ actorId }: { actorId: string }) {
     if (ok) toast({ title: "Commitment published", description: "The seed hash is now on the edition page.", variant: "success" });
   };
 
+  const handleTransition = async (status: (typeof transitions)[number]) => {
+    const ok = await transition(status);
+    if (ok) toast({ title: "Edition phase changed", variant: "success" });
+  };
+
   return (
     <div>
       <PageHeader
         eyebrow="Admin area"
         title="Edition settings"
-        description={`Configure ${edition.name}. Changes are validated and written to the audit log.`}
-        actions={<EditionStatusBadge status={edition.status} />}
+        description={
+          creating
+            ? "Create a draft edition. New dates must be in the future."
+            : edition
+              ? `Configure ${edition.name}. Changes are validated and written to the audit log.`
+              : "Create the first edition to configure the season."
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant={creating ? "outline" : "accent"}
+              onClick={() => {
+                if (creating) {
+                  setCreating(false);
+                  if (edition) selectEdition(edition.id);
+                } else {
+                  beginCreate();
+                }
+              }}
+            >
+              {creating ? "Cancel create" : "Create edition"}
+            </Button>
+          </div>
+        }
       />
 
       {error ? (
@@ -126,27 +158,33 @@ export function AdminEditionScreen({ actorId }: { actorId: string }) {
         </p>
       ) : null}
 
-      <form className="mt-6 flex flex-col gap-6" noValidate onSubmit={onSubmit}>
-        <EditionFormFields form={form} disabled={saving} />
-        {formState.errors.root?.message ? (
-          <p role="alert" className="text-caption font-medium text-danger">
-            {formState.errors.root.message}
-          </p>
-        ) : null}
-        <div>
-          <Button type="submit" isLoading={saving}>
-            Save edition
-          </Button>
-        </div>
-      </form>
+      {edition || creating ? (
+        <form className="mt-6 flex flex-col gap-6" noValidate onSubmit={onSubmit}>
+          <EditionFormFields form={form} disabled={saving} />
+          {formState.errors.root?.message ? (
+            <p role="alert" className="text-caption font-medium text-danger">
+              {formState.errors.root.message}
+            </p>
+          ) : null}
+          <div>
+            <Button type="submit" isLoading={saving}>
+              {creating ? "Create edition" : "Save edition"}
+            </Button>
+          </div>
+        </form>
+      ) : null}
 
-      <div className="mt-6">
-        <DrawCommitmentPanel
+      {!creating && edition ? (
+        <EditionAdminActions
           edition={edition}
+          editions={editions}
+          transitions={transitions}
           pending={saving}
-          onPublish={handlePublish}
+          onSelect={chooseEdition}
+          onPublish={() => void handlePublish()}
+          onTransition={(status) => void handleTransition(status)}
         />
-      </div>
+      ) : null}
     </div>
   );
 }

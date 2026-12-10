@@ -15,14 +15,16 @@ type Confirmation = "run" | "override" | null;
 
 export function DrawPanel({
   actorId,
+  editionId,
   rows,
   onDrawn,
 }: {
   actorId: string;
+  editionId: string;
   rows: AdminRegistrationRow[];
   onDrawn: () => void | Promise<void>;
 }) {
-  const draw = useAdminDraw(actorId);
+  const draw = useAdminDraw(actorId, editionId);
   const { toast } = useToast();
   const [confirmation, setConfirmation] = useState<Confirmation>(null);
   const [reason, setReason] = useState("");

@@ -1,10 +1,14 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createEdition,
   getCurrentEdition,
   publishDrawCommitment,
   updateEdition,
 } from "@/services/editionService";
+import {
+  getAvailableEditionTransitions,
+  transitionEdition,
+} from "@/services/editionPhaseService";
 import { runDraw } from "@/services/drawService";
 import { loadSnapshot } from "@/services/demoService";
 import { readJson, storageKeys } from "@/services/storage";
@@ -101,12 +105,48 @@ describe("admin edition and draw flow", () => {
     ).rejects.toThrow(/voting close date cannot be moved into the past/i);
   });
 
-  it("rejects a draft edition with a past registration window", async () => {
+  it("requires phase changes to use the audited transition service", async () => {
     const edition = currentEdition();
 
     await expect(
       updateEdition(edition.id, { status: "draft" }, "usr_000"),
-    ).rejects.toThrow(/draft edition/i);
+    ).rejects.toThrow(/phase transition control/i);
+  });
+
+  it("allows only date-ready phase changes and logs them", async () => {
+    vi.useFakeTimers();
+    const now = Date.now();
+    vi.setSystemTime(now);
+    const created = await createEdition(
+      editionInput({
+        name: "Transition Test",
+        slug: "transition-test",
+        registrationOpensAt: new Date(now + DAY).toISOString(),
+        registrationClosesAt: new Date(now + 4 * DAY).toISOString(),
+        votingOpensAt: new Date(now + 5 * DAY).toISOString(),
+        votingClosesAt: new Date(now + 8 * DAY).toISOString(),
+        contestDate: new Date(now + 9 * DAY).toISOString(),
+      }),
+      "usr_000",
+    );
+
+    vi.setSystemTime(now + 2 * DAY);
+    expect(await getAvailableEditionTransitions(created.id)).toEqual(["registration_open"]);
+    const opened = await transitionEdition(created.id, "registration_open", "usr_000");
+    expect(opened.status).toBe("registration_open");
+    await expect(
+      transitionEdition(created.id, "registration_closed", "usr_000"),
+    ).rejects.toThrow(/date and prerequisite/i);
+
+    const audit = readJson<AuditLogEntry[]>(storageKeys.audit, []);
+    expect(
+      audit.some(
+        (entry) =>
+          entry.action === "edition.phase_changed" &&
+          entry.metadata.from === "draft" &&
+          entry.metadata.to === "registration_open",
+      ),
+    ).toBe(true);
   });
 
   it("publishes a commitment only while registration is open", async () => {
@@ -132,5 +172,9 @@ describe("admin edition and draw flow", () => {
     expect(outcome.refundsCreated).toBe(4);
     expect(readRefunds()).toHaveLength(4);
     expect(readRegistrations().filter((item) => item.status === "finalist")).toHaveLength(10);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 });

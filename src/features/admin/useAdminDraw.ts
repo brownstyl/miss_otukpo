@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { getCurrentEdition, publishDrawCommitment } from "@/services/editionService";
+import { getCurrentEdition, getEdition, publishDrawCommitment } from "@/services/editionService";
 import { runDraw } from "@/services/drawService";
 import { countOverrides, listAudit } from "@/services/auditService";
 import type { AdminDrawOutcome } from "@/features/admin/drawTypes";
 import type { Edition } from "@/types/models";
 
-export function useAdminDraw(actorId: string) {
+export function useAdminDraw(actorId: string, editionId?: string) {
   const [edition, setEdition] = useState<Edition | null>(null);
   const [drawRun, setDrawRun] = useState(false);
   const [overrideCount, setOverrideCount] = useState(0);
@@ -15,7 +15,7 @@ export function useAdminDraw(actorId: string) {
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    const current = await getCurrentEdition();
+    const current = editionId ? await getEdition(editionId) : await getCurrentEdition();
     setEdition(current);
     if (!current) {
       setDrawRun(false);
@@ -34,7 +34,7 @@ export function useAdminDraw(actorId: string) {
           (entry.action === "draw.run" || entry.action === "draw.override"),
       ),
     );
-  }, []);
+  }, [editionId]);
 
   const reload = useCallback(async () => {
     setLoading(true);

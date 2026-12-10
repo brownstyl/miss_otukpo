@@ -33,6 +33,7 @@ miss_otukpo/
 │   ├── services/                  Mock API layer (localStorage + latency)
 │   │   ├── storage.ts             Namespaced, versioned localStorage wrapper
 │   │   ├── delay.ts               Randomized 300–600 ms latency helper
+│   │   ├── seedService.ts         Initializes persistence from mock fixtures
 │   │   ├── authService.ts
 │   │   ├── editionService.ts
 │   │   ├── registrationService.ts
@@ -66,8 +67,10 @@ miss_otukpo/
 │   │   ├── ids.ts                 Prefixed IDs (edt_, reg_, vote_…)
 │   │   ├── shareLinks.ts          WhatsApp/Facebook/X/copy links
 │   │   └── format.ts              Currency, numbers, names
-│   ├── mocks/                     Seed data and demo fixtures
-│   │   ├── seed.ts                Editions, contestants, votes, news, founder
+│   ├── mocks/                     Pure seed data and demo fixtures
+│   │   ├── seedPeople.ts          Fictional users and contestant profiles
+│   │   ├── seedEdition.ts         Current and historical edition fixtures
+│   │   ├── seedContent.ts         News, founder, winner, and audit fixtures
 │   │   └── sampleNames.ts         Fictional names and bios
 │   ├── styles/                    Design tokens and global CSS
 │   │   ├── tokens.css             CSS variables from 07-ui-ux-design
@@ -124,11 +127,11 @@ miss_otukpo/
 | `src/components/layout/` | Site chrome: header, footer, containers, sidebars |
 | `src/features/*` | Vertical slices: screens, feature components, hooks, Zod schemas |
 | `src/features/styleguide/` | Dev-only sections used by the thin `/dev/styleguide` page; keeps page → feature import rule intact |
-| `src/services/` | The only place that touches persistence; returns Promises |
+| `src/services/` | The only place that touches persistence; returns Promises; may compose shared service helpers |
 | `src/store/` | Zustand state and state actions, one store per business domain; never performs I/O or calls services |
 | `src/domain/` | Deterministic business rules and invariants; heavily tested |
 | `src/lib/` | Framework-free helpers used across layers |
-| `src/mocks/` | Clearly fictional seed data and demo fixtures |
+| `src/mocks/` | Clearly fictional fixtures and pure seed builders; no persistence or service imports |
 | `src/styles/` | Tokens and global styles |
 | `src/types/` | Shared types; no runtime logic beyond const enums |
 | `src/pages/` | Thin route components that compose features |
@@ -143,12 +146,12 @@ miss_otukpo/
 | `src/components/ui` | `lib`, `types` | `features`, `store`, `services`, `domain` |
 | `src/components/layout` | `components/ui`, `store` (session display), `lib` | `services`, `domain`, `features` |
 | `src/store` | `domain` (selectors), `types`, `lib` | `services`, React components |
-| `src/services` | `domain`, `lib`, `mocks`, `types` | React, stores, features |
+| `src/services` | `domain`, `lib`, `mocks`, `types`, shared service-layer helpers | React, stores, features |
 | `src/domain` | `lib` (pure), `types` | React, stores, services, browser APIs |
 | `src/lib` | `types` | React, stores, services, features |
 | `src/mocks` | `types`, `lib` | React, stores, services |
 
-**Only feature hooks import and call services.** Stores expose state and setters; components, pages, and stores must not import services. Feature-to-feature reuse goes through `components/ui`, `lib`, or `domain`—never by importing a sibling feature's private files. Shared feature pieces are promoted to `components/ui` with a documented reason.
+**Only feature hooks import and call service entrypoints.** Shared persistence, latency, audit, and service read-model helpers may be composed within `src/services`; mocks remain persistence-free. Components, pages, stores, and mocks must not import services. Feature-to-feature reuse goes through `components/ui`, `lib`, or `domain`—never by importing a sibling feature's private files. Shared feature pieces are promoted to `components/ui` with a documented reason.
 
 ## 4. File and naming conventions
 
@@ -169,7 +172,7 @@ Small files added while implementing the domain layer, all within the existing l
 - `src/types/audit.ts` and `src/types/views.ts` — split from `models.ts` to keep files near 200 lines.
 - `src/lib/hash.ts`, `src/lib/seededRng.ts`, `src/lib/phone.ts`, `src/lib/ids.ts`, `src/lib/dates.ts` — pure/deterministic helpers.
 - `src/services/drawService.ts`, `resultsService.ts`, `winnerService.ts`, `resultsHelpers.ts`, `leaderboardService.ts` — focused service modules (no service-to-UI imports).
-- `src/mocks/seedUtils.ts`, `seedPeople.ts`, `seedEdition.ts`, `seedContent.ts` — split seed builders, with `seed.ts` as the orchestrator.
+- `src/mocks/seedUtils.ts`, `seedPeople.ts`, `seedEdition.ts`, `seedContent.ts` — pure seed builders; `src/services/seedService.ts` orchestrates persistence initialization.
 - `tests/domain/*` and `tests/lib/*` — rule and hash tests.
 - `tests/services/*` — persistence, refund, status-transition, and audit tests for the mock service layer.
 - `src/components/ui/buttonVariants.ts` and `src/components/ui/toastContext.ts` — non-component exports split out so each component file exports one component (React Fast Refresh).
@@ -216,5 +219,6 @@ Public-site slices, all within the existing layer rules:
 - `src/services/demoSettings.ts` — fixed/reproducible draw seed setting used by commitment and audit-only draw generation.
 - `src/services/mockFailure.ts` — one-shot mock service failure consumed by `delay()`.
 - `AppShell` uses a reduced-motion-aware page transition.
-- Remaining Phase 6 work: create-edition form, manual phase-transition controls, final responsive/accessibility pass, and the five-minute walkthrough.
+- `app/router.tsx` lazy-loads route pages and the demo panel to keep the initial bundle smaller.
+- Phase 6 now includes the admin create-edition form, date-gated manual phase-transition controls, selected-edition registration filtering, synchronized failure-injection state, and a distinct route-error recovery view. Final responsive/accessibility pass and the five-minute walkthrough remain.
 

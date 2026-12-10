@@ -8,7 +8,7 @@ import type {
   Vote,
 } from "@/types/models";
 import type { PublicContestant } from "@/types/views";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { readJson, storageKeys } from "@/services/storage";
 

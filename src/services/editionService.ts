@@ -1,11 +1,12 @@
 import { isWithinWindow, nowIso } from "@/lib/dates";
 import { createId } from "@/lib/ids";
 import { commitSeed, verifySeedCommitment } from "@/domain/draw";
+import { assertValidEdition } from "@/domain/editionValidation";
 import { nextDrawSeed } from "@/services/demoSettings";
 import { AppError } from "@/types/errors";
 import type { Edition, EditionId } from "@/types/models";
 import type { EditionInput } from "@/types/inputs";
-import { ensureSeeded } from "@/mocks/seed";
+import { ensureSeeded } from "@/services/seedService";
 import { delay } from "@/services/delay";
 import { appendAudit } from "@/services/auditService";
 import { readJson, storageKeys, writeJson } from "@/services/storage";
@@ -16,79 +17,6 @@ export function registrationIsOpen(edition: Edition, now = nowIso()): boolean {
 
 export function votingIsOpen(edition: Edition, now = nowIso()): boolean {
   return edition.status === "voting_open" && isWithinWindow(now, edition.votingOpensAt, edition.votingClosesAt);
-}
-
-function assertValidEdition(edition: Edition, previous?: Edition): void {
-  const currentYear = new Date().getFullYear();
-  if (edition.year < currentYear) {
-    throw new AppError("INVALID_INPUT", "Edition year cannot be in the past.");
-  }
-  if (!Number.isInteger(edition.finalistTarget) || edition.finalistTarget < 1) {
-    throw new AppError("INVALID_INPUT", "The finalist target must be at least one.");
-  }
-  if (!Number.isInteger(edition.minimumVotes) || edition.minimumVotes < 0) {
-    throw new AppError("INVALID_INPUT", "The minimum vote threshold cannot be negative.");
-  }
-  if (!Number.isInteger(edition.registrationFeeMinor) || edition.registrationFeeMinor < 0) {
-    throw new AppError("INVALID_INPUT", "The registration fee cannot be negative.");
-  }
-  const dateFields = [
-    "registrationOpensAt",
-    "registrationClosesAt",
-    "votingOpensAt",
-    "votingClosesAt",
-    "contestDate",
-  ] as const;
-  const dateLabels: Record<(typeof dateFields)[number], string> = {
-    registrationOpensAt: "registration open date",
-    registrationClosesAt: "registration close date",
-    votingOpensAt: "voting open date",
-    votingClosesAt: "voting close date",
-    contestDate: "contest date",
-  };
-  const dates = dateFields.map((field) => edition[field]);
-  if (dates.some((date) => Number.isNaN(Date.parse(date)))) {
-    throw new AppError("INVALID_INPUT", "Every edition date must be a valid date.");
-  }
-  if (Date.parse(edition.registrationClosesAt) <= Date.parse(edition.registrationOpensAt)) {
-    throw new AppError("INVALID_INPUT", "Registration must close after it opens.");
-  }
-  if (Date.parse(edition.votingClosesAt) <= Date.parse(edition.votingOpensAt)) {
-    throw new AppError("INVALID_INPUT", "Voting must close after it opens.");
-  }
-  if (edition.status === "draft" && Date.parse(edition.registrationClosesAt) < Date.now()) {
-    throw new AppError(
-      "INVALID_INPUT",
-      "A draft edition cannot have a registration window in the past.",
-    );
-  }
-  if (edition.status === "draft" && Date.parse(edition.contestDate) < Date.now()) {
-    throw new AppError(
-      "INVALID_INPUT",
-      "A draft edition cannot be set entirely in the past.",
-    );
-  }
-
-  if (!previous) {
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    if (dateFields.some((field) => Date.parse(edition[field]) < startOfToday.getTime())) {
-      throw new AppError("INVALID_INPUT", "A new edition cannot start with dates in the past.");
-    }
-    return;
-  }
-
-  for (const field of dateFields) {
-    if (
-      edition[field] !== previous[field] &&
-      Date.parse(edition[field]) < Date.now()
-    ) {
-      throw new AppError(
-        "INVALID_INPUT",
-        `The ${dateLabels[field]} cannot be moved into the past.`,
-      );
-    }
-  }
 }
 
 export async function listEditions(): Promise<Edition[]> {
@@ -123,8 +51,11 @@ export async function createEdition(input: EditionInput, actorId: string): Promi
     createdAt: nowIso(),
     updatedAt: nowIso(),
   };
+  if (edition.status !== "draft") {
+    throw new AppError("INVALID_TRANSITION", "New editions must start in draft.");
+  }
   const next = editions.map((item) => (edition.isCurrent ? { ...item, isCurrent: false } : item));
-  assertValidEdition(edition);
+  assertValidEdition(edition, undefined, Date.now());
   writeJson(storageKeys.editions, [...next, edition]);
   await appendAudit({
     actorId,
@@ -149,6 +80,12 @@ export async function updateEdition(
   const index = editions.findIndex((edition) => edition.id === id);
   if (index < 0) throw new AppError("NOT_FOUND", "Edition not found.");
   const previous = editions[index]!;
+  if (input.status !== undefined && input.status !== previous.status) {
+    throw new AppError(
+      "INVALID_TRANSITION",
+      "Use the phase transition control to change an edition status.",
+    );
+  }
   const updated: Edition = {
     ...previous,
     ...input,
@@ -162,7 +99,7 @@ export async function updateEdition(
   if (!updated.isCurrent && previous.isCurrent) {
     throw new AppError("INVALID_INPUT", "Exactly one edition must remain current.");
   }
-  assertValidEdition(updated, previous);
+  assertValidEdition(updated, previous, Date.now());
   writeJson(storageKeys.editions, next);
   await appendAudit({
     actorId,

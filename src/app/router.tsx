@@ -1,35 +1,109 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter } from "react-router-dom";
-import { AdminLayout } from "@/app/AdminLayout";
 import { AppShell } from "@/app/AppShell";
-import { ContestantLayout } from "@/app/ContestantLayout";
+import { RouteErrorPage } from "@/app/RouteErrorPage";
 import { RequireAdmin, RequireContestant } from "@/app/guards";
-import { AdminAuditPage } from "@/pages/AdminAuditPage";
-import { AdminContentPage } from "@/pages/AdminContentPage";
-import { AdminDashboardPage } from "@/pages/AdminDashboardPage";
-import { AdminEditionPage } from "@/pages/AdminEditionPage";
-import { AdminRegistrationsPage } from "@/pages/AdminRegistrationsPage";
-import { AdminVotingPage } from "@/pages/AdminVotingPage";
-import { ContestantDashboardPage } from "@/pages/ContestantDashboardPage";
-import { ContestantProfilePage } from "@/pages/ContestantProfilePage";
-import { ContestantsPage } from "@/pages/ContestantsPage";
-import { EditionPage } from "@/pages/EditionPage";
-import { FounderPage } from "@/pages/FounderPage";
-import { HallOfFamePage } from "@/pages/HallOfFamePage";
-import { HomePage } from "@/pages/HomePage";
-import { LoginPage } from "@/pages/LoginPage";
-import { NewsArticlePage } from "@/pages/NewsArticlePage";
-import { NewsPage } from "@/pages/NewsPage";
+import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { NotFoundPage } from "@/pages/NotFoundPage";
-import { ProfileBuilderPage } from "@/pages/ProfileBuilderPage";
-import { RegisterPage } from "@/pages/RegisterPage";
-import { SignupPage } from "@/pages/SignupPage";
-import { StyleguidePage } from "@/pages/StyleguidePage";
+
+const AdminLayout = lazy(() =>
+  import("@/app/AdminLayout").then((module) => ({ default: module.AdminLayout })),
+);
+const ContestantLayout = lazy(() =>
+  import("@/app/ContestantLayout").then((module) => ({
+    default: module.ContestantLayout,
+  })),
+);
+const AdminAuditPage = lazy(() =>
+  import("@/pages/AdminAuditPage").then((module) => ({ default: module.AdminAuditPage })),
+);
+const AdminContentPage = lazy(() =>
+  import("@/pages/AdminContentPage").then((module) => ({
+    default: module.AdminContentPage,
+  })),
+);
+const AdminDashboardPage = lazy(() =>
+  import("@/pages/AdminDashboardPage").then((module) => ({
+    default: module.AdminDashboardPage,
+  })),
+);
+const AdminEditionPage = lazy(() =>
+  import("@/pages/AdminEditionPage").then((module) => ({
+    default: module.AdminEditionPage,
+  })),
+);
+const AdminRegistrationsPage = lazy(() =>
+  import("@/pages/AdminRegistrationsPage").then((module) => ({
+    default: module.AdminRegistrationsPage,
+  })),
+);
+const AdminVotingPage = lazy(() =>
+  import("@/pages/AdminVotingPage").then((module) => ({ default: module.AdminVotingPage })),
+);
+const ContestantDashboardPage = lazy(() =>
+  import("@/pages/ContestantDashboardPage").then((module) => ({
+    default: module.ContestantDashboardPage,
+  })),
+);
+const ContestantProfilePage = lazy(() =>
+  import("@/pages/ContestantProfilePage").then((module) => ({
+    default: module.ContestantProfilePage,
+  })),
+);
+const ContestantsPage = lazy(() =>
+  import("@/pages/ContestantsPage").then((module) => ({ default: module.ContestantsPage })),
+);
+const EditionPage = lazy(() =>
+  import("@/pages/EditionPage").then((module) => ({ default: module.EditionPage })),
+);
+const FounderPage = lazy(() =>
+  import("@/pages/FounderPage").then((module) => ({ default: module.FounderPage })),
+);
+const HallOfFamePage = lazy(() =>
+  import("@/pages/HallOfFamePage").then((module) => ({
+    default: module.HallOfFamePage,
+  })),
+);
+const HomePage = lazy(() =>
+  import("@/pages/HomePage").then((module) => ({ default: module.HomePage })),
+);
+const LoginPage = lazy(() =>
+  import("@/pages/LoginPage").then((module) => ({ default: module.LoginPage })),
+);
+const NewsArticlePage = lazy(() =>
+  import("@/pages/NewsArticlePage").then((module) => ({
+    default: module.NewsArticlePage,
+  })),
+);
+const NewsPage = lazy(() =>
+  import("@/pages/NewsPage").then((module) => ({ default: module.NewsPage })),
+);
+const ProfileBuilderPage = lazy(() =>
+  import("@/pages/ProfileBuilderPage").then((module) => ({
+    default: module.ProfileBuilderPage,
+  })),
+);
+const RegisterPage = lazy(() =>
+  import("@/pages/RegisterPage").then((module) => ({ default: module.RegisterPage })),
+);
+const SignupPage = lazy(() =>
+  import("@/pages/SignupPage").then((module) => ({ default: module.SignupPage })),
+);
+const StyleguidePage = lazy(() =>
+  import("@/pages/StyleguidePage").then((module) => ({
+    default: module.StyleguidePage,
+  })),
+);
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <AppShell />,
-    errorElement: <NotFoundPage />,
+    element: (
+      <Suspense fallback={<PageSkeleton cards={3} />}>
+        <AppShell />
+      </Suspense>
+    ),
+    errorElement: <RouteErrorPage />,
     children: [
       { index: true, element: <HomePage /> },
       { path: "edition", element: <EditionPage /> },

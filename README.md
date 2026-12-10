@@ -2,7 +2,7 @@
 
 **One permanent online home for the Miss Otukpo pageant:** meet the contestants, vote, follow the season, and see past winners.
 
-> **Status: Phases 1–5 implemented and verified.** The public site, contestant area, and admin area are live: edition and draw controls, registrations and disqualification, phone-verified voting, threshold/no-qualifier handling, winner announcement, content editing, and the audit log. The full test suite passes. **Phase 6 — demo polish and the final walkthrough — is in progress:** phase snapshots and reset already work; role switching, fake-vote actions, failure injection, and the final responsive/README pass remain.
+> **Status: Phases 1–5 implemented and verified.** The public site, contestant area, and admin area are live: edition creation and settings, date-gated phase transitions, edition-filtered registrations and draw controls, phone-verified voting, threshold/no-qualifier handling, winner announcement, content editing, and the audit log. **Phase 6 — demo polish and the final walkthrough — is in progress:** role switching, phase snapshots, fake votes, one-shot failure injection, recoverable route errors, and route code-splitting are implemented. Responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; the five-minute demo walkthrough remains.
 >
 > **Working guide:** This README plus the files in [`docs/`](docs/) are the source of truth. Do not invent routes, rules, or screens outside them; update them when behavior changes.
 >
@@ -118,7 +118,7 @@ All specifications live in [`docs/`](docs/):
 | 3 | Public site | Complete |
 | 4 | Contestant area | Complete |
 | 5 | Admin area | Complete |
-| 6 | Demo mode, polish, final walkthrough | In progress — phase snapshots and reset done; role switch, fake votes, failure injection, and final polish remain |
+| 6 | Demo mode, polish, final walkthrough | In progress — demo controls and admin edition gaps implemented; responsive and keyboard smoke checks passed; five-minute walkthrough remains |
 
 Beyond the prototype: a real backend, real payments (Paystack or Flutterwave), real SMS OTP, image uploads, anti-fraud checks, and SEO. See [`docs/10-roadmap.md`](docs/10-roadmap.md).
 
@@ -178,8 +178,8 @@ npm run test:run   # Vitest once
 | Route | State |
 |---|---|
 | `/admin` | Dashboard and phase health |
-| `/admin/edition` | Edition settings, validation, draw commitment |
-| `/admin/registrations` | Registrations, withdraw/disqualify, seeded draw and override |
+| `/admin/edition` | Create/select/edit editions, date-gated phase transitions, draw commitment |
+| `/admin/registrations` | Edition/status/search filters, withdraw/disqualify, seeded draw and override |
 | `/admin/voting` | Valid/invalid votes, invalidation, threshold, no-qualifier, winner |
 | `/admin/content` | News and founder editors |
 | `/admin/audit` | Read-only audit trail, draw details, override count |
@@ -212,7 +212,7 @@ npm run test:run
 npm run lint
 ```
 
-All current tests pass. The latest suite covers domain rules, services, auth, profile validation, admin stats/registrations, edition/draw snapshots, content, payment/refund reads, and the Phase 6 demo controls.
+The suite covers domain rules, services, auth, profile validation, OTP-to-vote confirmation, admin exit-reason validation, route-error recovery, admin stats/registrations, edition/draw snapshots, content, payment/refund reads, and the Phase 6 demo controls.
 
 ### Five-minute demo walkthrough
 
@@ -226,8 +226,7 @@ All current tests pass. The latest suite covers domain rules, services, auth, pr
 
 ### Remaining before Phase 6 closes
 
-- Admin create-edition form and manual phase-transition controls (the demo snapshots currently provide phase jumps).
-- Final responsive/accessibility pass and the five-minute walkthrough above.
+- Run the five-minute walkthrough above.
 
 ## Contributing and feedback
 

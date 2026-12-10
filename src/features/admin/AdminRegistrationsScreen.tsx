@@ -5,43 +5,47 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { useToast } from "@/components/ui/toastContext";
 import { RegistrationDetailModal } from "@/features/admin/RegistrationDetailModal";
+import { RegistrationFilterControls } from "@/features/admin/RegistrationFilterControls";
 import { RegistrationTable } from "@/features/admin/RegistrationTable";
 import { DrawPanel } from "@/features/admin/DrawPanel";
-import { registrationStatusLabel } from "@/features/admin/registrationStatus";
+import { filterAdminRegistrations } from "@/features/admin/registrationFilters";
 import { useAdminRegistrations } from "@/features/admin/useAdminRegistrations";
 import type { AdminRegistrationRow } from "@/types/views";
-import type { RegistrationStatus } from "@/types/models";
-
-const statusOptions = Object.entries(registrationStatusLabel) as Array<
-  [RegistrationStatus, string]
->;
+import type { PaymentStatus, RefundStatus, RegistrationStatus } from "@/types/models";
 
 export function AdminRegistrationsScreen({ actorId }: { actorId: string }) {
-  const { edition, rows, loading, pending, error, reload, exit } =
+  const {
+    edition,
+    editions,
+    editionId,
+    setEditionId,
+    rows,
+    loading,
+    pending,
+    error,
+    reload,
+    exit,
+  } =
     useAdminRegistrations(actorId);
   const { toast } = useToast();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<RegistrationStatus | "all">("all");
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus | "none" | "all">("all");
+  const [refundStatus, setRefundStatus] = useState<RefundStatus | "none" | "all">("all");
   const [selected, setSelected] = useState<AdminRegistrationRow | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const deferredQuery = useDeferredValue(query);
 
   const filtered = useMemo(() => {
-    const term = deferredQuery.trim().toLowerCase();
-    return rows.filter((row) => {
-      if (status !== "all" && row.registration.status !== status) return false;
-      if (!term) return true;
-      return (
-        (row.profile?.displayName ?? "").toLowerCase().includes(term) ||
-        (row.user?.email ?? "").toLowerCase().includes(term) ||
-        (row.profile?.location ?? "").toLowerCase().includes(term)
-      );
+    return filterAdminRegistrations(rows, {
+      query: deferredQuery,
+      status,
+      paymentStatus,
+      refundStatus,
     });
-  }, [deferredQuery, rows, status]);
+  }, [deferredQuery, paymentStatus, refundStatus, rows, status]);
 
   if (loading) return <PageSkeleton cards={4} />;
   if (error && rows.length === 0) {
@@ -93,28 +97,19 @@ export function AdminRegistrationsScreen({ actorId }: { actorId: string }) {
         </p>
       ) : null}
 
-      <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <Input
-          label="Search registrations"
-          placeholder="Name, email or location"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          containerClassName="w-full lg:max-w-sm"
-        />
-        <Select
-          label="Status filter"
-          value={status}
-          onChange={(event) => setStatus(event.target.value as RegistrationStatus | "all")}
-          containerClassName="w-full lg:max-w-xs"
-        >
-          <option value="all">All statuses</option>
-          {statusOptions.map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Select>
-      </div>
+      <RegistrationFilterControls
+        editions={editions}
+        editionId={editionId}
+        onEditionChange={setEditionId}
+        query={query}
+        onQueryChange={setQuery}
+        status={status}
+        onStatusChange={setStatus}
+        paymentStatus={paymentStatus}
+        onPaymentChange={setPaymentStatus}
+        refundStatus={refundStatus}
+        onRefundChange={setRefundStatus}
+      />
 
       <div className="mt-6">
         {filtered.length === 0 ? (
@@ -128,6 +123,8 @@ export function AdminRegistrationsScreen({ actorId }: { actorId: string }) {
                 onClick={() => {
                   setQuery("");
                   setStatus("all");
+                  setPaymentStatus("all");
+                  setRefundStatus("all");
                 }}
               >
                 Clear filters
@@ -145,7 +142,7 @@ export function AdminRegistrationsScreen({ actorId }: { actorId: string }) {
         )}
       </div>
 
-      <DrawPanel actorId={actorId} rows={rows} onDrawn={reload} />
+      <DrawPanel actorId={actorId} editionId={edition.id} rows={rows} onDrawn={reload} />
 
       <RegistrationDetailModal
         row={selected}

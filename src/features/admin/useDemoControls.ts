@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 import {
   addFakeVote,
   loadSnapshot,
@@ -10,14 +10,22 @@ import {
   getDemoSettings,
   saveDemoSettings,
 } from "@/services/demoSettings";
-import { armMockFailure } from "@/services/mockFailure";
+import {
+  armMockFailure,
+  isMockFailureArmed,
+  subscribeMockFailure,
+} from "@/services/mockFailure";
 import type { DemoPhase, DemoRole } from "@/types/views";
 
 export function useDemoControls() {
   const [pending, setPending] = useState(false);
   const [actionPending, setActionPending] = useState(false);
   const [fixedSeed, setFixedSeed] = useState(() => getDemoSettings().fixedSeed);
-  const [failureArmed, setFailureArmed] = useState(false);
+  const failureArmed = useSyncExternalStore(
+    subscribeMockFailure,
+    isMockFailureArmed,
+    () => false,
+  );
   const [error, setError] = useState<string | null>(null);
 
   const applyPhase = useCallback(async (phase: DemoPhase) => {
@@ -76,7 +84,6 @@ export function useDemoControls() {
 
   const armFailure = useCallback(() => {
     armMockFailure();
-    setFailureArmed(true);
   }, []);
 
   return {

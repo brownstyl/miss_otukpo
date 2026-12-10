@@ -280,6 +280,7 @@ export interface FounderProfile {
 export type AuditAction =
   | "edition.created"
   | "edition.updated"
+  | "edition.phase_changed"
   | "registration.paid"
   | "registration.withdrawn"
   | "registration.disqualified"
