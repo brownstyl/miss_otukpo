@@ -1,9 +1,14 @@
 import { motion } from "framer-motion";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { DemoControlPanel } from "@/features/admin/DemoControlPanel";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+
+const DemoControlPanel = lazy(() =>
+  import("@/features/admin/DemoControlPanel").then((module) => ({
+    default: module.DemoControlPanel,
+  })),
+);
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -39,7 +44,9 @@ export function AppShell() {
         <Outlet />
       </motion.main>
       <SiteFooter />
-      <DemoControlPanel />
+      <Suspense fallback={null}>
+        <DemoControlPanel />
+      </Suspense>
     </div>
   );
 }
