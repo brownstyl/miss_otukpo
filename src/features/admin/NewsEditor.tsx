@@ -17,10 +17,12 @@ export function NewsEditor({
   news,
   saving,
   onSave,
+  onDirtyChange,
 }: {
   news: NewsPost[];
   saving: boolean;
   onSave: (input: NewsInput) => Promise<boolean>;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const { toast } = useToast();
   const [selectedId, setSelectedId] = useState<string>(news[0]?.id ?? "new");
@@ -49,14 +51,8 @@ export function NewsEditor({
   }, [reset, selected]);
 
   useEffect(() => {
-    if (!formState.isDirty) return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [formState.isDirty]);
+    onDirtyChange(formState.isDirty);
+  }, [formState.isDirty, onDirtyChange]);
 
   const select = (id: string) => {
     if (formState.isDirty && !window.confirm("Discard unsaved changes?")) return;
