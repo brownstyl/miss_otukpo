@@ -15,7 +15,16 @@ import { LatestNews } from "@/features/home/LatestNews";
 import { useHomeData } from "@/features/home/useHomeData";
 
 export function HomeScreen() {
-  const { edition, featured, news, founder, loading, error, reload } = useHomeData();
+  const {
+    edition,
+    featured,
+    news,
+    founder,
+    loading,
+    error,
+    standingsError,
+    reload,
+  } = useHomeData();
 
   if (loading) return <PageSkeleton cards={4} />;
   if (error) {
@@ -45,6 +54,12 @@ export function HomeScreen() {
     <>
       <HomeHero edition={edition} badge={<EditionStatusBadge status={edition.status} />} />
       <Container className="space-y-14 py-14 sm:space-y-16 sm:py-20">
+        {standingsError ? (
+          <p role="status" className="rounded-control border border-warning/30 bg-warning/5 p-3 text-caption text-warning">
+            Live standings could not refresh. Showing the last loaded data; another refresh will be
+            attempted shortly.
+          </p>
+        ) : null}
         <FeaturedContestants rows={featured} />
 
         <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-start">

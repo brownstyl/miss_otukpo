@@ -1,3 +1,4 @@
+import { useCallback, useState } from "react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PageSkeleton } from "@/components/layout/PageSkeleton";
 import { Card } from "@/components/ui/Card";
@@ -6,10 +7,23 @@ import { Tabs } from "@/components/ui/Tabs";
 import { FounderEditor } from "@/features/admin/FounderEditor";
 import { NewsEditor } from "@/features/admin/NewsEditor";
 import { useAdminContent } from "@/features/admin/useAdminContent";
+import { useUnsavedChangesWarning } from "@/features/admin/useUnsavedChangesWarning";
 
 export function AdminContentScreen({ actorId }: { actorId: string }) {
   const { news, founder, loading, saving, error, reload, savePost, saveFounder } =
     useAdminContent(actorId);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  useUnsavedChangesWarning(hasUnsavedChanges);
+
+  const confirmTabChange = useCallback(
+    () => {
+      if (!hasUnsavedChanges) return true;
+      const discard = window.confirm("Discard unsaved changes?");
+      if (discard) setHasUnsavedChanges(false);
+      return discard;
+    },
+    [hasUnsavedChanges],
+  );
 
   if (loading) return <PageSkeleton cards={3} />;
   if (error && !founder) return <ErrorState description={error} onRetry={reload} />;
@@ -31,13 +45,30 @@ export function AdminContentScreen({ actorId }: { actorId: string }) {
       <div className="mt-6">
         <Tabs
           ariaLabel="Content editors"
+          onBeforeChange={confirmTabChange}
           items={[
-            { id: "news", label: "News", content: <NewsEditor news={news} saving={saving} onSave={savePost} /> },
+            {
+              id: "news",
+              label: "News",
+              content: (
+                <NewsEditor
+                  news={news}
+                  saving={saving}
+                  onSave={savePost}
+                  onDirtyChange={setHasUnsavedChanges}
+                />
+              ),
+            },
             {
               id: "founder",
               label: "Founder",
               content: founder ? (
-                <FounderEditor founder={founder} saving={saving} onSave={saveFounder} />
+                <FounderEditor
+                  founder={founder}
+                  saving={saving}
+                  onSave={saveFounder}
+                  onDirtyChange={setHasUnsavedChanges}
+                />
               ) : (
                 <Card>
                   <p className="text-body text-ink-600">The founder profile could not be loaded.</p>

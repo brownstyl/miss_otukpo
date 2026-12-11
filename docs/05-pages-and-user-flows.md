@@ -20,7 +20,7 @@
 | `/me` | Contestant dashboard | Contestant | Status, next steps, quick links |
 | `/me/profile` | Profile builder | Contestant | Profile fields and media placeholders |
 | `/me/register` | Join edition | Contestant | Review fee, mock payment, status |
-| `/admin` | Dashboard | Admin | Edition stats, shortcuts, warnings |
+| `/admin` | Dashboard | Admin | Edition stats, top-five vote standings bar chart, vote/payment summaries, shortcuts, warnings |
 | `/admin/edition` | Edition settings | Admin | Create/select/edit editions, date-gated phase transitions, draw commitment |
 | `/admin/registrations` | Registrations | Admin | Edition/status/search filters, withdrawals/disqualifications, draw, single override |
 | `/admin/voting` | Voting control | Admin | Valid votes, vote invalidation, threshold preview, no-qualifier resolution, winner |
@@ -129,7 +129,7 @@
 - Tabs: News, Founder.
 - News: list, create/edit, Markdown editor, save draft, publish/unpublish, slug validation.
 - Founder: form with placeholder fields and socials.
-- Unsaved-changes guard.
+- Unsaved changes warn before switching editors, navigating within the app, or leaving the page.
 
 ### Admin audit
 - Reverse-chronological table; filter by action and edition.

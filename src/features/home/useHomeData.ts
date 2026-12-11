@@ -15,6 +15,7 @@ export function useHomeData() {
   const [founder, setFounderState] = useState<FounderProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [standingsError, setStandingsError] = useState<string | null>(null);
   const setCurrentEdition = useEditionStore((state) => state.setCurrentEdition);
   const setFounder = useContentStore((state) => state.setFounder);
 
@@ -25,6 +26,7 @@ export function useHomeData() {
       const current = await getCurrentEdition();
       setEditionState(current);
       setCurrentEdition(current);
+      setStandingsError(null);
       if (!current) {
         setFeatured([]);
         setNews([]);
@@ -50,5 +52,25 @@ export function useHomeData() {
     void reload();
   }, [reload]);
 
-  return { edition, featured, news, founder, loading, error, reload };
+  const editionId = edition?.id ?? null;
+  const refreshStandings = useCallback(async () => {
+    if (!editionId) return;
+    try {
+      const leaderboard = await getLeaderboard(editionId);
+      setFeatured(leaderboard.slice(0, 4));
+      setStandingsError(null);
+    } catch (err) {
+      setStandingsError(
+        err instanceof Error ? err.message : "Could not refresh the public standings.",
+      );
+    }
+  }, [editionId]);
+
+  useEffect(() => {
+    if (!editionId) return;
+    const timer = window.setInterval(() => void refreshStandings(), 30_000);
+    return () => window.clearInterval(timer);
+  }, [editionId, refreshStandings]);
+
+  return { edition, featured, news, founder, loading, error, standingsError, reload };
 }

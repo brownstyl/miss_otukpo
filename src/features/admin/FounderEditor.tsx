@@ -18,10 +18,12 @@ export function FounderEditor({
   founder,
   saving,
   onSave,
+  onDirtyChange,
 }: {
   founder: FounderProfile;
   saving: boolean;
   onSave: (input: FounderInput) => Promise<boolean>;
+  onDirtyChange: (dirty: boolean) => void;
 }) {
   const { toast } = useToast();
   const form = useForm<FounderFormValues>({
@@ -51,6 +53,10 @@ export function FounderEditor({
       linkedin: founder.socials.linkedin ?? "",
     });
   }, [founder, reset]);
+
+  useEffect(() => {
+    onDirtyChange(formState.isDirty);
+  }, [formState.isDirty, onDirtyChange]);
 
   const onSubmit = form.handleSubmit(async (values) => {
     const ok = await onSave({

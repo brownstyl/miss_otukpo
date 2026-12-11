@@ -13,9 +13,16 @@ interface TabsProps {
   defaultValue?: string;
   ariaLabel?: string;
   className?: string;
+  onBeforeChange?: (nextId: string) => boolean;
 }
 
-export function Tabs({ items, defaultValue, ariaLabel = "Tabs", className }: TabsProps) {
+export function Tabs({
+  items,
+  defaultValue,
+  ariaLabel = "Tabs",
+  className,
+  onBeforeChange,
+}: TabsProps) {
   const baseId = useId();
   const [selected, setSelected] = useState(defaultValue ?? items[0]?.id ?? "");
   const selectedIndex = Math.max(
@@ -24,6 +31,15 @@ export function Tabs({ items, defaultValue, ariaLabel = "Tabs", className }: Tab
   );
 
   if (items.length === 0) return null;
+
+  const selectedItem = items.find((item) => item.id === selected) ?? items[0];
+
+  const select = (id: string) => {
+    if (id === selectedItem?.id) return true;
+    if (onBeforeChange?.(id) === false) return false;
+    setSelected(id);
+    return true;
+  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
@@ -34,11 +50,10 @@ export function Tabs({ items, defaultValue, ariaLabel = "Tabs", className }: Tab
         : (selectedIndex - 1 + items.length) % items.length;
     const next = items[nextIndex];
     if (!next) return;
-    setSelected(next.id);
-    document.getElementById(`${baseId}-tab-${next.id}`)?.focus();
+    if (select(next.id)) {
+      document.getElementById(`${baseId}-tab-${next.id}`)?.focus();
+    }
   };
-
-  const selectedItem = items.find((item) => item.id === selected) ?? items[0];
 
   return (
     <div className={className}>
@@ -59,7 +74,7 @@ export function Tabs({ items, defaultValue, ariaLabel = "Tabs", className }: Tab
               aria-selected={isSelected}
               aria-controls={`${baseId}-panel-${item.id}`}
               tabIndex={isSelected ? 0 : -1}
-              onClick={() => setSelected(item.id)}
+              onClick={() => select(item.id)}
               className={cn(
                 "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
                 isSelected

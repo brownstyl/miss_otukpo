@@ -13,6 +13,7 @@ import { ThresholdPanel } from "@/features/admin/ThresholdPanel";
 import { VoteTable } from "@/features/admin/VoteTable";
 import { WinnerPanel } from "@/features/admin/WinnerPanel";
 import { useAdminVoting } from "@/features/admin/useAdminVoting";
+import { VoteIntegrityPanel } from "@/features/admin/VoteIntegrityPanel";
 import { EditionStatusBadge } from "@/components/ui/EditionStatusBadge";
 import { formatNumber } from "@/lib/format";
 import type { AdminVoteRow } from "@/types/views";
@@ -109,23 +110,41 @@ export function AdminVotingScreen({ actorId }: { actorId: string }) {
         <StatCard label="Finalists" value={formatNumber(stats.finalists)} />
       </div>
 
-      <Card className="mt-6">
-        <h2 className="text-heading-md text-ink-900">Leaderboard</h2>
-        <p className="mt-1 text-caption text-ink-600">
-          Valid votes only. The threshold is {edition.minimumVotes}.
-        </p>
-        <div className="mt-4 flex flex-col gap-3">
-          {voting.leaderboard.map((row) => (
-            <VoteBar
-              key={row.contestantId}
-              label={`#${row.rank} ${row.displayName}`}
-              votes={row.votes}
-              maxVotes={maxVotes}
-              threshold={edition.minimumVotes}
-            />
-          ))}
-        </div>
-      </Card>
+      <section aria-label="Voting analysis" className="mt-6 grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
+        <Card>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+                Contestant standings
+              </p>
+              <h2 className="mt-1 text-heading-md text-ink-900">Leaderboard</h2>
+              <p className="mt-1 text-caption text-ink-600">
+                Valid votes only. The threshold is {formatNumber(edition.minimumVotes)}.
+              </p>
+            </div>
+            <Badge variant="outline">{formatNumber(voting.leaderboard.length)} finalists</Badge>
+          </div>
+          {voting.leaderboard.length === 0 ? (
+            <p className="mt-5 rounded-control bg-ivory-100 p-4 text-caption text-ink-600">
+              No eligible finalists have votes to display.
+            </p>
+          ) : (
+            <ol className="mt-5 flex flex-col gap-4">
+              {voting.leaderboard.map((row) => (
+                <li key={row.contestantId} className="rounded-control border border-line bg-ivory-50 p-3">
+                  <VoteBar
+                    label={`#${row.rank} ${row.displayName}`}
+                    votes={row.votes}
+                    maxVotes={maxVotes}
+                    threshold={edition.minimumVotes}
+                  />
+                </li>
+              ))}
+            </ol>
+          )}
+        </Card>
+        <VoteIntegrityPanel validVotes={stats.votesCast} invalidVotes={stats.invalidVotes} />
+      </section>
 
       <div className="mt-6">
         <h2 className="text-heading-md text-ink-900">Vote records</h2>

@@ -115,7 +115,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - **Home:** green hero with ivory display type, gold CTA; contestant strip; countdown band on ivory; news cards. Avoid a carousel.
 - **Gallery:** ivory background, white cards, gold hover border, gradient initials avatars. Filters sticky on mobile.
 - **Profile:** two-column desktop (story left, sticky vote card right); single column mobile with vote CTA fixed at bottom while reading.
-- **Admin:** dense but calm; green sidebar, ivory content, white tables, status chips consistent with public badges. The audit header shows draw override count; the voting screen separates valid and invalid vote counts.
+- **Admin:** dense but calm; green sidebar, ivory content, white tables, status chips consistent with public badges. The dashboard leads with a labeled horizontal bar chart of the top five finalists' valid votes and minimum-vote threshold, followed by a vote-integrity doughnut and a collected/refunded payment bar comparison. The audit header shows draw override count; charts retain readable labels and accessible values.
 - **Hall of Fame:** year tabs or vertical timeline; winner card with gold laurel motif.
 
 ## 7. Responsive rules
@@ -197,11 +197,13 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 
 ## 13. Design acceptance checklist
 
-- [ ] Tokens implemented once in `styles/tokens.css` and mapped to Tailwind.
+- [x] Tokens implemented once in `styles/tokens.css` and mapped to Tailwind.
 - [ ] Every listed primitive exists in the style guide with all states.
-- [ ] Mobile layouts verified at 360 px with no horizontal scroll.
-- [ ] Focus states visible on every interactive element.
-- [ ] No full phone numbers anywhere.
-- [ ] Sample-data and demo labels visible.
-- [ ] Motion respects reduced-motion.
+- [x] Mobile layouts verified at 360 px with no horizontal scroll (Phase 6 smoke check recorded for 360, 390, 768, 1024, and 1280 px).
+- [ ] Focus states verified on every interactive element (keyboard smoke checks are recorded; a complete control-by-control check remains).
+- [x] No full phone numbers are shown in the UI or seeded records.
+- [x] Sample-data and demo labels visible.
+- [x] Motion respects reduced-motion.
 - [ ] Empty, loading, and error states demonstrated for each major data view.
+
+The unchecked items remain acceptance work. In particular, the primitive inventory above still includes generic controls not currently exposed by the style guide; reconcile that inventory or add the needed primitives before marking it complete.

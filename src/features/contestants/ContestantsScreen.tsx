@@ -14,7 +14,9 @@ export function ContestantsScreen() {
     error: editionError,
     reload: reloadEdition,
   } = useCurrentEdition();
-  const { contestants, loading, error, reload } = usePublicContestants(edition?.id ?? null);
+  const { contestants, loading, error, refreshError, reload } = usePublicContestants(
+    edition?.id ?? null,
+  );
 
   if (editionLoading || loading) return <PageSkeleton cards={8} />;
   if (editionError || error) {
@@ -46,6 +48,12 @@ export function ContestantsScreen() {
         description={`Meet the women competing in ${edition.name}. Search by name or location, or filter to the finalists and the trending contestant.`}
       />
       <div className="py-10">
+        {refreshError ? (
+          <p role="status" className="mb-5 rounded-control border border-warning/30 bg-warning/5 p-3 text-caption text-warning">
+            Live standings could not refresh. Showing the last loaded data; another refresh will be
+            attempted shortly.
+          </p>
+        ) : null}
         <ContestantGallery contestants={contestants} />
       </div>
     </Container>

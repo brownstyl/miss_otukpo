@@ -7,6 +7,7 @@ export function usePublicContestant(editionId: string | null, contestantId: stri
   const [loading, setLoading] = useState(Boolean(editionId && contestantId));
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     if (!editionId || !contestantId) {
@@ -18,6 +19,7 @@ export function usePublicContestant(editionId: string | null, contestantId: stri
     setError(null);
     try {
       setContestant(await getPublicContestant(editionId, contestantId));
+      setRefreshError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load this contestant.");
     } finally {
@@ -32,5 +34,23 @@ export function usePublicContestant(editionId: string | null, contestantId: stri
 
   const key = editionId && contestantId ? `${editionId}:${contestantId}` : null;
   const isLoading = loading || (key !== null && loadedKey !== key);
-  return { contestant, loading: isLoading, error, reload };
+  const refreshStandings = useCallback(async () => {
+    if (!editionId || !contestantId) return;
+    try {
+      setContestant(await getPublicContestant(editionId, contestantId));
+      setRefreshError(null);
+    } catch (err) {
+      setRefreshError(
+        err instanceof Error ? err.message : "Could not refresh the public standings.",
+      );
+    }
+  }, [editionId, contestantId]);
+
+  useEffect(() => {
+    if (!editionId || !contestantId) return;
+    const timer = window.setInterval(() => void refreshStandings(), 30_000);
+    return () => window.clearInterval(timer);
+  }, [editionId, contestantId, refreshStandings]);
+
+  return { contestant, loading: isLoading, error, refreshError, reload };
 }
