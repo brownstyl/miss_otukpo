@@ -220,5 +220,7 @@ Public-site slices, all within the existing layer rules:
 - `src/services/mockFailure.ts` — one-shot mock service failure consumed by `delay()`.
 - `AppShell` uses a reduced-motion-aware page transition.
 - `app/router.tsx` lazy-loads route pages and the demo panel to keep the initial bundle smaller.
-- Phase 6 now includes the admin create-edition form, date-gated manual phase-transition controls, selected-edition registration filtering, synchronized failure-injection state, and a distinct route-error recovery view. Final responsive/accessibility pass and the five-minute walkthrough remain.
+- Phase 6 includes the admin create-edition form, date-gated manual phase-transition controls, selected-edition registration filtering, synchronized failure-injection state, a distinct route-error recovery view, guarded unsaved content edits, and 30-second public standings refresh.
+- `VoteStandingsChart`, `VoteIntegrityPanel`, and `RevenueSummaryPanel` provide accessible finalist vote bars, a vote-integrity doughnut, and a collected/refunded payment bar comparison on the existing admin dashboard and voting-control screens.
+- The final manual acceptance pass and five-minute walkthrough remain.
 

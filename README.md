@@ -2,7 +2,7 @@
 
 **One permanent online home for the Miss Otukpo pageant:** meet the contestants, vote, follow the season, and see past winners.
 
-> **Status: Phases 1–5 implemented and verified.** The public site, contestant area, and admin area are live: edition creation and settings, date-gated phase transitions, edition-filtered registrations and draw controls, phone-verified voting, threshold/no-qualifier handling, winner announcement, content editing, and the audit log. **Phase 6 — demo polish and the final walkthrough — is in progress:** role switching, phase snapshots, fake votes, one-shot failure injection, recoverable route errors, and route code-splitting are implemented. Responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; the five-minute demo walkthrough remains.
+> **Status: Phases 1–5 implemented and verified.** The public site, contestant area, and admin area are live: edition creation and settings, date-gated phase transitions, edition-filtered registrations and draw controls, phone-verified voting, threshold/no-qualifier handling, winner announcement, content editing, and the audit log. **Phase 6 — demo polish and the final walkthrough — is in progress:** role switching, phase snapshots, fake votes, one-shot failure injection, recoverable route errors, route code-splitting, guarded unsaved content edits, 30-second public standings refresh, and admin analytics including finalist vote bars, a vote-integrity doughnut, and mock-payment bars are implemented. Responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; remaining UI acceptance checks and the five-minute demo walkthrough are tracked in [`docs/07-ui-ux-design.md`](docs/07-ui-ux-design.md).
 >
 > **Working guide:** This README plus the files in [`docs/`](docs/) are the source of truth. Do not invent routes, rules, or screens outside them; update them when behavior changes.
 >
@@ -177,10 +177,10 @@ npm run test:run   # Vitest once
 
 | Route | State |
 |---|---|
-| `/admin` | Dashboard and phase health |
+| `/admin` | Dashboard, phase health, vote integrity, and mock-payment summary |
 | `/admin/edition` | Create/select/edit editions, date-gated phase transitions, draw commitment |
 | `/admin/registrations` | Edition/status/search filters, withdraw/disqualify, seeded draw and override |
-| `/admin/voting` | Valid/invalid votes, invalidation, threshold, no-qualifier, winner |
+| `/admin/voting` | Vote analytics, valid/invalid records, invalidation, threshold, no-qualifier, winner |
 | `/admin/content` | News and founder editors |
 | `/admin/audit` | Read-only audit trail, draw details, override count |
 
@@ -212,7 +212,7 @@ npm run test:run
 npm run lint
 ```
 
-The suite covers domain rules, services, auth, profile validation, OTP-to-vote confirmation, admin exit-reason validation, route-error recovery, admin stats/registrations, edition/draw snapshots, content, payment/refund reads, and the Phase 6 demo controls.
+The suite covers domain rules, services, auth, profile validation, OTP-to-vote confirmation, admin exit-reason validation and unsaved-change protection, route-error recovery, admin analytics, public standings refresh, stats/registrations, edition/draw snapshots, content, payment/refund reads, and the Phase 6 demo controls.
 
 ### Five-minute demo walkthrough
 
@@ -226,6 +226,7 @@ The suite covers domain rules, services, auth, profile validation, OTP-to-vote c
 
 ### Remaining before Phase 6 closes
 
+- Complete the remaining UI acceptance checks in [`docs/07-ui-ux-design.md`](docs/07-ui-ux-design.md).
 - Run the five-minute walkthrough above.
 
 ## Contributing and feedback

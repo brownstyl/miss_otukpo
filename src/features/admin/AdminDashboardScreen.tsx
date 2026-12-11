@@ -8,11 +8,15 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { StatCard } from "@/components/ui/StatCard";
 import { buttonVariants } from "@/components/ui/buttonVariants";
+import { RevenueSummaryPanel } from "@/features/admin/RevenueSummaryPanel";
+import { VoteIntegrityPanel } from "@/features/admin/VoteIntegrityPanel";
+import { VoteStandingsChart } from "@/features/admin/VoteStandingsChart";
 import { useAdminDashboard } from "@/features/admin/useAdminDashboard";
 import { formatNaira, formatNumber } from "@/lib/format";
 
 export function AdminDashboardScreen() {
-  const { edition, stats, drawRun, overrideCount, loading, error, reload } = useAdminDashboard();
+  const { edition, stats, leaderboard, drawRun, overrideCount, loading, error, reload } =
+    useAdminDashboard();
 
   if (loading) return <PageSkeleton cards={4} />;
   if (error) return <ErrorState description={error} onRetry={reload} />;
@@ -47,10 +51,21 @@ export function AdminDashboardScreen() {
         <StatCard label="Finalists" value={formatNumber(stats.finalists)} />
         <StatCard label="Valid votes" value={formatNumber(stats.votesCast)} caption={`${formatNumber(stats.invalidVotes)} invalid`} />
         <StatCard label="Unique voters" value={formatNumber(stats.uniqueVoters)} />
-        <StatCard label="Mock refunded" value={formatNaira(stats.mockRefundedMinor)} />
         <StatCard label="Days to next milestone" value={formatNumber(stats.daysToNextMilestone)} />
         <StatCard label="Draw" value={drawRun ? "Run" : "Not run"} />
       </div>
+
+      <section aria-label="Vote standings" className="mt-6">
+        <VoteStandingsChart rows={leaderboard} threshold={edition.minimumVotes} />
+      </section>
+
+      <section aria-label="Edition analysis" className="mt-4 grid gap-4 lg:grid-cols-2">
+        <VoteIntegrityPanel validVotes={stats.votesCast} invalidVotes={stats.invalidVotes} />
+        <RevenueSummaryPanel
+          revenueMinor={stats.mockRevenueMinor}
+          refundedMinor={stats.mockRefundedMinor}
+        />
+      </section>
 
       {drawPending ? (
         <Card variant="muted" className="mt-6">

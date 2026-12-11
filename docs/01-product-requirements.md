@@ -123,7 +123,7 @@ As a voter, I want a leaderboard, so I can see how my contestant is doing.
 
 Acceptance criteria:
 - Leaderboard ranks eligible finalists by valid votes with animated bars; invalid votes are excluded.
-- Counts refresh after a vote and on a short polling interval in the prototype.
+- Counts refresh after a vote and every 30 seconds in the prototype.
 - Voter identities are never shown.
 
 ## 3. Contestant stories
