@@ -29,7 +29,7 @@ export function ContestantProfileScreen({
     error: editionError,
     reload: reloadEdition,
   } = useCurrentEdition();
-  const { contestant, loading, error, reload } = usePublicContestant(
+  const { contestant, loading, error, refreshError, reload } = usePublicContestant(
     edition?.id ?? null,
     contestantId,
   );
@@ -86,6 +86,12 @@ export function ContestantProfileScreen({
         edition={edition}
         votePanel={isOut ? undefined : renderVotePanel(edition, contestant, reload)}
       />
+      {refreshError ? (
+        <p role="status" className="mt-4 rounded-control border border-warning/30 bg-warning/5 p-3 text-caption text-warning">
+          Live standings could not refresh. Showing the last loaded data; another refresh will be
+          attempted shortly.
+        </p>
+      ) : null}
     </Container>
   );
 }
