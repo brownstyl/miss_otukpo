@@ -7,11 +7,12 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-control font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 focus-visible:ring-offset-ivory-50 disabled:pointer-events-none disabled:opacity-50";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-forest-900 text-ivory-50 hover:bg-forest-800",
-  accent: "bg-gold-500 text-ink-900 hover:bg-gold-300",
-  outline: "border border-line bg-white text-ink-900 hover:border-gold-500 hover:text-forest-900",
-  ghost: "text-forest-900 hover:bg-forest-100",
-  danger: "bg-danger text-white hover:bg-danger/90",
+  primary: "bg-brand text-on-brand hover:bg-forest-800",
+  accent: "bg-gold-500 text-on-gold hover:bg-gold-300",
+  outline:
+    "border border-line bg-white text-ink-900 hover:border-gold-500 hover:text-accent-strong",
+  ghost: "text-accent-strong hover:bg-accent-soft dark:text-accent",
+  danger: "bg-danger text-white hover:bg-danger/90 dark:text-on-brand",
 };
 
 const sizes: Record<ButtonSize, string> = {
