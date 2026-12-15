@@ -1,6 +1,6 @@
 # Miss Otukpo — Roadmap and Open Decisions
 
-> Phase 0 contract · Last updated: 2026-12-08
+> Phase 0 contract · Last updated: 2026-12-15
 > Phase 0 defined the contract. Later phases implement it in order; the status column below is the current source of truth.
 
 ## 1. Build phases
@@ -13,7 +13,7 @@
 | **3 — Public site** | Home, edition (with draw commitment), gallery, profile + OTP vote, Hall of Fame, founder, news — **implemented**. (About/FAQ has no route in `05-pages-and-user-flows.md`; it remains a contract decision, not built.) | Full public journey at three widths; vote flow works with `123456`; closed/already-voted states correct | `feat(phase-3): build public site` |
 | **4 — Contestant area** | Mock auth, profile builder, mock payment, status tracker (incl. withdrawn/disqualified), share link and live counter — **implemented** | Signup → profile → pay → status; refunded/carried-over/withdrawn/disqualified states; share links | `feat(phase-4): build contestant area` |
 | **5 — Admin area** | Dashboard, edition settings + past-date validation, edition creation/selection + audited phase transitions, edition-filtered registrations, draw + commitment + single override, vote invalidation, threshold preview, no-qualifier resolution, winner, content editors, audit viewer with override count — **implemented** | Complete admin story; draw seed/hash visible and reproducible; every action logged | `feat(phase-5): build admin area` |
-| **6 — Polish + demo** | Demo Control Panel — phase snapshots, role switch, fake votes, fixed draw seed, synchronized one-shot failure injection, reset, route-error recovery, route code-splitting, guarded unsaved content edits, 30-second public standings refresh, an accessible finalist vote standings bar chart, and restrained admin data visualizations — implemented. Responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; remaining UI acceptance checks and five-minute walkthrough remain — **in progress** | Boss can complete the story in ~5 minutes; reset works; README accurate | `feat(phase-6): add demo controls and polish` |
+| **6 — Polish + demo** | Demo Control Panel — phase snapshots, role switch, fake votes, fixed draw seed, synchronized one-shot failure injection, reset, route-error recovery, route code-splitting, guarded unsaved content edits, 30-second public standings refresh, an accessible finalist vote standings bar chart, and restrained admin data visualizations — implemented. Landing stage reel (six 10-second decorative views) and light/dark/system themes implemented. Responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; remaining UI acceptance checks and five-minute walkthrough remain — **in progress** | Boss can complete the story in ~5 minutes; reset works; README accurate | `feat(phase-6): add demo controls and polish` |
 
 Each phase ends with: typecheck, lint, tests, a written summary of what was built, and exact steps to verify.
 
@@ -89,7 +89,7 @@ These must be answered by the business owner. The "prototype default" exists onl
 - SMS OTP provider: future.
 - Hosting and domain: future.
 - Language: English only for the prototype.
-- Dark mode: not required for the demo.
+- Dark mode: **required** — light and dark themes are part of the shipped contract (see `07-ui-ux-design.md`).
 
 ## 4. Assumptions used in this contract
 
@@ -110,7 +110,7 @@ If the boss does not answer, the prototype proceeds with these assumptions, each
 13. Business absorbs processor fees on refunds.
 14. Public sees **live vote counts and a leaderboard**.
 15. Payment and OTP are simulated; the full phone number is never stored or displayed.
-16. All content is **sample data**; founder and history use bracketed placeholders.
+16. All content is **sample data**; founder and history use bracketed placeholders. Hero background video is the exception: it is owner-supplied and not included in the repository.
 17. The demo runs entirely in the browser with localStorage; no server is required.
 18. Draw transparency uses the **committed hash** mode; overrides are capped at one per edition.
 19. Self-voting defaults to **blocked for her own entry**; withdrawn/disqualified refunds, SMS cost, and community/comments remain open decisions.
@@ -124,8 +124,10 @@ If the boss does not answer, the prototype proceeds with these assumptions, each
 | 2026-12-07 | Review updates: draw transparency/override cap, withdrawals/disqualifications, vote invalidation, service-access rule, seed consistency, pending decisions | Engineering | Awaiting review |
 | 2026-12-08 | Phases 1–5 implemented and verified (no failing tests); demo phase snapshots/reset pulled forward; Phase 6 in progress | Engineering | Complete for Phases 1–5 |
 | 2026-12-09 | Phase 6 controls and admin edition gaps implemented: create/select editions, audited phase transitions, edition filters, synchronized failure injection, recoverable route errors, route splitting; responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; five-minute walkthrough remains | Engineering | In progress |
+| 2026-12-15 | Landing hero stage reel (six 10-second decorative views with pause, view controls, and a reduced-motion still frame) and light/dark/system themes (persisted, no-flash boot, header toggle, style-guide section) added; tokens split into fixed brand and flipping semantic sets; docs updated | Engineering | In progress |
 | 2026-12-11 | Added unsaved-content navigation guards, 30-second public standings refresh, an accessible finalist vote standings bar chart, and admin vote/payment visual summaries. UI acceptance checklist now distinguishes checked implementation evidence from remaining manual checks; five-minute walkthrough remains | Engineering | In progress |
 | — | Open decisions 1–20 | Business owner | Open (self-voting has a prototype default, not a final answer) |
+| 2026-12-15 | Hero background video change request opened, handled docs-first. Decisions: light/dark themes are required (the earlier "dark mode not required" note is withdrawn); theme state is client state in `themeStore` with a documented one-key persistence exception outside the demo namespace; the pre-paint inline script in `index.html` is the single allowed inline-script exception; `ffmpeg` is development tooling only; hero media is owner-supplied and not included in the repository, never to be described as sample data; video rights pending owner confirmation | Business owner + Engineering | Step 0 awaiting approval |
 
 Update this log whenever the boss answers an open decision; then update `06-business-rules.md`, seed data, and UI copy together.
 
