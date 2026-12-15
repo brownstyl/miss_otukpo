@@ -93,7 +93,7 @@ export function ContestantProfileView({
         ) : null}
 
         <Card>
-          <div className="rounded-control bg-forest-900 p-4 text-ivory-50">
+          <div className="rounded-control bg-brand p-4 text-on-brand">
             <p className="text-label font-semibold uppercase tracking-[0.12em] text-gold-300">
               {edition.name}
             </p>
@@ -101,7 +101,7 @@ export function ContestantProfileView({
               <Avatar name={profile.displayName} gradient={profile.avatarGradient} size="sm" decorative />
               <div>
                 <p className="font-display text-lg font-semibold">{profile.displayName}</p>
-                <p className="text-caption text-ivory-50/70">Vote for her today</p>
+                <p className="text-caption text-on-brand/70">Vote for her today</p>
               </div>
             </div>
           </div>
