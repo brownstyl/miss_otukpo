@@ -1,6 +1,6 @@
 # Miss Otukpo — Coding Standards
 
-> Phase 0 contract · Last updated: 2026-12-07
+> Phase 0 contract · Last updated: 2026-12-15
 > These rules are non-negotiable for every phase.
 
 ## 1. Language and type safety
@@ -104,6 +104,32 @@ Names describe meaning, not mechanics: `selectFinalistsBySeed`, not `doDraw`; `r
 - Key UI tests cover the OTP-to-vote confirmation flow, admin exit-reason validation, and route-error recovery.
 - All tests must pass before moving to the next phase.
 - Test names describe behavior: `selects exactly N finalists for a given seed`.
+
+### Required tests for the hero video and themes
+
+These are not optional, because both features have branches that are easy to break silently and hard to see by eye:
+
+**Theme resolution (`lib/` pure logic)**
+
+- `(unset choice, system light)` → `light`; `(unset choice, system dark)` → `dark` — first visit follows the system.
+- `(explicit light, system dark)` → `light`; `(explicit dark, system light)` → `dark` — an explicit choice always wins.
+- A stored value that is corrupt, unknown, or not a string resolves to the system preference rather than throwing.
+- The choice survives a demo reset: resetting demo data must not clear the theme key.
+- System changes are followed only while no explicit choice exists; once the visitor chooses, a system change is ignored.
+- The `data-theme` attribute and `color-scheme` are applied for each resolved theme.
+
+**Hero video fallback chain**
+
+- Video present and loading → the poster paints first and the video element carries `muted`, `loop`, `playsInline`, `autoPlay`, `preload="metadata"`, and the poster.
+- Video error or missing file → the component falls back to the poster and renders no broken box, with no thrown error.
+- Poster also missing → the brand gradient renders and the hero keeps its reserved height.
+- `prefers-reduced-motion: reduce` → only the poster is rendered and **no video request is made** (assert the video element or source is absent, not merely paused).
+- `navigator.connection.saveData === true` → same as reduced motion: poster only, no video request.
+- Connection API absent → treated as not saving data, so the video plays; absence must never suppress the video.
+- The rendition picker chooses the phone file below the breakpoint and the desktop file at or above it, using `matchMedia` (never the `<source media>` attribute).
+- The pause control toggles between paused and playing, exposes an accessible name that reflects the action, and is keyboard operable.
+- The video is `aria-hidden="true"` and the component renders no text content that could enter the accessibility tree.
+- The component imports nothing from `features/`, `store/`, or `services/` — verified by a lint or import check rather than by reading.
 
 ## 11. Comments and documentation
 
