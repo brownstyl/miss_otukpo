@@ -55,7 +55,7 @@ export function HomeScreen() {
       <HomeHero edition={edition} badge={<EditionStatusBadge status={edition.status} />} />
       <Container className="space-y-14 py-14 sm:space-y-16 sm:py-20">
         {standingsError ? (
-          <p role="status" className="rounded-control border border-warning/30 bg-warning/5 p-3 text-caption text-warning">
+          <p role="status" className="rounded-control border border-warning/30 bg-warning/5 p-3 text-caption text-warning-ink">
             Live standings could not refresh. Showing the last loaded data; another refresh will be
             attempted shortly.
           </p>
@@ -66,7 +66,7 @@ export function HomeScreen() {
           <LatestNews posts={news} />
           <div className="flex flex-col gap-4">
             <Card>
-              <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+              <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
                 The founder
               </p>
               <div className="mt-3 flex items-center gap-3">
@@ -90,7 +90,7 @@ export function HomeScreen() {
               </p>
               <Link
                 to="/founder"
-                className="mt-3 inline-flex text-caption font-semibold text-forest-800 hover:text-forest-900"
+                className="mt-3 inline-flex text-caption font-semibold text-accent hover:text-accent-strong"
               >
                 Read the founder story
               </Link>
@@ -99,7 +99,7 @@ export function HomeScreen() {
             <Card variant="feature">
               <Crown className="h-6 w-6 text-gold-300" aria-hidden="true" />
               <h2 className="mt-3 font-display text-xl font-semibold">Hall of Fame</h2>
-              <p className="mt-2 text-body text-ivory-50/75">
+              <p className="mt-2 text-body text-on-brand/75">
                 Past winners and the history of the crown, year by year.
               </p>
               <Link
