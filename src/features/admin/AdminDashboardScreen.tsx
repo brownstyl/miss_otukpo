@@ -94,7 +94,7 @@ export function AdminDashboardScreen() {
             <p className="mt-1 text-body text-ink-600">{item.body}</p>
             <Link
               to={item.to}
-              className="mt-3 inline-flex text-caption font-semibold text-forest-800 hover:text-forest-900"
+              className="mt-3 inline-flex text-caption font-semibold text-accent hover:text-accent-strong"
             >
               Open
             </Link>
