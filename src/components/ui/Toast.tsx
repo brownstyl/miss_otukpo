@@ -25,9 +25,9 @@ const styles: Record<ToastVariant, string> = {
 };
 
 const iconStyles: Record<ToastVariant, string> = {
-  success: "text-success",
-  error: "text-danger",
-  info: "text-forest-800",
+  success: "text-success-ink",
+  error: "text-danger-ink",
+  info: "text-accent",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
