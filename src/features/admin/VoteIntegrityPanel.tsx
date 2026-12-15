@@ -19,7 +19,7 @@ export function VoteIntegrityPanel({
     <Card className="h-full">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+          <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
             Vote records
           </p>
           <h2 className="mt-1 text-heading-md text-ink-900">Vote integrity</h2>
@@ -81,7 +81,7 @@ export function VoteIntegrityPanel({
         </div>
 
         <dl className="grid grid-cols-2 gap-3">
-          <div className="rounded-control bg-forest-100/70 p-3">
+          <div className="rounded-control bg-accent-soft/70 p-3">
             <dt className="flex items-center gap-2 text-caption font-medium text-ink-600">
               <span aria-hidden="true" className="h-2 w-2 rounded-full bg-forest-700" />
               Valid votes
