@@ -58,7 +58,7 @@ export function RegistrationTable({
                   <button
                     type="button"
                     onClick={() => onSelect(row)}
-                    className="rounded-control px-3 py-1.5 text-caption font-semibold text-forest-800 hover:bg-forest-100"
+                    className="rounded-control px-3 py-1.5 text-caption font-semibold text-accent hover:bg-accent-soft"
                   >
                     View
                   </button>
