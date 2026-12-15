@@ -1,6 +1,6 @@
 # Miss Otukpo — Mock Data
 
-> Phase 0 contract · Last updated: 2026-12-07
+> Phase 0 contract · Last updated: 2026-12-15
 > Everything in this document is fictional. No real names, photos, phone numbers, founder facts, or winner histories are used.
 
 ## 1. Principles
@@ -232,3 +232,13 @@ Bodies are 2–4 short Markdown paragraphs of generic pageant copy with no real 
 - Any claim that sample winners are historical fact.
 - Full phone numbers, even fake ones, in UI or logs (only hashes and last four digits).
 - A completed draw plus pending draw candidates in the same edition.
+
+## 15. Hero background media is not mock data
+
+The home hero can play a background video. That media is **not** part of this document's sample dataset and must not be described as sample data:
+
+- **It is supplied by the project owner**, not fabricated by the project. The hero video files are **not included in this repository**; a fresh clone has no media and must still run.
+- Any footage used locally during development is placeholder material for a local demo only. It is never committed, pushed, deployed, or published, and it is referred to only as "owner-supplied source video" — never by title, pageant name, or the name of anyone appearing in it.
+- **Video rights: [TO CONFIRM BY OWNER]** — this line stays until the owner replaces it.
+- Processed outputs live in `public/media/` and are git-ignored; intermediates live in the git-ignored `media/` work area. Nothing enters the seeded `localStorage` dataset, and no seed snapshot, test fixture, or demo snapshot references video.
+- When media is absent, the hero shows the poster, or a brand gradient when there is no poster. This is expected behavior, not an error state, and it must not surface a warning to the visitor.
