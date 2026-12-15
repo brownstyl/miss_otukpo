@@ -49,7 +49,7 @@ export function ContestantsScreen() {
       />
       <div className="py-10">
         {refreshError ? (
-          <p role="status" className="mb-5 rounded-control border border-warning/30 bg-warning/5 p-3 text-caption text-warning">
+          <p role="status" className="mb-5 rounded-control border border-warning/30 bg-warning/5 p-3 text-caption text-warning-ink">
             Live standings could not refresh. Showing the last loaded data; another refresh will be
             attempted shortly.
           </p>
