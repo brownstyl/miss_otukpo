@@ -90,7 +90,7 @@ export function DrawCommitmentPanel({
               <dd className="font-mono text-ink-900">{commitment.revealedSeed}</dd>
             </div>
             {verified ? (
-              <ShieldCheck className="mt-4 h-4 w-4 text-success" aria-label="Commitment verified" />
+              <ShieldCheck className="mt-4 h-4 w-4 text-success-ink" aria-label="Commitment verified" />
             ) : null}
           </div>
         ) : null}
