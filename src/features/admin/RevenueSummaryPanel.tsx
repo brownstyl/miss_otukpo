@@ -19,7 +19,7 @@ export function RevenueSummaryPanel({
   return (
     <Card className="h-full">
       <div>
-        <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+        <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
           Mock payments
         </p>
         <h2 className="mt-1 text-heading-md text-ink-900">Money movement</h2>
