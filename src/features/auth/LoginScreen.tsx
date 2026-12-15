@@ -60,7 +60,7 @@ export function LoginScreen() {
             {...form.register("password")}
           />
           {formState.errors.root?.message ? (
-            <p role="alert" className="text-caption font-medium text-danger">
+            <p role="alert" className="text-caption font-medium text-danger-ink">
               {formState.errors.root.message}
             </p>
           ) : null}
@@ -70,7 +70,7 @@ export function LoginScreen() {
         </form>
         <p className="mt-4 text-caption text-ink-600">
           New here?{" "}
-          <Link to={signupHref} className="font-semibold text-forest-800 underline">
+          <Link to={signupHref} className="font-semibold text-accent underline">
             Create a contestant account
           </Link>
           .
@@ -78,7 +78,7 @@ export function LoginScreen() {
       </Card>
 
       <Card variant="muted" className="mt-4">
-        <p className="text-label font-semibold uppercase tracking-[0.1em] text-forest-800">
+        <p className="text-label font-semibold uppercase tracking-[0.1em] text-accent">
           Demo credentials
         </p>
         <ul className="mt-2 space-y-1 text-caption text-ink-600">
