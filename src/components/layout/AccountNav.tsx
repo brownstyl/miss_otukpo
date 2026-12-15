@@ -28,8 +28,8 @@ export function AccountNav({ onSignOut }: AccountNavProps) {
               cn(
                 "rounded-control px-3 py-2 text-sm font-semibold transition-colors",
                 isActive
-                  ? "bg-forest-900 text-ivory-50"
-                  : "text-ink-600 hover:bg-forest-100 hover:text-forest-900",
+                  ? "bg-brand text-on-brand"
+                  : "text-ink-600 hover:bg-accent-soft hover:text-accent-strong",
               )
             }
           >
