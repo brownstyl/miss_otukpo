@@ -51,7 +51,7 @@ export function Avatar({
       aria-hidden={decorative || undefined}
       aria-label={decorative ? undefined : name}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-display font-semibold text-ivory-50 drop-shadow",
+        "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-display font-semibold text-on-brand drop-shadow",
         sizes[size],
         gradients[gradient] ?? gradients["forest-gold"],
         className,
