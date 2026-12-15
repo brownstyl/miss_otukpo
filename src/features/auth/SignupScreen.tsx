@@ -86,7 +86,7 @@ export function SignupScreen() {
             {...form.register("confirmPassword")}
           />
           {formState.errors.root?.message ? (
-            <p role="alert" className="text-caption font-medium text-danger">
+            <p role="alert" className="text-caption font-medium text-danger-ink">
               {formState.errors.root.message}
             </p>
           ) : null}
@@ -96,7 +96,7 @@ export function SignupScreen() {
         </form>
         <p className="mt-4 text-caption text-ink-600">
           Already have an account?{" "}
-          <Link to={loginHref} className="font-semibold text-forest-800 underline">
+          <Link to={loginHref} className="font-semibold text-accent underline">
             Log in
           </Link>
           .
