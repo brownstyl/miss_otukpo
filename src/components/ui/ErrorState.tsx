@@ -24,7 +24,7 @@ export function ErrorState({
       )}
     >
       <div className="flex items-start gap-3">
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger-ink" aria-hidden="true" />
         <div>
           <h2 className="text-heading-md">{title}</h2>
           <p className="mt-1 text-body text-ink-600">{description}</p>
