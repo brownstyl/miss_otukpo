@@ -30,7 +30,7 @@ export function Countdown({ target, label, compact = false, tone = "default", cl
         <p
           className={cn(
             "text-label font-semibold uppercase tracking-[0.12em]",
-            tone === "dark" ? "text-gold-300" : "text-forest-800",
+            tone === "dark" ? "text-gold-300" : "text-accent",
           )}
         >
           {label}
@@ -42,7 +42,9 @@ export function Countdown({ target, label, compact = false, tone = "default", cl
           : `${parts.days} days, ${parts.hours} hours, ${parts.minutes} minutes and ${parts.seconds} seconds remaining.`}
       </p>
       {parts.isPast ? (
-        <p className="text-body font-semibold text-ink-900">Milestone reached</p>
+        <p className={cn("text-body font-semibold", tone === "dark" ? "text-on-brand" : "text-ink-900")}>
+          Milestone reached
+        </p>
       ) : (
         <div
           aria-hidden="true"
@@ -51,12 +53,27 @@ export function Countdown({ target, label, compact = false, tone = "default", cl
           {UNITS.map((unit, index) => (
             <div
               key={unit}
-              className="rounded-control border border-line bg-white px-2 py-2 text-center shadow-soft"
+              className={cn(
+                "rounded-control border px-2 py-2 text-center",
+                tone === "dark"
+                  ? "border-on-brand/20 bg-forest-950/50 backdrop-blur"
+                  : "border-line bg-white shadow-soft",
+              )}
             >
-              <p className="font-display text-xl font-semibold tabular-nums text-ink-900 sm:text-2xl">
+              <p
+                className={cn(
+                  "font-display text-xl font-semibold tabular-nums sm:text-2xl",
+                  tone === "dark" ? "text-on-brand" : "text-ink-900",
+                )}
+              >
                 {String(values[index] ?? 0).padStart(2, "0")}
               </p>
-              <p className="mt-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-ink-400">
+              <p
+                className={cn(
+                  "mt-0.5 text-[0.65rem] font-semibold uppercase tracking-[0.1em]",
+                  tone === "dark" ? "text-gold-300/80" : "text-ink-400",
+                )}
+              >
                 {unit}
               </p>
             </div>
