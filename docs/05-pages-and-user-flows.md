@@ -29,12 +29,13 @@
 | `/dev/styleguide` | Style guide | Public (dev) | Tokens and UI primitives |
 | `*` | Not found | Public | Friendly 404 with links home |
 
-**Layouts:** public (header + footer), contestant (public header + account subnav), admin (sidebar on ≥768 px, drawer below). The footer shows **"Prototype: sample data"** at all times.
+**Layouts:** public (header + footer), contestant (public header + account subnav), admin (sidebar on ≥768 px, drawer below). The footer shows **"Prototype: sample data"** at all times. The public header provides the light/dark/system theme toggle on every route.
 
 ## 2. Page details
 
 ### Home
 - Hero: pageant name, current edition, one-line pitch, primary CTA ("Meet the contestants" / "Vote now") and secondary ("How it works").
+- The hero background is a muted, looping owner-supplied video with a brand scrim, a poster that paints first, and a Pause/Play control (Step 2 of the hero change request). Until that component lands, the current decorative stage reel remains; it carries no information and the heading and countdown stay fully legible above it.
 - Live countdown to the next milestone, with phase badge.
 - Featured finalists (top four by votes) with vote counts.
 - Latest two published news posts.
