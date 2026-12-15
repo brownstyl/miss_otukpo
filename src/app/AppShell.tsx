@@ -27,7 +27,7 @@ export function AppShell() {
     <div className="flex min-h-screen flex-col bg-ivory-50">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-forest-900 focus:px-4 focus:py-2 focus:text-ivory-50"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-brand focus:px-4 focus:py-2 focus:text-on-brand"
       >
         Skip to content
       </a>
