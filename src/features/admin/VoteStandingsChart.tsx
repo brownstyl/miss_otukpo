@@ -20,7 +20,7 @@ export function VoteStandingsChart({
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+          <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
             Voting performance
           </p>
           <h2 className="mt-1 text-heading-md text-ink-900">Votes by finalist</h2>
@@ -30,7 +30,7 @@ export function VoteStandingsChart({
         </div>
         <Link
           to="/admin/voting"
-          className="text-caption font-semibold text-forest-800 hover:text-forest-900"
+          className="text-caption font-semibold text-accent hover:text-accent-strong"
         >
           View full leaderboard
         </Link>
