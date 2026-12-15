@@ -31,7 +31,7 @@ export function ShareMenu({ url, message, label = "Share", className }: ShareMen
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+      <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
         {label}
       </p>
       <div className="flex flex-wrap gap-2">
