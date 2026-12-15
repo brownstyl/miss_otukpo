@@ -19,7 +19,7 @@ export function NewsCard({ post }: { post: NewsPost }) {
         </p>
         <h2 className="mt-2 font-display text-xl font-semibold text-ink-900">{post.title}</h2>
         <p className="mt-2 line-clamp-3 text-body text-ink-600">{post.excerpt}</p>
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-caption font-semibold text-forest-800 group-hover:text-forest-900">
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-caption font-semibold text-accent group-hover:text-accent-strong">
           Read update
           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
         </span>
