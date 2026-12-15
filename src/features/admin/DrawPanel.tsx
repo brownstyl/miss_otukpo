@@ -121,7 +121,7 @@ export function DrawPanel({
         ) : null}
 
         {draw.error ? (
-          <p role="alert" className="mt-3 text-caption font-medium text-danger">
+          <p role="alert" className="mt-3 text-caption font-medium text-danger-ink">
             {draw.error}
           </p>
         ) : null}
