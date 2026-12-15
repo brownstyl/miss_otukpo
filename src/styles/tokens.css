@@ -1,5 +1,6 @@
 :root {
   /* RGB channel tokens so Tailwind opacity modifiers work. Hex in comments. */
+  --color-green-950: 5 25 19; /* #051913 */
   --color-green-900: 11 61 46; /* #0B3D2E */
   --color-green-800: 17 80 61; /* #11503D */
   --color-green-700: 23 101 78; /* #17654E */
@@ -7,6 +8,8 @@
   --color-gold-600: 168 132 28; /* #A8841C */
   --color-gold-500: 201 162 39; /* #C9A227 */
   --color-gold-300: 232 212 138; /* #E8D48A */
+
+  /* Semantic surfaces — these flip in dark mode. */
   --color-ivory-50: 250 247 240; /* #FAF7F0 */
   --color-ivory-100: 243 238 227; /* #F3EEE3 */
   --color-white: 255 255 255; /* #FFFFFF */
@@ -14,10 +17,52 @@
   --color-ink-600: 79 95 87; /* #4F5F57 */
   --color-ink-400: 124 139 131; /* #7C8B83 */
   --color-line: 227 221 208; /* #E3DDD0 */
+
+  /* Fixed text colours for filled brand surfaces — never flip. */
+  --color-on-brand: 250 247 240; /* #FAF7F0 ivory on forest */
+  --color-on-gold: 20 32 27; /* #14201B ink on gold */
+
+  /* Accent text/tint on neutral surfaces — flips to gold in dark mode. */
+  --color-accent: 17 80 61; /* #11503D */
+  --color-accent-strong: 11 61 46; /* #0B3D2E */
+  --color-accent-soft: 220 235 228; /* #DCEBE4 */
+
+  /* Status fills stay fixed; -ink variants are for text on neutral surfaces. */
   --color-danger-600: 164 54 43; /* #A4362B */
   --color-success-600: 31 122 85; /* #1F7A55 */
   --color-warning-600: 138 90 11; /* #8A5A0B */
+  --color-danger-ink: 164 54 43; /* #A4362B */
+  --color-success-ink: 31 122 85; /* #1F7A55 */
+  --color-warning-ink: 138 90 11; /* #8A5A0B */
+
+  /* Browser chrome (meta theme-color) — read by lib/theme.ts. */
+  --color-meta-bar: 11 61 46; /* #0B3D2E */
+
   --font-display: "Fraunces", Georgia, serif;
   --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
   color-scheme: light;
+}
+
+.dark {
+  /* Warm near-black page, elevated card, gold accent type. AA-checked pairs. */
+  --color-ivory-50: 9 18 15; /* #09120F */
+  --color-ivory-100: 15 29 24; /* #0F1D18 */
+  --color-white: 18 32 26; /* #12201A */
+  --color-ink-900: 242 237 226; /* #F2EDE2 */
+  --color-ink-600: 176 184 176; /* #B0B8B0 */
+  --color-ink-400: 130 142 134; /* #828E86 */
+  --color-line: 84 112 94; /* #54705E — ~3:1 against cards for control borders */
+
+  --color-accent: 232 212 138; /* #E8D48A */
+  --color-accent-strong: 243 224 160; /* #F3E0A0 */
+  --color-accent-soft: 22 48 38; /* #163026 */
+
+  --color-gold-600: 232 212 138; /* focus ring stays visible on dark */
+
+  --color-danger-ink: 240 150 136; /* #F09688 */
+  --color-success-ink: 94 214 168; /* #5ED6A8 */
+  --color-warning-ink: 236 190 96; /* #ECBE60 */
+
+  --color-meta-bar: 9 18 15; /* #09120F */
+  color-scheme: dark;
 }
