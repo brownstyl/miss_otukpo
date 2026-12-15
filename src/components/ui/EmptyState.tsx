@@ -18,7 +18,7 @@ export function EmptyState({ title, description, icon, action, className }: Empt
         className,
       )}
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gold-500/15 text-gold-600">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gold-500/15 text-gold-600 dark:bg-gold-500/20 dark:text-gold-300">
         {icon ?? <Sparkles className="h-6 w-6" aria-hidden="true" />}
       </div>
       <h3 className="text-heading-md text-ink-900">{title}</h3>
