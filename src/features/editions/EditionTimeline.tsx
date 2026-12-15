@@ -30,7 +30,7 @@ export function EditionTimeline({ edition }: { edition: Edition }) {
               className={cn(
                 "relative z-10 mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
                 isComplete
-                  ? "border-forest-700 bg-forest-700 text-ivory-50"
+                  ? "border-forest-700 bg-forest-700 text-on-brand"
                   : isCurrent
                     ? "border-gold-500 bg-gold-500 text-ink-900"
                     : "border-line bg-white text-ink-400",
