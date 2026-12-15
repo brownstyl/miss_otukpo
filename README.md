@@ -2,7 +2,7 @@
 
 **One permanent online home for the Miss Otukpo pageant:** meet the contestants, vote, follow the season, and see past winners.
 
-> **Status: Phases 1–5 implemented and verified.** The public site, contestant area, and admin area are live: edition creation and settings, date-gated phase transitions, edition-filtered registrations and draw controls, phone-verified voting, threshold/no-qualifier handling, winner announcement, content editing, and the audit log. **Phase 6 — demo polish and the final walkthrough — is in progress:** role switching, phase snapshots, fake votes, one-shot failure injection, recoverable route errors, route code-splitting, guarded unsaved content edits, 30-second public standings refresh, and admin analytics including finalist vote bars, a vote-integrity doughnut, and mock-payment bars are implemented. Responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; remaining UI acceptance checks and the five-minute demo walkthrough are tracked in [`docs/07-ui-ux-design.md`](docs/07-ui-ux-design.md).
+> **Status: Phases 1–5 implemented and verified.** The public site, contestant area, and admin area are live: edition creation and settings, date-gated phase transitions, edition-filtered registrations and draw controls, phone-verified voting, threshold/no-qualifier handling, winner announcement, content editing, and the audit log. **Phase 6 — demo polish and the final walkthrough — is in progress:** role switching, phase snapshots, fake votes, one-shot failure injection, recoverable route errors, route code-splitting, guarded unsaved content edits, 30-second public standings refresh, and admin analytics including finalist vote bars, a vote-integrity doughnut, and mock-payment bars are implemented. The landing page carries a hero background video (owner-supplied, not in this repository) with a brand scrim, poster-first paint, and a pause control; the site supports light and dark themes from the header and the mobile menu. Responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; remaining UI acceptance checks and the five-minute demo walkthrough are tracked in [`docs/07-ui-ux-design.md`](docs/07-ui-ux-design.md).
 >
 > **Working guide:** This README plus the files in [`docs/`](docs/) are the source of truth. Do not invent routes, rules, or screens outside them; update them when behavior changes.
 >
@@ -68,9 +68,21 @@ This is a **front-end prototype** meant to show the idea to the organiser before
 | Payments | Mock screen, clearly labelled, no real money |
 | SMS verification | Simulated; the demo code is shown on screen |
 | Photos | Gradient and initials placeholders |
+| Hero video | Owner-supplied footage; **not included in this repository**. See below. |
+| Theme | Light and dark; first visit follows the system, choice is remembered |
 | Content | Sample data only |
 
 **Prototype limits:** `localStorage` is private to each browser, so two phones do not share votes or accounts. One-phone-one-vote can only be truly enforced by a real backend. A built-in **Demo Control Panel** (switch role, jump between season phases, add sample votes, reset) lets the whole story be shown on a single device in about five minutes.
+
+### Hero background video
+
+The home hero plays a muted, looping background video behind the heading and countdown, with a brand scrim for text contrast, a Pause/Play control, and a poster that paints first. When no media is present — as in a fresh clone — the hero falls back to the poster and then to a brand gradient, and the site runs normally.
+
+The video is **supplied by the project owner** and is **not included in this repository**. It is not sample data. Any footage used during local development is placeholder material for a local demo only and is never committed, deployed, or published.
+
+**Video rights: [TO CONFIRM BY OWNER]**
+
+Processed files, when present, live in `public/media/` (`hero-desktop.mp4`, `hero-mobile.mp4`, `hero-poster.jpg`). The pipeline that produces them is developer tooling in `scripts/`; it requires `ffmpeg`, is never part of the app bundle, and is documented in `media/README.md`.
 
 ## Tech stack
 
@@ -131,7 +143,7 @@ Twenty business decisions are still open, including vote limits, refund treatmen
 Requires Node.js 18+ and npm.
 
 ```sh
-cd C:\Users\brownstyl\miss_otukpo
+cd miss_otukpo
 npm install
 npm run dev
 ```
@@ -212,7 +224,7 @@ npm run test:run
 npm run lint
 ```
 
-The suite covers domain rules, services, auth, profile validation, OTP-to-vote confirmation, admin exit-reason validation and unsaved-change protection, route-error recovery, admin analytics, public standings refresh, stats/registrations, edition/draw snapshots, content, payment/refund reads, and the Phase 6 demo controls.
+The suite covers domain rules, services, auth, profile validation, OTP-to-vote confirmation, admin exit-reason validation and unsaved-change protection, route-error recovery, admin analytics, public standings refresh, stats/registrations, edition/draw snapshots, content, payment/refund reads, the Phase 6 demo controls, and theme mode resolution.
 
 ### Five-minute demo walkthrough
 
