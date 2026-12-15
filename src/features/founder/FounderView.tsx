@@ -28,13 +28,13 @@ export function FounderView({ founder }: { founder: FounderProfile }) {
           className="mx-auto"
         />
         <h2 className="mt-5 font-display text-2xl font-semibold">{founder.name}</h2>
-        <p className="mt-1 text-body text-ivory-50/75">{founder.title}</p>
+        <p className="mt-1 text-body text-on-brand/75">{founder.title}</p>
         {founder.isPlaceholder ? (
           <Badge variant="gold" className="mt-4">
             Content placeholder
           </Badge>
         ) : null}
-        <p className="mt-4 text-caption text-ivory-50/60">
+        <p className="mt-4 text-caption text-on-brand/60">
           Real founder details are supplied by the organiser before launch.
         </p>
       </Card>
@@ -52,7 +52,7 @@ export function FounderView({ founder }: { founder: FounderProfile }) {
                     href={social.href!}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="rounded-full border border-line px-3 py-1.5 text-caption font-semibold text-forest-800 hover:border-gold-500"
+                    className="rounded-full border border-on-brand/30 px-3 py-1.5 text-caption font-semibold text-gold-300 hover:border-gold-500"
                   >
                     {social.label}
                   </a>
