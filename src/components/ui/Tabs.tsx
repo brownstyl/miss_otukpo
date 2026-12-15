@@ -78,8 +78,8 @@ export function Tabs({
               className={cn(
                 "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
                 isSelected
-                  ? "bg-forest-900 text-ivory-50"
-                  : "text-ink-600 hover:bg-forest-100 hover:text-forest-900",
+                  ? "bg-brand text-on-brand"
+                  : "text-ink-600 hover:bg-accent-soft hover:text-accent-strong",
               )}
             >
               {item.label}
