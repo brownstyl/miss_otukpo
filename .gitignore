@@ -3,8 +3,19 @@ dist
 dist-ssr
 coverage
 *.local
+*.local.md
 .env
 .env.*
 !.env.example
 .vite
 .DS_Store
+
+# Media work area — never committed. Only the readme and the example clip
+# list are tracked (see docs/03-folder-structure.md §11).
+media/source/
+media/work/
+media/hero.clips.json
+
+# Processed media outputs are git-ignored; public/media/.gitkeep stays tracked.
+public/media/*
+!public/media/.gitkeep
