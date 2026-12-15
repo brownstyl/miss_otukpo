@@ -9,7 +9,7 @@ interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const variants: Record<CardVariant, string> = {
   default: "border border-line bg-white text-ink-900 shadow-soft",
-  feature: "border border-forest-700 bg-forest-900 text-ivory-50 shadow-lift",
+  feature: "border border-forest-700 bg-brand text-on-brand shadow-lift",
   muted: "border border-line bg-ivory-100 text-ink-900",
 };
 

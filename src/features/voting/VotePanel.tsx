@@ -42,7 +42,7 @@ export function VotePanel({
   if (vote.step === "success") {
     return (
       <div role="status" className="rounded-control border border-success/30 bg-success/10 p-4">
-        <p className="text-body font-semibold text-success">Vote confirmed</p>
+        <p className="text-body font-semibold text-success-ink">Vote confirmed</p>
         <p className="mt-1 text-body text-ink-600">
           Your vote for {contestant.profile.displayName} is final. She now has{" "}
           {contestant.validVotes.toLocaleString("en-NG")} valid votes.
@@ -95,7 +95,7 @@ export function VotePanel({
           A vote is final. It cannot be changed or cast again from this phone.
         </p>
         {vote.error ? (
-          <p role="alert" className="text-caption font-medium text-danger">
+          <p role="alert" className="text-caption font-medium text-danger-ink">
             {vote.error}
           </p>
         ) : null}
@@ -121,7 +121,7 @@ export function VotePanel({
       </div>
 
       {vote.error ? (
-        <p role="alert" className="text-caption font-medium text-danger">
+        <p role="alert" className="text-caption font-medium text-danger-ink">
           {vote.error}
         </p>
       ) : null}

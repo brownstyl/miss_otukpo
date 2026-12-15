@@ -39,7 +39,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
         {children}
       </select>
       {error ? (
-        <p id={errorId} role="alert" className="text-caption font-medium text-danger">
+        <p id={errorId} role="alert" className="text-caption font-medium text-danger-ink">
           {error}
         </p>
       ) : hint ? (

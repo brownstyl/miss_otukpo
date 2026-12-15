@@ -1,0 +1,18 @@
+{
+  "clipSeconds": 10,
+  "source": "media/source/pageant-source.mp4",
+  "clips": [
+    { "id": "clip-01", "startSeconds": 30 },
+    { "id": "clip-02", "startSeconds": 95 },
+    { "id": "clip-03", "startSeconds": 160 },
+    { "id": "clip-04", "startSeconds": 225 },
+    { "id": "clip-05", "startSeconds": 290 },
+    { "id": "clip-06", "startSeconds": 355 },
+    { "id": "clip-07", "startSeconds": 420 },
+    { "id": "clip-08", "startSeconds": 485 },
+    { "id": "clip-09", "startSeconds": 550 },
+    { "id": "clip-10", "startSeconds": 615 },
+    { "id": "clip-11", "startSeconds": 680 },
+    { "id": "clip-12", "startSeconds": 745 }
+  ]
+}

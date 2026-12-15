@@ -5,6 +5,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: rgb(var(--color-ivory-50));
   }
 
   body {
@@ -13,6 +14,7 @@
     color: rgb(var(--color-ink-900));
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   h1,
@@ -32,11 +34,56 @@
     outline: 2px solid rgb(var(--color-gold-600));
     outline-offset: 2px;
   }
+
+  /* Dark mode: keep form chrome comfortable, never pure black. */
+  .dark input[type="checkbox"],
+  .dark input[type="radio"] {
+    color-scheme: dark;
+  }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Editorial gold shimmer for the single allowed hero highlight.
+     Flat gold is the default so the text can never render invisible. */
+  .text-shimmer {
+    color: rgb(var(--color-gold-300));
+  }
+
+  .stage-frame {
+    box-shadow: inset 0 0 120px 40px rgb(5 25 19 / 0.85);
+  }
+}
+
+/* Defined here rather than in the Tailwind theme: the class is used from raw
+   CSS, so Tailwind would tree-shake an `animate-shimmer` keyframe away. */
+@keyframes shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .text-shimmer {
+    background-image: linear-gradient(
+      100deg,
+      rgb(var(--color-gold-300)) 0%,
+      rgb(var(--color-ivory-50)) 18%,
+      rgb(var(--color-gold-300)) 36%,
+      rgb(var(--color-gold-500)) 54%,
+      rgb(var(--color-gold-300)) 72%
+    );
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 6s linear infinite;
   }
 }
 
@@ -51,5 +98,11 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* Reduced motion: the hero holds one still frame instead of cycling. */
+  .text-shimmer {
+    background-image: none;
+    color: rgb(var(--color-gold-300));
   }
 }

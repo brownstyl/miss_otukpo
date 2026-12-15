@@ -92,7 +92,7 @@ export function HomePoll({ editionId, options }: { editionId: string; options: L
               {state.choice ? (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-y-0 left-0 bg-forest-100"
+                  className="absolute inset-y-0 left-0 bg-accent-soft"
                   style={{ width: `${percent}%` }}
                 />
               ) : null}

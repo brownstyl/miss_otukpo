@@ -162,7 +162,7 @@ export function ProfileBuilderScreen({ userId }: { userId: string }) {
         />
 
         {formState.errors.root?.message ? (
-          <p role="alert" className="text-caption font-medium text-danger">
+          <p role="alert" className="text-caption font-medium text-danger-ink">
             {formState.errors.root.message}
           </p>
         ) : null}

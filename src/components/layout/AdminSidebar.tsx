@@ -33,8 +33,8 @@ function LinkList({ onNavigate }: { onNavigate?: () => void }) {
             cn(
               "flex items-center gap-2 rounded-control px-3 py-2 text-sm font-semibold transition-colors",
               isActive
-                ? "bg-forest-900 text-ivory-50"
-                : "text-ink-600 hover:bg-forest-100 hover:text-forest-900",
+                ? "bg-brand text-on-brand"
+                : "text-ink-600 hover:bg-accent-soft hover:text-accent-strong",
             )
           }
         >
@@ -67,7 +67,7 @@ export function AdminSidebar({
       <aside className="hidden md:block md:sticky md:top-24">
         <div className="rounded-card border border-line bg-white p-3 shadow-soft">
           <div className="px-2 pb-3">
-            <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+            <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
               Admin area
             </p>
             <p className="mt-1 text-body font-semibold text-ink-900">

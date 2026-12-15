@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { ActionsSection } from "@/features/styleguide/ActionsSection";
 import { FeedbackSection } from "@/features/styleguide/FeedbackSection";
 import { FormsSection } from "@/features/styleguide/FormsSection";
+import { ThemeSection } from "@/features/styleguide/ThemeSection";
 import { TokensSection } from "@/features/styleguide/TokensSection";
 
 export function StyleguidePage() {
@@ -15,6 +16,7 @@ export function StyleguidePage() {
       />
       <div className="space-y-16 py-10 sm:space-y-20 sm:py-14">
         <TokensSection />
+        <ThemeSection />
         <ActionsSection />
         <FormsSection />
         <FeedbackSection />

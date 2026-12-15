@@ -34,7 +34,7 @@ export function PhotoPlaceholderPicker({
             />
             <span className="text-caption font-semibold text-ink-900">{option.label}</span>
             {isSelected ? (
-              <Check className="ml-auto h-4 w-4 text-forest-800" aria-hidden="true" />
+              <Check className="ml-auto h-4 w-4 text-accent" aria-hidden="true" />
             ) : null}
           </button>
         );

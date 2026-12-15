@@ -1,6 +1,6 @@
 # Miss Otukpo — Architecture
 
-> Phase 0 contract · Last updated: 2026-12-07
+> Phase 0 contract · Last updated: 2026-12-15
 > Layer rule: **UI → feature hooks → (services → mock data) and (stores for state)**. Business rules live in `domain/` and never import React. **Only feature hooks may call services.** Components, pages, and stores must not import services.
 
 ## 1. Architectural goals
@@ -136,8 +136,31 @@ export async function getMyRegistration(editionId: EditionId): Promise<Registrat
 | `contentStore` | news posts, founder profile | admin editing flags |
 | `adminStore` | draw result, threshold preview, audit entries, demo controls | admin-only actions |
 | `uiStore` | toasts, modals, demo panel open state | ephemeral |
+| `themeStore` | the visitor's theme choice (`light` / `dark` / unset) | see §5.1 |
 
 Stores never contain React components and never call services. Cross-store coordination and all service calls happen in feature hooks.
+
+### 5.1 Theme state: where it lives and why
+
+Theme choice is **client state, not domain data**. It is not a business rule, it is not part of the demo dataset, and it must never be cleared by "reset demo data" — a visitor's light/dark preference should survive a data reset. It therefore does **not** belong in the `miss-otukpo:v1` namespace, and it does **not** go through a service.
+
+- **Decision logic is pure and lives in `lib/`.** A function of `(storedChoice, systemPreference)` returns `"light" | "dark"`. It has no side effects, no React, and no storage access, so it is unit-testable in isolation. This matches the layering rule that `lib/` imports only `types`.
+- **The choice is held in a store, and the store stays pure.** `themeStore` holds the visitor's explicit choice (`light`, `dark`, or `system`) and the setter. It performs **no I/O** and imports no storage module, consistent with the rule that stores never perform I/O.
+- **Persistence is a `lib/` module called by the provider.** `lib/themeStorage.ts` exposes `readStoredThemeMode()` and `writeStoredThemeMode()`. The provider hydrates the saved choice once on mount and writes it back whenever the choice changes, so the store remains synchronous, deterministic, and unit-testable. The value is one plain string under one key (`miss-otukpo:theme`), deliberately **outside** the `miss-otukpo:v1` demo namespace, because resetting demo data must never clear a visitor's theme.
+- **Why not a service:** a service implies a promise and 300–600 ms simulated latency for a value that is needed synchronously, and the service namespace is cleared by demo reset. The `lib/` helper is the narrowest placement that respects the layer rules.
+- **`index.html` runs one inline script before first paint.** It reads that key and sets `data-theme` on `<html>`. This is the single deliberate exception to "no inline scripts", and it exists only because React cannot run before first paint: without it, a visitor who chose dark would see a flash of light on every load. The script is intentionally tiny, reads one key, and must stay free of app logic.
+- **A provider applies the theme during React's lifetime.** Once the app is mounted, a provider applies the `data-theme` attribute and the `theme-color` meta tag, and listens for `prefers-color-scheme` changes while the visitor has no explicit choice. The toggle reaches it through the store.
+
+### 5.2 ffmpeg is development tooling, not an app dependency
+
+The hero video pipeline (`scripts/make-hero-video.mjs`) shells out to `ffmpeg` and `ffprobe` to cut, crossfade, encode, and probe media. **None of this ships.** ffmpeg is never imported by application code, never referenced from `src/`, and never becomes an npm dependency; the script is run by a developer and its outputs are static files under `public/media/`.
+
+The consequences are deliberate:
+
+- A fresh clone **runs the site with no ffmpeg installed** and no media files present; the hero falls back to the poster, then to a brand gradient.
+- The pipeline is reproducible from the script and a clip list, not from remembered command lines.
+- `ffmpeg` may be absent, so the script must check for it and report exact Windows install instructions instead of failing obscurely.
+- The committed probe helper (`scripts/probe-mp4s.js`) is pure Node and reads container headers directly, so basic metadata is still available when ffmpeg is missing.
 
 ## 6. Business rules placement
 

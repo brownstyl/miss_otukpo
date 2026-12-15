@@ -1,6 +1,6 @@
 # Miss Otukpo — UI/UX Design Direction
 
-> Phase 0 contract · Last updated: 2026-12-07
+> Phase 0 contract · Last updated: 2026-12-15
 > Mood: elegant, celebratory, modern, unmistakably Nigerian, never tacky. Premium editorial layout with restrained motion.
 
 ## 1. Design principles
@@ -40,7 +40,81 @@ The palette is rooted in the pageant's setting: **deep forest green** for dignit
 
 **Contrast rules:** body text is `ink-900` on ivory or white (comfortably AA). Gold text is never used at body size on white; use `gold-600` for large labels only, or gold fills with `ink-900` text. Buttons: gold background `#C9A227` with `#14201B` text; deep green background with ivory text. Focus rings use `#A8841C` at 2 px with 2 px offset.
 
-No dark mode is required for the demo; tokens leave the door open. Admin area uses the same palette with ivory surfaces and green navigation.
+### Theming: light and dark
+
+The site ships with **light and dark** themes as first-class options. A first visit follows the operating system preference; an explicit choice is remembered; until the visitor chooses, live system changes are followed. There is no "theme not required" exemption — both themes are part of the shipped contract.
+
+**Mood.** *Light — daylight:* warm ivory and white surfaces, deep-green navigation and headings, gold used mostly as fills (gold **text** only at large sizes, per the contrast rules above), soft warm shadows. *Dark — gala night:* deep green-black surfaces (never pure black), slightly lifted cards, ivory text rather than pure white to avoid glare, gold as the hero accent with a restrained glow on primary actions. Elevation in dark mode is drawn with border and glow instead of dark shadows. Photography and video are never inverted, filtered, or dimmed by the theme.
+
+**Mechanism.** A single `data-theme="light|dark"` attribute on `<html>` selects the token set, and the CSS `color-scheme` property is set alongside it so native controls, scrollbars, and form widgets match. Tailwind's dark mode is configured to key off that attribute, using the config form the installed Tailwind version supports. A small inline script in `index.html` applies the attribute before first paint, so a reload never flashes the wrong theme.
+
+**Semantic tokens.** Components use semantic classes only — never scattered `dark:` overrides and never hard-coded hex values. The values live once in `styles/tokens.css`:
+
+| Semantic token | Light | Dark | Use |
+|---|---|---|---|
+| `--surface` | `#FAF7F0` | `#09120F` | Page background |
+| `--surface-sunken` | `#F3EEE3` | `#0F1D18` | Alternating sections, wells |
+| `--surface-raised` | `#FFFFFF` | `#12201A` | Cards, inputs, popovers |
+| `--surface-inverse` | `#0B3D2E` | `#0B3D2E` | Feature panels, footer |
+| `--text` | `#14201B` | `#F2EDE2` | Primary text |
+| `--text-muted` | `#4F5F57` | `#B0B8B0` | Secondary text |
+| `--text-subtle` | `#7C8B83` | `#828E86` | Captions, placeholders |
+| `--text-on-inverse` | `#FAF7F0` | `#FAF7F0` | Text on feature panels |
+| `--text-on-accent-fill` | `#14201B` | `#14201B` | Text on gold fills |
+| `--accent` | `#11503D` | `#E8D48A` | Eyebrows, links on neutral surfaces |
+| `--accent-strong` | `#0B3D2E` | `#F3E0A0` | Accent hover, active nav |
+| `--accent-soft` | `#DCEBE4` | `#163026` | Accent tints, soft fills |
+| `--border` | `#E3DDD0` | `#54705E` | Decorative dividers |
+| `--border-strong` | `#8A918B` | `#6E8A77` | Control boundaries (needs 3:1) |
+| `--focus-ring` | `#A8841C` | `#E8D48A` | Focus outline |
+| `--danger-text` | `#A4362B` | `#F09688` | Error text on neutral surfaces |
+| `--success-text` | `#1F7A55` | `#5ED6A8` | Success text |
+| `--warning-text` | `#8A5A0B` | `#ECBE60` | Warning text |
+| `--danger-fill` | `#A4362B` | `#A4362B` | Destructive button fill |
+| `--gold-500` | `#C9A227` | `#C9A227` | Primary accent fill, borders |
+| `--gold-300` | `#E8D48A` | `#E8D48A` | Highlights on dark surfaces |
+
+**Measured contrast.** Ratios are computed with the WCAG 2.1 relative-luminance formula against the surface each pair is actually used on, and are reproducible with `scripts/contrast-check.mjs`. Body text targets 4.5:1; large text and UI components target 3:1.
+
+| Pair | Light | Dark | Target | Result |
+|---|---|---|---|---|
+| `--text` on `--surface` | 15.67:1 | 16.28:1 | 4.5 | Pass |
+| `--text` on `--surface-raised` | 16.77:1 | 14.42:1 | 4.5 | Pass |
+| `--text-muted` on `--surface` | 6.32:1 | 9.35:1 | 4.5 | Pass |
+| `--text-subtle` on `--surface` | 3.34:1 | 5.58:1 | large only | Pass (large) |
+| `--text-on-inverse` on `--surface-inverse` | 11.41:1 | 11.41:1 | 4.5 | Pass |
+| `--gold-300` on `--surface-inverse` | 8.26:1 | 8.26:1 | 4.5 | Pass |
+| `--text-on-accent-fill` on `--gold-500` | 6.93:1 | 6.93:1 | 4.5 | Pass |
+| `--accent` on `--surface` | 8.77:1 | 12.87:1 | 4.5 | Pass |
+| `--danger-text` on `--surface-raised` | 6.69:1 | 7.55:1 | 4.5 | Pass |
+| `--success-text` on `--surface-raised` | 5.29:1 | 9.34:1 | 4.5 | Pass |
+| `--warning-text` on `--surface-raised` | 5.92:1 | 9.70:1 | 4.5 | Pass |
+| `--border-strong` on `--surface-raised` | 3.23:1 | 4.46:1 | 3.0 | Pass |
+| `--border` on `--surface-raised` | 1.35:1 | 3.09:1 | decorative | Light: dividers only |
+| `--focus-ring` on `--surface` | 3.28:1 | 12.87:1 | 3.0 | Pass |
+
+**Two findings from measuring.**
+
+1. **`--border` is unusable as a control boundary in the light theme** (1.35:1 on white, below the 3:1 needed for UI components). It stays for decorative dividers; every input, select, and interactive outline uses `--border-strong` (3.23:1 light, 4.46:1 dark). In dark mode `--border` already reaches 3.09:1, but controls still use `--border-strong` for consistency.
+2. **`--gold-300` must never be text on a light surface** — it measures 1.38:1 on ivory, far below any threshold, so it is a dark-surface highlight only. Where the light theme needs gold *text* at large sizes it uses `--gold-600` (`#A8841C`, 3.28:1 on ivory), matching the contrast rule above. This is stricter than the old "gold text at large sizes" shorthand and applies to labels, eyebrows, and headline accents.
+
+**Component retuning.** Status colours, badges, the `VoteBar` fill and its threshold marker, avatar gradients, skeletons, focus rings, and table zebra rows each need values chosen per theme; no component carries a one-off `dark:` colour override. Skeletons use `--surface-sunken` with a shimmer that is visible in both themes. Focus rings must remain clearly visible in both, including on gold fills, where the ring is drawn in `--text` rather than gold.
+
+**Transitions.** Colour transitions run for about **200 ms on surfaces and text only**. The video is never transitioned. All theme transitions are disabled under `prefers-reduced-motion: reduce`.
+
+**Toggle.** A Sun/Moon button appears in the header and again in the mobile menu. It has an accessible name that states the current and next theme, sets `aria-pressed` to reflect whether dark is active, and is fully keyboard operable with the standard focus ring.
+
+### Hero background video
+
+The home hero's flat green background is replaced by owner-supplied footage with a brand scrim. The video is **decorative**: it is `aria-hidden="true"`, carries no audio, and therefore needs no captions.
+
+- **Scrim.** A gradient overlay in `green-900` keeps hero text readable on every frame. Hero text stays ivory in both themes. Scrim opacity is tuned so display and body text meet WCAG AA against the **brightest sampled frames** of the clip, not against an average frame.
+- **Measured ratios.** The brightest-frame samples and resulting ratios are recorded here in Step 2 of the hero change request, before the component ships. They are deliberately left unstated until measured; no ratio in this section may be assumed.
+- **Renditions.** Two files are produced — a desktop rendition (1280×720, ≤ 12 MB) and a phone rendition (854×480 or smaller, ≤ 6 MB) — plus a poster image. The rendition is chosen in JavaScript with `matchMedia`; the `media` attribute of `<source>` is not used, because browsers ignore it for video.
+- **Poster first.** The poster paints first as the LCP element, then the video starts. The hero height is reserved before media loads, so there is no layout shift.
+- **Fallback chain.** Video fails → poster → brand gradient. A missing file, a network error, or a fresh clone without media must all render correctly and silently; no broken box and no console noise. The site works with the video files absent.
+- **Motion and data.** With `prefers-reduced-motion: reduce`, or when the browser reports `saveData`, only the poster is shown and the video is not loaded at all.
+- **Pause control.** Moving content that autoplays for more than five seconds needs a pause control (WCAG 2.2.2), so a visible, keyboard-accessible Pause/Play button with an accessible name sits on the hero. The video also pauses when the tab is hidden or the hero scrolls out of view, and resumes when it returns.
 
 ### Logo
 
@@ -52,9 +126,11 @@ No dark mode is required for the demo; tokens leave the door open. Admin area us
 
 | Role | Font | Weight | Notes |
 |---|---|---|---|
-| Display / H1–H2 | **Fraunces** | 600–700 | Editorial serif; optical size for headlines |
+| Display / H1–H2 | **Fraunces** | 500–800, roman + italic | Editorial serif; optical size and true italic axis loaded for hero emphasis |
 | Body / UI | **Manrope** | 400–600 | Clean, highly legible on phones |
 | Numerals / stats | **Manrope** tabular | 600 | Countdowns align |
+
+The hero H1 uses Fraunces italic on its middle clause ("Follow the season.") as a single gold shimmer highlight; reduced motion shows it in flat `gold-300`.
 
 Type scale (mobile → desktop):
 
@@ -112,7 +188,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 
 ## 6. Page composition notes
 
-- **Home:** green hero with ivory display type, gold CTA; contestant strip; countdown band on ivory; news cards. Avoid a carousel.
+- **Home:** green hero with ivory display type, gold CTA, and the owner-supplied background video under a brand scrim; contestant strip; countdown band on ivory; news cards. Avoid a carousel of content — the section order stays fixed.
 - **Gallery:** ivory background, white cards, gold hover border, gradient initials avatars. Filters sticky on mobile.
 - **Profile:** two-column desktop (story left, sticky vote card right); single column mobile with vote CTA fixed at bottom while reading.
 - **Admin:** dense but calm; green sidebar, ivory content, white tables, status chips consistent with public badges. The dashboard leads with a labeled horizontal bar chart of the top five finalists' valid votes and minimum-vote threshold, followed by a vote-integrity doughnut and a collected/refunded payment bar comparison. The audit header shows draw override count; charts retain readable labels and accessible values.
@@ -138,7 +214,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - Vote bars animate width over 400 ms ease-out; countdown ticks without bounce.
 - Modals fade/scale 0.98 → 1 in 150 ms.
 - Respect `prefers-reduced-motion`: disable transforms and stagger, keep opacity changes minimal.
-- No looping decorative animation on public pages; a single slow gold shimmer is allowed on the hero only.
+- No looping decorative animation on public pages beyond the single hero background video (§2); a slow gold shimmer is allowed on the hero headline only.
 
 ## 9. Accessibility
 
@@ -150,6 +226,9 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - Images: initials avatars marked decorative when name is adjacent; otherwise meaningful alt text. No real photos in the demo.
 - Icons paired with text or `aria-label`; never icon-only without an accessible name.
 - Countdown updates use `aria-live="off"` to avoid screen-reader spam; a static text summary is provided.
+- The hero background video is decorative and `aria-hidden="true"`; it has no audio and needs no captions, and its pause control has an accessible name.
+- While the current stage-reel implementation remains in place, it is also `aria-hidden`, and a visually hidden line names the active view and its 10-second cadence.
+- Theme: the toggle's current mode and next mode are both in its accessible name; the dark theme meets the same AA contrast targets as light.
 - Reduced motion and large text (200% zoom) must not break layout.
 - Forms show errors inline and move focus to the first invalid field.
 
@@ -198,6 +277,9 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 ## 13. Design acceptance checklist
 
 - [x] Tokens implemented once in `styles/tokens.css` and mapped to Tailwind.
+- [x] Light, dark, and system themes implemented with `darkMode: "class"`, a persisted preference, a no-flash boot script, and a header toggle.
+- [x] Home hero stage reel: six decorative views at 10 s, faded under the heading and countdown, pause and view controls, reduced-motion still frame. **(Superseded by the hero background video in Step 2 of the change request; removed when that component lands.)**
+- [x] Fraunces italic display axis loaded for hero emphasis.
 - [ ] Every listed primitive exists in the style guide with all states.
 - [x] Mobile layouts verified at 360 px with no horizontal scroll (Phase 6 smoke check recorded for 360, 390, 768, 1024, and 1280 px).
 - [ ] Focus states verified on every interactive element (keyboard smoke checks are recorded; a complete control-by-control check remains).

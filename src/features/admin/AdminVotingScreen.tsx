@@ -98,7 +98,7 @@ export function AdminVotingScreen({ actorId }: { actorId: string }) {
       />
 
       {voting.error ? (
-        <p role="alert" className="mt-4 rounded-control border border-danger/30 bg-danger/5 p-3 text-caption text-danger">
+        <p role="alert" className="mt-4 rounded-control border border-danger/30 bg-danger/5 p-3 text-caption text-danger-ink">
           {voting.error}
         </p>
       ) : null}
@@ -114,7 +114,7 @@ export function AdminVotingScreen({ actorId }: { actorId: string }) {
         <Card>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+              <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
                 Contestant standings
               </p>
               <h2 className="mt-1 text-heading-md text-ink-900">Leaderboard</h2>

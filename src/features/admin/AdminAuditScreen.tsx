@@ -111,7 +111,7 @@ export function AdminAuditScreen() {
                         <p className="text-caption text-ink-900">{entry.summary}</p>
                         {isDraw ? (
                           <details className="mt-1">
-                            <summary className="cursor-pointer text-caption font-semibold text-forest-800">
+                            <summary className="cursor-pointer text-caption font-semibold text-accent">
                               Draw details
                             </summary>
                             <dl className="mt-2 grid gap-1 text-[0.7rem] text-ink-600">

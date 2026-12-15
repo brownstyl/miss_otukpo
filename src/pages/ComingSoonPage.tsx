@@ -31,7 +31,7 @@ export function ComingSoonPage() {
         description={`This page is part of the Miss Otukpo route foundation. It arrives in ${info.phase}.`}
       />
       <div className="mt-10 rounded-feature border border-dashed border-line bg-white p-8 sm:p-12">
-        <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+        <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
           Phase 1 stub
         </p>
         <h2 className="mt-3 text-display-lg">Nothing to see here yet — by design.</h2>
@@ -42,7 +42,7 @@ export function ComingSoonPage() {
         <div className="mt-7 flex flex-wrap gap-3">
           <Link
             to="/"
-            className="inline-flex items-center rounded-control bg-forest-900 px-5 py-2.5 text-sm font-semibold text-ivory-50 transition-colors hover:bg-forest-800"
+            className="inline-flex items-center rounded-control bg-brand px-5 py-2.5 text-sm font-semibold text-on-brand transition-colors hover:bg-forest-800"
           >
             Back home
           </Link>

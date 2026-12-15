@@ -131,7 +131,7 @@ export function EditionFormFields({
         <label className="mt-4 flex items-center gap-2 text-body text-ink-900">
           <input
             type="checkbox"
-            className="h-4 w-4 rounded border-line text-forest-800 focus:ring-gold-500"
+            className="h-4 w-4 rounded border-line text-accent-strong focus:ring-gold-500"
             {...register("isCurrent")}
           />
           This is the current edition

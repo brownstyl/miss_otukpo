@@ -80,7 +80,7 @@ export function DrawCommitmentCard({ edition }: { edition: Edition }) {
               <dd className="mt-0.5 flex items-center gap-2 text-ink-900">
                 {formatDateTime(commitment.revealedAt)}
                 {verified ? (
-                  <ShieldCheck className="h-4 w-4 text-success" aria-label="Commitment verified" />
+                  <ShieldCheck className="h-4 w-4 text-success-ink" aria-label="Commitment verified" />
                 ) : null}
               </dd>
             </div>

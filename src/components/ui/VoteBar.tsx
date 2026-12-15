@@ -37,7 +37,7 @@ export function VoteBar({ votes, maxVotes, threshold, label, className }: VoteBa
         {thresholdPercent !== null ? (
           <span
             aria-hidden="true"
-            className="absolute inset-y-0 w-0.5 bg-danger"
+            className="absolute inset-y-0 w-0.5 bg-danger-ink"
             style={{ left: `${thresholdPercent}%` }}
           />
         ) : null}

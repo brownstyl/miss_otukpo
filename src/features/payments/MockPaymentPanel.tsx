@@ -15,9 +15,9 @@ export function MockPaymentPanel({ amountMinor, pending, error, onPay }: MockPay
   return (
     <Card>
       <div className="flex items-start gap-3 rounded-control border border-success/30 bg-success/10 p-3">
-        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden="true" />
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-success-ink" aria-hidden="true" />
         <div>
-          <p className="text-body font-semibold text-success">Demo payment — no real money is charged.</p>
+          <p className="text-body font-semibold text-success-ink">Demo payment — no real money is charged.</p>
           <p className="mt-0.5 text-caption text-ink-600">
             No card data is collected, sent, or stored.
           </p>
@@ -45,7 +45,7 @@ export function MockPaymentPanel({ amountMinor, pending, error, onPay }: MockPay
       </div>
 
       {error ? (
-        <p role="alert" className="mt-4 text-caption font-medium text-danger">
+        <p role="alert" className="mt-4 text-caption font-medium text-danger-ink">
           {error}
         </p>
       ) : null}

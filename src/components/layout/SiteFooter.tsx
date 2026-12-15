@@ -13,7 +13,7 @@ const footerLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 bg-forest-900 text-ivory-50">
+    <footer className="mt-16 bg-brand text-on-brand">
       <Container className="py-12 sm:py-14">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
           <div>
@@ -23,7 +23,7 @@ export function SiteFooter() {
               </span>
               <p className="font-display text-lg font-semibold tracking-[0.08em]">MISS OTUKPO</p>
             </div>
-            <p className="mt-4 max-w-md text-body text-ivory-50/75">
+            <p className="mt-4 max-w-md text-body text-on-brand/75">
               The online home of the Miss Otukpo pageant: editions, contestants, voting,
               winners, and updates from Otukpo.
             </p>
@@ -38,7 +38,7 @@ export function SiteFooter() {
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-ivory-50/80 transition-colors hover:text-gold-300"
+                className="text-on-brand/80 transition-colors hover:text-gold-300"
               >
                 {link.label}
               </Link>
@@ -46,7 +46,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-ivory-50/15 pt-6 text-caption text-ivory-50/60 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-on-brand/15 pt-6 text-caption text-on-brand/60 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2026 Miss Otukpo. Prototype build.</p>
           <p>Otukpo, Benue State, Nigeria · WAT</p>
         </div>

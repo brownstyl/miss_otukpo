@@ -10,7 +10,7 @@ export function NewsArticleView({ post }: { post: NewsPost }) {
     <article className="mx-auto max-w-3xl">
       <Link
         to="/news"
-        className="inline-flex items-center gap-1.5 text-caption font-semibold text-forest-800 hover:text-forest-900"
+        className="inline-flex items-center gap-1.5 text-caption font-semibold text-accent hover:text-accent-strong"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         All news

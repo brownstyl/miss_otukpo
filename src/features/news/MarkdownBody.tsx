@@ -20,7 +20,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
     if (link) {
       const href = safeHref(link[2] ?? "");
       return href ? (
-        <a key={key} href={href} target="_blank" rel="noreferrer noopener" className="font-semibold text-forest-800 underline">
+        <a key={key} href={href} target="_blank" rel="noreferrer noopener" className="font-semibold text-accent underline">
           {link[1]}
         </a>
       ) : (

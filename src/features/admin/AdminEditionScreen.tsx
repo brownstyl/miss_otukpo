@@ -153,7 +153,7 @@ export function AdminEditionScreen({ actorId }: { actorId: string }) {
       />
 
       {error ? (
-        <p role="alert" className="mt-4 rounded-control border border-danger/30 bg-danger/5 p-3 text-caption text-danger">
+        <p role="alert" className="mt-4 rounded-control border border-danger/30 bg-danger/5 p-3 text-caption text-danger-ink">
           {error}
         </p>
       ) : null}
@@ -162,7 +162,7 @@ export function AdminEditionScreen({ actorId }: { actorId: string }) {
         <form className="mt-6 flex flex-col gap-6" noValidate onSubmit={onSubmit}>
           <EditionFormFields form={form} disabled={saving} />
           {formState.errors.root?.message ? (
-            <p role="alert" className="text-caption font-medium text-danger">
+            <p role="alert" className="text-caption font-medium text-danger-ink">
               {formState.errors.root.message}
             </p>
           ) : null}

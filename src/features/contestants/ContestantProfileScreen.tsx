@@ -76,7 +76,7 @@ export function ContestantProfileScreen({
     <Container className="py-8 sm:py-10">
       <Link
         to="/contestants"
-        className="mb-5 inline-flex items-center gap-1.5 text-caption font-semibold text-forest-800 hover:text-forest-900"
+        className="mb-5 inline-flex items-center gap-1.5 text-caption font-semibold text-accent hover:text-accent-strong"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
         All contestants
@@ -87,7 +87,7 @@ export function ContestantProfileScreen({
         votePanel={isOut ? undefined : renderVotePanel(edition, contestant, reload)}
       />
       {refreshError ? (
-        <p role="status" className="mt-4 rounded-control border border-warning/30 bg-warning/5 p-3 text-caption text-warning">
+        <p role="status" className="mt-4 rounded-control border border-warning/30 bg-warning/5 p-3 text-caption text-warning-ink">
           Live standings could not refresh. Showing the last loaded data; another refresh will be
           attempted shortly.
         </p>

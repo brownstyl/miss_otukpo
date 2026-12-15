@@ -7,10 +7,10 @@ export function RouteErrorPage() {
   return (
     <Container className="py-20 sm:py-28">
       <div role="alert" className="mx-auto max-w-xl text-center">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger/10 text-danger">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-danger/10 text-danger-ink">
           <AlertTriangle className="h-7 w-7" aria-hidden="true" />
         </span>
-        <p className="mt-6 text-label font-semibold uppercase tracking-[0.14em] text-forest-800">
+        <p className="mt-6 text-label font-semibold uppercase tracking-[0.14em] text-accent">
           Page error
         </p>
         <h1 className="mt-2 text-display-lg">Something went wrong.</h1>

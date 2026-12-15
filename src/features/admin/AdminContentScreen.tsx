@@ -37,7 +37,7 @@ export function AdminContentScreen({ actorId }: { actorId: string }) {
       />
 
       {error ? (
-        <p role="alert" className="mt-4 rounded-control border border-danger/30 bg-danger/5 p-3 text-caption text-danger">
+        <p role="alert" className="mt-4 rounded-control border border-danger/30 bg-danger/5 p-3 text-caption text-danger-ink">
           {error}
         </p>
       ) : null}

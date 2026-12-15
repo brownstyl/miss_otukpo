@@ -10,11 +10,11 @@ interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
 
 const variants: Record<BadgeVariant, string> = {
   neutral: "bg-ivory-100 text-ink-600",
-  gold: "bg-gold-300/50 text-ink-900",
-  green: "bg-forest-100 text-forest-800",
-  success: "bg-success/10 text-success",
-  warning: "bg-warning/10 text-warning",
-  danger: "bg-danger/10 text-danger",
+  gold: "bg-gold-300/50 text-on-gold dark:bg-gold-300/20 dark:text-gold-300",
+  green: "bg-accent-soft text-accent",
+  success: "bg-success/10 text-success-ink",
+  warning: "bg-warning/10 text-warning-ink",
+  danger: "bg-danger/10 text-danger-ink",
   outline: "border border-line bg-transparent text-ink-600",
 };
 

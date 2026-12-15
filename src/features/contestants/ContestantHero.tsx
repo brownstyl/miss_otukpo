@@ -66,7 +66,7 @@ export function ContestantHero({
                     href={social.href!}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="rounded-full border border-line px-3 py-1.5 text-caption font-semibold text-forest-800 hover:border-gold-500"
+                    className="rounded-full border border-line px-3 py-1.5 text-caption font-semibold text-accent hover:border-gold-500"
                   >
                     {social.label}
                   </a>

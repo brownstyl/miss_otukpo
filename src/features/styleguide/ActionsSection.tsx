@@ -55,7 +55,7 @@ export function ActionsSection() {
         <h2 id="actions-cards" className="text-display-lg">Cards</h2>
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           <Card>
-            <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+            <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
               Default
             </p>
             <h3 className="mt-2 text-heading-md">Contestant card</h3>
@@ -67,20 +67,20 @@ export function ActionsSection() {
             <p className="text-label font-semibold uppercase tracking-[0.12em] text-gold-300">
               Feature
             </p>
-            <h3 className="mt-2 text-heading-md text-ivory-50">Edition hero</h3>
-            <p className="mt-2 text-body text-ivory-50/75">
+            <h3 className="mt-2 text-heading-md text-on-brand">Edition hero</h3>
+            <p className="mt-2 text-body text-on-brand/75">
               Deep forest panels for celebratory, high-emphasis moments.
             </p>
           </Card>
           <Card variant="muted" className="flex flex-col justify-between">
             <div>
-              <p className="text-label font-semibold uppercase tracking-[0.12em] text-forest-800">
+              <p className="text-label font-semibold uppercase tracking-[0.12em] text-accent">
                 Muted
               </p>
               <h3 className="mt-2 text-heading-md">Supporting panel</h3>
               <p className="mt-2 text-body text-ink-600">Low-emphasis ivory surface.</p>
             </div>
-            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-forest-900">
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent-strong dark:text-accent">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Empty-state ready
             </span>

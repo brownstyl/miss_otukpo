@@ -1,0 +1,61 @@
+# Hero media pipeline
+
+Developer tooling for the home hero background video. Nothing here ships with the app: the outputs are static files served from `public/media/`.
+
+## Prerequisites
+
+- Node.js 18+
+- `ffmpeg` and `ffprobe` on `PATH` (developer machine only)
+
+If `ffmpeg` is missing, `scripts/probe-mp4s.js` still reports duration and resolution, because it reads MP4 container headers in pure Node.
+
+## Source footage
+
+The source video is **supplied by the project owner** and is **not included in this repository**. Place your own copy at:
+
+```
+media/source/pageant-source.mp4
+```
+
+`media/source/` is git-ignored. Never commit footage, and never commit a personal absolute path.
+
+## Clip list
+
+Timestamps are kept out of the repository because they only make sense for footage that is not in the repo.
+
+```sh
+cp media/hero.clips.example.json media/hero.clips.json
+```
+
+Edit the `startSeconds` values in `media/hero.clips.json` (also git-ignored), then run the pipeline.
+
+## Running the pipeline
+
+```sh
+node scripts/make-hero-video.mjs
+```
+
+Override the input with an argument or environment variable:
+
+```sh
+node scripts/make-hero-video.mjs --source media/source/pageant-source.mp4
+HERO_SOURCE=media/source/pageant-source.mp4 node scripts/make-hero-video.mjs
+```
+
+## Outputs
+
+Written to `public/media/` (git-ignored):
+
+| File | Format | Budget |
+|---|---|---|
+| `hero-desktop.mp4` | H.264, 1280×720, `yuv420p`, `+faststart` | ≤ 12 MB |
+| `hero-mobile.mp4` | H.264, 854×480 or smaller, same flags | ≤ 6 MB |
+| `hero-poster.jpg` | One sharp representative frame | — |
+
+Intermediates go to the git-ignored `media/work/clips/`. Nothing intermediate is written to `public/`.
+
+If a budget cannot be met at acceptable quality, the pipeline reports the real size and recommends a shorter total length instead of silently exceeding the budget.
+
+## Absent media is fine
+
+The site must run with every file in `public/media/` deleted. The hero falls back to the poster, then to a brand gradient.

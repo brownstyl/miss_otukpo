@@ -53,11 +53,11 @@ export function FinalistShareCard({
           : `${formatNumber(gap)} more valid votes to reach the threshold.`}
       </p>
 
-      <div className="mt-4 flex items-center gap-3 rounded-control bg-forest-900 p-3 text-ivory-50">
+      <div className="mt-4 flex items-center gap-3 rounded-control bg-brand p-3 text-on-brand">
         <Avatar name={profile.displayName} gradient={profile.avatarGradient} size="sm" decorative />
         <div>
           <p className="font-display text-lg font-semibold">{profile.displayName}</p>
-          <p className="text-caption text-ivory-50/70">
+          <p className="text-caption text-on-brand/70">
             {edition.name} · Rank #{row.rank}
           </p>
         </div>

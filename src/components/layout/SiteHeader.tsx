@@ -2,6 +2,7 @@ import { Crown, Menu, X } from "lucide-react";
 import { useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { buttonVariants } from "@/components/ui/buttonVariants";
+import { ThemeControl } from "@/components/layout/ThemeControl";
 import { Container } from "@/components/layout/Container";
 import { useAuthStore } from "@/store/authStore";
 import { useUiStore } from "@/store/uiStore";
@@ -19,7 +20,7 @@ const links = [
 function navClass(isActive: boolean) {
   return cn(
     "relative rounded-full px-3 py-2 text-sm font-semibold transition-colors",
-    isActive ? "text-forest-900" : "text-ink-600 hover:text-forest-900",
+    isActive ? "text-accent-strong dark:text-accent" : "text-ink-600 hover:text-accent-strong dark:hover:text-accent",
     isActive &&
       "after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-gold-500",
   );
@@ -54,10 +55,10 @@ export function SiteHeader() {
         <div className="flex h-16 items-center justify-between gap-4 sm:h-20">
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-forest-900"
+            className="flex items-center gap-2.5 text-accent-strong dark:text-accent"
             aria-label="Miss Otukpo home"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-forest-900 text-gold-500">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-gold-500">
               <Crown className="h-5 w-5" aria-hidden="true" />
             </span>
             <span className="font-display text-lg font-semibold tracking-[0.08em] sm:text-xl">
@@ -82,7 +83,7 @@ export function SiteHeader() {
             {isHydrated ? (
               <Link
                 to={accountTo}
-                className="hidden rounded-full px-3 py-2 text-sm font-semibold text-forest-800 transition-colors hover:text-forest-900 sm:inline-flex"
+                className="hidden rounded-full px-3 py-2 text-sm font-semibold text-accent transition-colors hover:text-accent-strong sm:inline-flex"
               >
                 {accountLabel}
               </Link>
@@ -93,6 +94,7 @@ export function SiteHeader() {
             >
               Vote now
             </Link>
+            <ThemeControl />
             <button
               type="button"
               className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-line bg-white text-ink-900 lg:hidden"
@@ -127,7 +129,7 @@ export function SiteHeader() {
                 className={({ isActive }) =>
                   cn(
                     "rounded-control px-3 py-2.5 text-sm font-semibold",
-                    isActive ? "bg-forest-100 text-forest-900" : "text-ink-600 hover:bg-ivory-100",
+                    isActive ? "bg-accent-soft text-accent-strong" : "text-ink-600 hover:bg-ivory-100",
                   )
                 }
               >
@@ -145,7 +147,7 @@ export function SiteHeader() {
               <Link
                 to={accountTo}
                 onClick={close}
-                className="rounded-control px-3 py-2.5 text-sm font-semibold text-forest-800 hover:bg-forest-100"
+                className="rounded-control px-3 py-2.5 text-sm font-semibold text-accent-strong hover:bg-accent-soft dark:text-accent"
               >
                 {accountLabel}
               </Link>

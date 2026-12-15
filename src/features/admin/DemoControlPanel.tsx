@@ -73,7 +73,7 @@ export function DemoControlPanel() {
             Demo-only controls. Phase switches replace sample data and reload the page.
           </p>
 
-          <p className="mt-4 text-label font-semibold uppercase tracking-[0.1em] text-forest-800">
+          <p className="mt-4 text-label font-semibold uppercase tracking-[0.1em] text-accent">
             Role
           </p>
           <div className="mt-1 flex flex-wrap gap-1">
@@ -91,7 +91,7 @@ export function DemoControlPanel() {
             ))}
           </div>
 
-          <p className="mt-4 text-label font-semibold uppercase tracking-[0.1em] text-forest-800">
+          <p className="mt-4 text-label font-semibold uppercase tracking-[0.1em] text-accent">
             Demo actions
           </p>
           <div className="mt-1 flex flex-col gap-1">
@@ -112,7 +112,7 @@ export function DemoControlPanel() {
             </Button>
           </div>
 
-          <p className="mt-4 text-label font-semibold uppercase tracking-[0.1em] text-forest-800">
+          <p className="mt-4 text-label font-semibold uppercase tracking-[0.1em] text-accent">
             Phase snapshot
           </p>
 
@@ -133,7 +133,7 @@ export function DemoControlPanel() {
           </Button>
 
           {error ? (
-            <p role="alert" className="mt-2 text-caption font-medium text-danger">
+            <p role="alert" className="mt-2 text-caption font-medium text-danger-ink">
               {error}
             </p>
           ) : null}
