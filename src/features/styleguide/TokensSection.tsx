@@ -52,7 +52,7 @@ export function TokensSection() {
           </p>
           <p className="text-body text-ink-600">Body — Standard UI and paragraph text.</p>
           <p className="text-caption text-ink-400">Caption — timestamps and helper text.</p>
-          <p className="text-label font-semibold uppercase tracking-[0.14em] text-forest-800">
+          <p className="text-label font-semibold uppercase tracking-[0.14em] text-accent">
             Label — section eyebrow
           </p>
         </div>
