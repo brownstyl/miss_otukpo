@@ -168,7 +168,7 @@ export function RegisterScreen({
               </div>
             </dl>
             {flow.error ? (
-              <p role="alert" className="mt-3 text-caption font-medium text-danger">
+              <p role="alert" className="mt-3 text-caption font-medium text-danger-ink">
                 {flow.error}
               </p>
             ) : null}
