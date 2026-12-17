@@ -161,6 +161,7 @@ These are not optional, because both features have branches that are easy to bre
 - Tests for the phase pass; no skipped tests without a documented reason.
 - No file over ~200 lines; import rules respected.
 - Responsive check at 360, 768, 1280 px.
+- `npm run check:mobile` passes: zero horizontal overflow on every route, both themes, at 320/360/390/412/768 px and under iPhone 13 / Pixel 7 emulation, with no new tap-target or input-size violations.
 - Loading, empty, and error states implemented for new data views.
 - Accessibility basics verified (keyboard, focus, labels, contrast).
 - Docs updated if behavior or decisions changed.

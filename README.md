@@ -78,11 +78,21 @@ This is a **front-end prototype** meant to show the idea to the organiser before
 
 The home hero plays a muted, looping background video behind the heading and countdown, with a brand scrim for text contrast, a Pause/Play control, and a poster that paints first. When no media is present — as in a fresh clone — the hero falls back to the poster and then to a brand gradient, and the site runs normally.
 
-The video is **supplied by the project owner** and is **not included in this repository**. It is not sample data. Any footage used during local development is placeholder material for a local demo only and is never committed, deployed, or published.
+The video is **supplied by the project owner** and is **not included in this repository**. It is not sample data. Footage assessed for this change was **not adopted**: it carried broadcaster branding and on-screen captions and left no calm area for the headline. No footage is currently approved, so the hero falls back to its poster, then to the on-brand stage reel.
 
 **Video rights: [TO CONFIRM BY OWNER]**
 
 Processed files, when present, live in `public/media/` (`hero-desktop.mp4`, `hero-mobile.mp4`, `hero-poster.jpg`). The pipeline that produces them is developer tooling in `scripts/`; it requires `ffmpeg`, is never part of the app bundle, and is documented in `media/README.md`.
+
+### Testing on a real phone
+
+Run the dev server bound to your network, then open the PC's address on the phone (same Wi-Fi):
+
+```sh
+npm run dev -- --host
+```
+
+Vite prints a Network URL such as `http://192.168.1.20:5173/`. Open that on the phone. The automated check is `npm run check:mobile` (see `docs/02-architecture.md` §5.3); it audits every route in both themes at five widths plus iPhone 13 and Pixel 7 emulation.
 
 ## Tech stack
 
