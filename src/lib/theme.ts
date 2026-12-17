@@ -6,9 +6,6 @@ export const THEME_STORAGE_KEY = "miss-otukpo:theme";
 // Persistence lives in lib/themeStorage.ts, not in the store, so the store
 // performs no I/O (docs/02). index.html reads the same key before first paint.
 
-/** Cycle order matches the order the toggle button walks through. */
-export const THEME_ORDER: readonly ThemeMode[] = ["light", "dark", "system"];
-
 export const THEME_LABELS: Record<ThemeMode, string> = {
   light: "Light",
   dark: "Dark",
@@ -23,25 +20,24 @@ export function systemPrefersDark(): boolean {
   }
 }
 
+/**
+ * The one pure decision: stored choice + system preference -> concrete theme.
+ * A first visit has no stored choice, so it follows the system; an explicit
+ * choice always wins; a corrupt or unknown value behaves like no choice.
+ */
 export function resolveTheme(mode: ThemeMode, prefersDark: boolean): ResolvedTheme {
   if (mode === "system") return prefersDark ? "dark" : "light";
   return mode;
 }
 
-export function themeLabel(mode: ThemeMode): string {
-  return THEME_LABELS[mode];
-}
-
-/** One press moves Light → Dark → System → Light. */
-export function nextThemeMode(mode: ThemeMode): ThemeMode {
-  const index = THEME_ORDER.indexOf(mode);
-  const next = THEME_ORDER[(index + 1) % THEME_ORDER.length];
-  return next ?? "system";
-}
-
-export function applyThemeClass(resolved: ResolvedTheme): void {
+/**
+ * Applies the resolved theme as `data-theme` on <html>. The attribute is what
+ * Tailwind's selector dark mode keys off; `color-scheme` follows from the
+ * token blocks in styles/tokens.css so native controls match.
+ */
+export function applyThemeAttribute(resolved: ResolvedTheme): void {
   const root = document.documentElement;
-  root.classList.toggle("dark", resolved === "dark");
+  root.dataset.theme = resolved;
 }
 
 /** Keep the mobile browser bar in step with the active theme. */
@@ -50,8 +46,6 @@ export function syncThemeColorMeta(resolved: ResolvedTheme): void {
   if (!meta) return;
   const fallback = resolved === "dark" ? "9 18 15" : "11 61 46";
   const channels =
-    getComputedStyle(document.documentElement)
-      .getPropertyValue("--color-meta-bar")
-      .trim() || fallback;
+    getComputedStyle(document.documentElement).getPropertyValue("--meta-bar").trim() || fallback;
   meta.content = `rgb(${channels})`;
 }

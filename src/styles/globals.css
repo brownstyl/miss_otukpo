@@ -5,15 +5,16 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    background-color: rgb(var(--color-ivory-50));
+    background-color: rgb(var(--surface));
   }
 
   body {
-    min-height: 100vh;
-    background-color: rgb(var(--color-ivory-50));
-    color: rgb(var(--color-ink-900));
+    min-height: 100svh;
+    background-color: rgb(var(--surface));
+    color: rgb(var(--text));
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
+    /* Colour transitions: 200 ms on surfaces and text only. Never the video. */
     transition: background-color 200ms ease, color 200ms ease;
   }
 
@@ -26,18 +27,18 @@
   }
 
   ::selection {
-    background-color: rgb(var(--color-gold-500));
-    color: rgb(var(--color-ink-900));
+    background-color: rgb(var(--gold-500));
+    color: rgb(var(--text-on-accent-fill));
   }
 
   :focus-visible {
-    outline: 2px solid rgb(var(--color-gold-600));
+    outline: 2px solid rgb(var(--focus-ring));
     outline-offset: 2px;
   }
 
-  /* Dark mode: keep form chrome comfortable, never pure black. */
-  .dark input[type="checkbox"],
-  .dark input[type="radio"] {
+  /* Dark mode: keep native form chrome comfortable, never pure black. */
+  [data-theme="dark"] input[type="checkbox"],
+  [data-theme="dark"] input[type="radio"] {
     color-scheme: dark;
   }
 }
@@ -50,7 +51,7 @@
   /* Editorial gold shimmer for the single allowed hero highlight.
      Flat gold is the default so the text can never render invisible. */
   .text-shimmer {
-    color: rgb(var(--color-gold-300));
+    color: rgb(var(--gold-300));
   }
 
   .stage-frame {
@@ -73,11 +74,11 @@
   .text-shimmer {
     background-image: linear-gradient(
       100deg,
-      rgb(var(--color-gold-300)) 0%,
-      rgb(var(--color-ivory-50)) 18%,
-      rgb(var(--color-gold-300)) 36%,
-      rgb(var(--color-gold-500)) 54%,
-      rgb(var(--color-gold-300)) 72%
+      rgb(var(--gold-300)) 0%,
+      rgb(var(--surface-inverse)) 18%,
+      rgb(var(--gold-300)) 36%,
+      rgb(var(--gold-500)) 54%,
+      rgb(var(--gold-300)) 72%
     );
     background-size: 200% auto;
     -webkit-background-clip: text;
@@ -103,6 +104,6 @@
   /* Reduced motion: the hero holds one still frame instead of cycling. */
   .text-shimmer {
     background-image: none;
-    color: rgb(var(--color-gold-300));
+    color: rgb(var(--gold-300));
   }
 }

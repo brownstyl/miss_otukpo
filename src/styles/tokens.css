@@ -1,68 +1,98 @@
-:root {
-  /* RGB channel tokens so Tailwind opacity modifiers work. Hex in comments. */
-  --color-green-950: 5 25 19; /* #051913 */
-  --color-green-900: 11 61 46; /* #0B3D2E */
-  --color-green-800: 17 80 61; /* #11503D */
-  --color-green-700: 23 101 78; /* #17654E */
-  --color-green-100: 220 235 228; /* #DCEBE4 */
-  --color-gold-600: 168 132 28; /* #A8841C */
-  --color-gold-500: 201 162 39; /* #C9A227 */
-  --color-gold-300: 232 212 138; /* #E8D48A */
+/*
+ * Semantic colour tokens. One definition per theme; components reference
+ * semantic names (surface, text, accent, border, focus, status) and never a
+ * literal colour. Values are RGB channels so Tailwind opacity modifiers work;
+ * hex is given in comments for review.
+ *
+ * Tailwind maps BOTH the semantic names and the legacy brand names in
+ * tailwind.config.ts. The legacy names (ivory, ink, line, white) are aliases of
+ * these same variables, so a component still using `bg-ivory-50` already
+ * resolves through `--surface` and flips with the theme.
+ */
 
-  /* Semantic surfaces — these flip in dark mode. */
-  --color-ivory-50: 250 247 240; /* #FAF7F0 */
-  --color-ivory-100: 243 238 227; /* #F3EEE3 */
-  --color-white: 255 255 255; /* #FFFFFF */
-  --color-ink-900: 20 32 27; /* #14201B */
-  --color-ink-600: 79 95 87; /* #4F5F57 */
-  --color-ink-400: 124 139 131; /* #7C8B83 */
-  --color-line: 227 221 208; /* #E3DDD0 */
-
-  /* Fixed text colours for filled brand surfaces — never flip. */
-  --color-on-brand: 250 247 240; /* #FAF7F0 ivory on forest */
-  --color-on-gold: 20 32 27; /* #14201B ink on gold */
-
-  /* Accent text/tint on neutral surfaces — flips to gold in dark mode. */
-  --color-accent: 17 80 61; /* #11503D */
-  --color-accent-strong: 11 61 46; /* #0B3D2E */
-  --color-accent-soft: 220 235 228; /* #DCEBE4 */
-
-  /* Status fills stay fixed; -ink variants are for text on neutral surfaces. */
-  --color-danger-600: 164 54 43; /* #A4362B */
-  --color-success-600: 31 122 85; /* #1F7A55 */
-  --color-warning-600: 138 90 11; /* #8A5A0B */
-  --color-danger-ink: 164 54 43; /* #A4362B */
-  --color-success-ink: 31 122 85; /* #1F7A55 */
-  --color-warning-ink: 138 90 11; /* #8A5A0B */
-
-  /* Browser chrome (meta theme-color) — read by lib/theme.ts. */
-  --color-meta-bar: 11 61 46; /* #0B3D2E */
-
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
+:root,
+[data-theme="light"] {
   color-scheme: light;
+
+  /* Surfaces */
+  --surface: 250 247 240; /* #FAF7F0 */
+  --surface-sunken: 243 238 227; /* #F3EEE3 */
+  --surface-raised: 255 255 255; /* #FFFFFF */
+  --surface-inverse: 11 61 46; /* #0B3D2E */
+
+  /* Text */
+  --text: 20 32 27; /* #14201B */
+  --text-muted: 79 95 87; /* #4F5F57 */
+  --text-subtle: 124 139 131; /* #7C8B83 */
+  --text-on-inverse: 250 247 240; /* #FAF7F0 */
+  --text-on-accent-fill: 20 32 27; /* #14201B */
+
+  /* Accent (links, eyebrows, active nav) */
+  --accent: 17 80 61; /* #11503D */
+  --accent-strong: 11 61 46; /* #0B3D2E */
+  --accent-soft: 220 235 228; /* #DCEBE4 */
+
+  /* Borders and focus */
+  --border: 227 221 208; /* #E3DDD0 — dividers only, 1.35:1 */
+  --border-strong: 138 145 139; /* #8A918B — control boundary, 3.23:1 */
+  --focus-ring: 168 132 28; /* #A8841C — 3.28:1 on surface */
+
+  /* Status: fills (with dark text) and text-on-neutral variants */
+  --danger-fill: 164 54 43; /* #A4362B */
+  --success-fill: 31 122 85; /* #1F7A55 */
+  --warning-fill: 138 90 11; /* #8A5A0B */
+  --danger-text: 164 54 43; /* #A4362B — 6.69:1 on raised */
+  --success-text: 31 122 85; /* #1F7A55 — 5.29:1 */
+  --warning-text: 138 90 11; /* #8A5A0B — 5.92:1 */
+
+  /* Brand ramp: fixed in both themes (fills, gradients, inverse panels) */
+  --brand-950: 5 25 19; /* #051913 */
+  --brand-900: 11 61 46; /* #0B3D2E */
+  --brand-800: 17 80 61; /* #11503D */
+  --brand-700: 23 101 78; /* #17654E */
+  --brand-100: 220 235 228; /* #DCEBE4 */
+  --gold-600: 168 132 28; /* #A8841C */
+  --gold-500: 201 162 39; /* #C9A227 */
+  --gold-300: 232 212 138; /* #E8D48A */
+
+  /* Browser chrome */
+  --meta-bar: 11 61 46; /* #0B3D2E */
 }
 
-.dark {
-  /* Warm near-black page, elevated card, gold accent type. AA-checked pairs. */
-  --color-ivory-50: 9 18 15; /* #09120F */
-  --color-ivory-100: 15 29 24; /* #0F1D18 */
-  --color-white: 18 32 26; /* #12201A */
-  --color-ink-900: 242 237 226; /* #F2EDE2 */
-  --color-ink-600: 176 184 176; /* #B0B8B0 */
-  --color-ink-400: 130 142 134; /* #828E86 */
-  --color-line: 84 112 94; /* #54705E — ~3:1 against cards for control borders */
-
-  --color-accent: 232 212 138; /* #E8D48A */
-  --color-accent-strong: 243 224 160; /* #F3E0A0 */
-  --color-accent-soft: 22 48 38; /* #163026 */
-
-  --color-gold-600: 232 212 138; /* focus ring stays visible on dark */
-
-  --color-danger-ink: 240 150 136; /* #F09688 */
-  --color-success-ink: 94 214 168; /* #5ED6A8 */
-  --color-warning-ink: 236 190 96; /* #ECBE60 */
-
-  --color-meta-bar: 9 18 15; /* #09120F */
+[data-theme="dark"] {
   color-scheme: dark;
+
+  /* Gala night: deep green-black surfaces, lifted cards, ivory text */
+  --surface: 9 18 15; /* #09120F */
+  --surface-sunken: 15 29 24; /* #0F1D18 */
+  --surface-raised: 18 32 26; /* #12201A */
+  --surface-inverse: 11 61 46; /* #0B3D2E */
+
+  --text: 242 237 226; /* #F2EDE2 — 16.28:1 on surface */
+  --text-muted: 176 184 176; /* #B0B8B0 — 9.35:1 */
+  --text-subtle: 130 142 134; /* #828E86 — 5.58:1 */
+  --text-on-inverse: 250 247 240; /* #FAF7F0 */
+  --text-on-accent-fill: 20 32 27; /* #14201B */
+
+  --accent: 232 212 138; /* #E8D48A — 12.87:1 */
+  --accent-strong: 243 224 160; /* #F3E0A0 */
+  --accent-soft: 22 48 38; /* #163026 */
+
+  --border: 84 112 94; /* #54705E — 3.09:1 on raised */
+  --border-strong: 110 138 119; /* #6E8A77 — 4.46:1 */
+  --focus-ring: 232 212 138; /* #E8D48A — 12.87:1 */
+
+  --danger-fill: 164 54 43; /* #A4362B */
+  --success-fill: 31 122 85; /* #1F7A55 */
+  --warning-fill: 138 90 11; /* #8A5A0B */
+  --danger-text: 240 150 136; /* #F09688 — 7.55:1 on raised */
+  --success-text: 94 214 168; /* #5ED6A8 — 9.34:1 */
+  --warning-text: 236 190 96; /* #ECBE60 — 9.70:1 */
+
+  --meta-bar: 9 18 15; /* #09120F */
+}
+
+:root {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Manrope", "Segoe UI", system-ui, sans-serif;
 }

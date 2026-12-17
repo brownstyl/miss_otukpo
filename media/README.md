@@ -7,7 +7,7 @@ Developer tooling for the home hero background video. Nothing here ships with th
 - Node.js 18+
 - `ffmpeg` and `ffprobe` on `PATH` (developer machine only)
 
-If `ffmpeg` is missing, `scripts/probe-mp4s.js` still reports duration and resolution, because it reads MP4 container headers in pure Node.
+Install `ffmpeg` and `ffprobe` (on Windows: `winget install --id Gyan.FFmpeg -e`), then reopen the terminal so `PATH` refreshes. `ffprobe` reports the video's duration, resolution, frame rate, codecs, and whether it has audio.
 
 ## Source footage
 
@@ -56,6 +56,8 @@ Intermediates go to the git-ignored `media/work/clips/`. Nothing intermediate is
 
 If a budget cannot be met at acceptable quality, the pipeline reports the real size and recommends a shorter total length instead of silently exceeding the budget.
 
+Renditions are **source-aware**: the pipeline never encodes larger than the source resolution, and the summary table reports both the requested and the chosen size.
+
 ## Absent media is fine
 
-The site must run with every file in `public/media/` deleted. The hero falls back to the poster, then to a brand gradient.
+The site must run with every file in `public/media/` deleted. The hero falls back to the poster, then to the on-brand stage reel.

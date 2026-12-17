@@ -45,7 +45,7 @@ export function VoteIntegrityPanel({
               cy="56"
               r="44"
               fill="none"
-              stroke="rgb(var(--color-ivory-100))"
+              stroke="rgb(var(--surface-sunken))"
               strokeWidth="10"
             />
             {validArc > 0 ? (
@@ -54,7 +54,7 @@ export function VoteIntegrityPanel({
                 cy="56"
                 r="44"
                 fill="none"
-                stroke="rgb(var(--color-green-700))"
+                stroke="rgb(var(--brand-700))"
                 strokeWidth="10"
                 strokeDasharray={`${validArc} ${circumference - validArc}`}
               />
@@ -65,7 +65,7 @@ export function VoteIntegrityPanel({
                 cy="56"
                 r="44"
                 fill="none"
-                stroke="rgb(var(--color-danger-600))"
+                stroke="rgb(var(--danger-fill))"
                 strokeWidth="10"
                 strokeDasharray={`${invalidArc} ${circumference - invalidArc}`}
                 strokeDashoffset={-validArc}

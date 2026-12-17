@@ -4,46 +4,87 @@ const token = (name: string) => `rgb(var(${name}) / <alpha-value>)`;
 
 const config: Config = {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
-  darkMode: "class",
+  // Attribute-based dark mode, supported by Tailwind 3.4.19. The inline script
+  // in index.html sets data-theme before first paint so there is no flash.
+  darkMode: ["selector", '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
+        /* Semantic tokens — the only colours components should reference. */
+        surface: {
+          DEFAULT: token("--surface"),
+          sunken: token("--surface-sunken"),
+          raised: token("--surface-raised"),
+          inverse: token("--surface-inverse"),
+        },
+        content: {
+          DEFAULT: token("--text"),
+          muted: token("--text-muted"),
+          subtle: token("--text-subtle"),
+          "on-inverse": token("--text-on-inverse"),
+          "on-fill": token("--text-on-accent-fill"),
+        },
+        /* `accent` also serves as the semantic text colour name used in components. */
+        accent: {
+          DEFAULT: token("--accent"),
+          strong: token("--accent-strong"),
+          soft: token("--accent-soft"),
+        },
+        border: {
+          DEFAULT: token("--border"),
+          strong: token("--border-strong"),
+        },
+        "focus-ring": token("--focus-ring"),
+
+        status: {
+          danger: token("--danger-fill"),
+          success: token("--success-fill"),
+          warning: token("--warning-fill"),
+          "danger-text": token("--danger-text"),
+          "success-text": token("--success-text"),
+          "warning-text": token("--warning-text"),
+        },
+
+        /* Brand ramp — fixed in both themes. */
+        brand: token("--brand-900"),
         forest: {
-          950: token("--color-green-950"),
-          900: token("--color-green-900"),
-          800: token("--color-green-800"),
-          700: token("--color-green-700"),
-          100: token("--color-green-100"),
+          950: token("--brand-950"),
+          900: token("--brand-900"),
+          800: token("--brand-800"),
+          700: token("--brand-700"),
+          100: token("--brand-100"),
         },
         gold: {
-          600: token("--color-gold-600"),
-          500: token("--color-gold-500"),
-          300: token("--color-gold-300"),
+          600: token("--gold-600"),
+          500: token("--gold-500"),
+          300: token("--gold-300"),
         },
+
+        /*
+         * Legacy aliases, mapped onto the semantic variables so existing
+         * components are already theme-correct. New code must use the
+         * semantic names above; these exist so the migration is incremental
+         * rather than a single 474-occurrence rewrite.
+         */
         ivory: {
-          50: token("--color-ivory-50"),
-          100: token("--color-ivory-100"),
+          50: token("--surface"),
+          100: token("--surface-sunken"),
         },
+        white: token("--surface-raised"),
         ink: {
-          900: token("--color-ink-900"),
-          600: token("--color-ink-600"),
-          400: token("--color-ink-400"),
+          900: token("--text"),
+          600: token("--text-muted"),
+          400: token("--text-subtle"),
         },
-        line: token("--color-line"),
-        brand: token("--color-green-900"),
-        "on-brand": token("--color-on-brand"),
-        "on-gold": token("--color-on-gold"),
-        accent: {
-          DEFAULT: token("--color-accent"),
-          strong: token("--color-accent-strong"),
-          soft: token("--color-accent-soft"),
-        },
-        danger: token("--color-danger-600"),
-        "danger-ink": token("--color-danger-ink"),
-        success: token("--color-success-600"),
-        "success-ink": token("--color-success-ink"),
-        warning: token("--color-warning-600"),
-        "warning-ink": token("--color-warning-ink"),
+        line: token("--border"),
+        "on-brand": token("--text-on-inverse"),
+        "on-gold": token("--text-on-accent-fill"),
+        danger: token("--danger-fill"),
+        "danger-ink": token("--danger-text"),
+        success: token("--success-fill"),
+        "success-ink": token("--success-text"),
+        warning: token("--warning-fill"),
+        "warning-ink": token("--warning-text"),
       },
       fontFamily: {
         display: ["Fraunces", "Georgia", "serif"],
@@ -72,29 +113,10 @@ const config: Config = {
         container: "1200px",
       },
       keyframes: {
-        spotlight: {
-          "0%, 100%": { opacity: "0.55", transform: "translateX(-4%) scale(1)" },
-          "50%": { opacity: "0.8", transform: "translateX(4%) scale(1.06)" },
-        },
-        "crown-glow": {
-          "0%, 100%": { filter: "drop-shadow(0 0 6px rgb(201 162 39 / 0.35))" },
-          "50%": { filter: "drop-shadow(0 0 22px rgb(232 212 138 / 0.75))" },
-        },
         shimmer: {
           "0%": { backgroundPosition: "0% 50%" },
           "100%": { backgroundPosition: "200% 50%" },
         },
-        drift: {
-          "0%, 100%": { transform: "translate3d(0, 0, 0)" },
-          "33%": { transform: "translate3d(1.5%, -1.5%, 0)" },
-          "66%": { transform: "translate3d(-1%, 1%, 0)" },
-        },
-      },
-      animation: {
-        spotlight: "spotlight 9s ease-in-out infinite",
-        "crown-glow": "crown-glow 3.5s ease-in-out infinite",
-        shimmer: "shimmer 6s linear infinite",
-        drift: "drift 18s ease-in-out infinite",
       },
     },
   },

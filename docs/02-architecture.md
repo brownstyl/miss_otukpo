@@ -160,7 +160,16 @@ The consequences are deliberate:
 - A fresh clone **runs the site with no ffmpeg installed** and no media files present; the hero falls back to the poster, then to a brand gradient.
 - The pipeline is reproducible from the script and a clip list, not from remembered command lines.
 - `ffmpeg` may be absent, so the script must check for it and report exact Windows install instructions instead of failing obscurely.
-- The committed probe helper (`scripts/probe-mp4s.js`) is pure Node and reads container headers directly, so basic metadata is still available when ffmpeg is missing.
+- Metadata (duration, resolution, frame rate, codecs, audio presence) comes from `ffprobe`, which is the single authority. No container-parsing helper exists in the repository.
+
+### 5.3 `check:mobile` is development tooling, not an app dependency
+
+`npm run check:mobile` runs `scripts/check-mobile.mjs`, an overflow and touch-target audit. It is **never imported by `src/`**, never bundled, and has no effect on the running app.
+
+- **Why `playwright-core`, not `playwright`:** the full package downloads browser binaries on install; `playwright-core` does not. The checker launches the machine's installed Google Chrome with `channel: "chrome"`, so a clone needs no ~150 MB browser download. This is the deliberate difference from the usual Playwright setup and is recorded here as the justification the change request asks for.
+- **What it does:** opens every route in `docs/05` for the right role (public, contestant, admin — role sessions are written to the demo `session` key, not clicked through the UI), in both themes, at 320, 360, 390, 412 and 768 px. For each route and width it reports horizontal page overflow (`scrollWidth > clientWidth`), the elements extending past the viewport edge with their selectors and overflow distance, clipped text, tap targets under 44×44 px, and inputs whose computed font size is under 16 px (iOS Safari zooms those on focus).
+- **How it runs:** it starts the Vite dev server itself if nothing is listening on `CHECK_BASE_URL` (default `http://localhost:5173`), and exits non-zero when any route overflows.
+- **Why not `overflow-x: hidden`:** the checker exists so overflow is *fixed*, not masked. Global horizontal clipping is prohibited by `docs/07`; it breaks `position: sticky` and hides the real offender.
 
 ## 6. Business rules placement
 

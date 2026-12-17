@@ -80,7 +80,7 @@ export function ActionsSection() {
               <h3 className="mt-2 text-heading-md">Supporting panel</h3>
               <p className="mt-2 text-body text-ink-600">Low-emphasis ivory surface.</p>
             </div>
-            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent-strong dark:text-accent">
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent-strong">
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Empty-state ready
             </span>

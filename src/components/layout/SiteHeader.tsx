@@ -20,7 +20,7 @@ const links = [
 function navClass(isActive: boolean) {
   return cn(
     "relative rounded-full px-3 py-2 text-sm font-semibold transition-colors",
-    isActive ? "text-accent-strong dark:text-accent" : "text-ink-600 hover:text-accent-strong dark:hover:text-accent",
+    isActive ? "text-accent-strong" : "text-content-muted hover:text-accent-strong",
     isActive &&
       "after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-gold-500",
   );
@@ -50,12 +50,12 @@ export function SiteHeader() {
   }, [isOpen, close]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-ivory-50/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-surface/90 backdrop-blur">
       <Container>
         <div className="flex h-16 items-center justify-between gap-4 sm:h-20">
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-accent-strong dark:text-accent"
+            className="flex items-center gap-2.5 text-accent-strong"
             aria-label="Miss Otukpo home"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-gold-500">
@@ -97,7 +97,7 @@ export function SiteHeader() {
             <ThemeControl />
             <button
               type="button"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-control border border-line bg-white text-ink-900 lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-control border border-border bg-surface-raised text-content lg:hidden"
               aria-expanded={isOpen}
               aria-controls="mobile-navigation"
               aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
@@ -117,7 +117,7 @@ export function SiteHeader() {
         <nav
           id="mobile-navigation"
           aria-label="Mobile navigation"
-          className="absolute inset-x-0 top-full max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-line bg-ivory-50 shadow-soft lg:hidden"
+          className="absolute inset-x-0 top-full max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-border bg-surface shadow-soft lg:hidden"
         >
           <Container className="flex flex-col gap-1 py-3">
             {links.map((link) => (
@@ -129,7 +129,9 @@ export function SiteHeader() {
                 className={({ isActive }) =>
                   cn(
                     "rounded-control px-3 py-2.5 text-sm font-semibold",
-                    isActive ? "bg-accent-soft text-accent-strong" : "text-ink-600 hover:bg-ivory-100",
+                    isActive
+                      ? "bg-accent-soft text-accent-strong"
+                      : "text-content-muted hover:bg-surface-sunken",
                   )
                 }
               >
@@ -147,11 +149,16 @@ export function SiteHeader() {
               <Link
                 to={accountTo}
                 onClick={close}
-                className="rounded-control px-3 py-2.5 text-sm font-semibold text-accent-strong hover:bg-accent-soft dark:text-accent"
+                className="rounded-control px-3 py-2.5 text-sm font-semibold text-accent-strong hover:bg-accent-soft"
               >
                 {accountLabel}
               </Link>
             ) : null}
+            {/* The spec requires the theme control in the mobile menu too. */}
+            <div className="mt-2 flex items-center justify-between rounded-control border border-border px-3 py-2">
+              <span className="text-caption text-content-muted">Theme</span>
+              <ThemeControl />
+            </div>
           </Container>
         </nav>
       ) : null}

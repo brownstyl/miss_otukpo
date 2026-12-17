@@ -48,7 +48,7 @@ export function DemoControlPanel() {
   return (
     <div className="fixed bottom-4 left-4 z-50 flex flex-col items-start gap-2">
       {open ? (
-        <div className="max-h-[calc(100vh-6rem)] w-[20rem] overflow-y-auto rounded-feature border border-line bg-ivory-50 p-4 shadow-lift">
+        <div className="max-h-[calc(100svh-6rem)] w-[20rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-feature border border-line bg-ivory-50 p-4 shadow-lift">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="flex items-center gap-2 font-display text-lg font-semibold text-ink-900">

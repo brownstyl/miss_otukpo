@@ -46,9 +46,11 @@ The site ships with **light and dark** themes as first-class options. A first vi
 
 **Mood.** *Light — daylight:* warm ivory and white surfaces, deep-green navigation and headings, gold used mostly as fills (gold **text** only at large sizes, per the contrast rules above), soft warm shadows. *Dark — gala night:* deep green-black surfaces (never pure black), slightly lifted cards, ivory text rather than pure white to avoid glare, gold as the hero accent with a restrained glow on primary actions. Elevation in dark mode is drawn with border and glow instead of dark shadows. Photography and video are never inverted, filtered, or dimmed by the theme.
 
-**Mechanism.** A single `data-theme="light|dark"` attribute on `<html>` selects the token set, and the CSS `color-scheme` property is set alongside it so native controls, scrollbars, and form widgets match. Tailwind's dark mode is configured to key off that attribute, using the config form the installed Tailwind version supports. A small inline script in `index.html` applies the attribute before first paint, so a reload never flashes the wrong theme.
+**Mechanism.** A single `data-theme="light|dark"` attribute on `<html>` selects the token set, and the CSS `color-scheme` property is set alongside it so native controls, scrollbars, and form widgets match. Tailwind 3.4.19 is configured with `darkMode: ["selector", '[data-theme="dark"]']`, so `dark:` variants key off that attribute rather than the OS. A small inline script in `index.html` applies the attribute before first paint, so a reload never flashes the wrong theme.
 
-**Semantic tokens.** Components use semantic classes only — never scattered `dark:` overrides and never hard-coded hex values. The values live once in `styles/tokens.css`:
+**Toggle behaviour.** The header and the mobile menu each carry a Sun/Moon button with `aria-pressed` reflecting whether dark mode is active. A first visit with no stored choice follows the system and keeps following live OS changes; pressing the button commits an explicit `light` or `dark` choice, which is remembered and wins over later OS changes. Returning to "system" clears the stored key, which resumes live following.
+
+**Semantic tokens.** Components use semantic classes only — never scattered `dark:` overrides and never hard-coded hex values. Every token is defined once per theme in `styles/tokens.css`; Tailwind maps both these semantic names and the legacy brand names onto the same variables, so the migration is incremental without breaking existing markup.
 
 | Semantic token | Light | Dark | Use |
 |---|---|---|---|
@@ -67,12 +69,9 @@ The site ships with **light and dark** themes as first-class options. A first vi
 | `--border` | `#E3DDD0` | `#54705E` | Decorative dividers |
 | `--border-strong` | `#8A918B` | `#6E8A77` | Control boundaries (needs 3:1) |
 | `--focus-ring` | `#A8841C` | `#E8D48A` | Focus outline |
-| `--danger-text` | `#A4362B` | `#F09688` | Error text on neutral surfaces |
-| `--success-text` | `#1F7A55` | `#5ED6A8` | Success text |
-| `--warning-text` | `#8A5A0B` | `#ECBE60` | Warning text |
-| `--danger-fill` | `#A4362B` | `#A4362B` | Destructive button fill |
-| `--gold-500` | `#C9A227` | `#C9A227` | Primary accent fill, borders |
-| `--gold-300` | `#E8D48A` | `#E8D48A` | Highlights on dark surfaces |
+| `--danger-text` / `--success-text` / `--warning-text` | `#A4362B` / `#1F7A55` / `#8A5A0B` | `#F09688` / `#5ED6A8` / `#ECBE60` | Status text on neutral surfaces |
+| `--danger-fill` / `--success-fill` / `--warning-fill` | `#A4362B` / `#1F7A55` / `#8A5A0B` | same | Status fills (with light text) |
+| `--brand-950/900/800/700/100`, `--gold-600/500/300` | fixed | fixed | Brand ramp, identical in both themes |
 
 **Measured contrast.** Ratios are computed with the WCAG 2.1 relative-luminance formula against the surface each pair is actually used on, and are reproducible with `scripts/contrast-check.mjs`. Body text targets 4.5:1; large text and UI components target 3:1.
 
@@ -100,9 +99,11 @@ The site ships with **light and dark** themes as first-class options. A first vi
 
 **Component retuning.** Status colours, badges, the `VoteBar` fill and its threshold marker, avatar gradients, skeletons, focus rings, and table zebra rows each need values chosen per theme; no component carries a one-off `dark:` colour override. Skeletons use `--surface-sunken` with a shimmer that is visible in both themes. Focus rings must remain clearly visible in both, including on gold fills, where the ring is drawn in `--text` rather than gold.
 
+**Documented deviation — stage-reel artwork.** `StageScene.tsx` (the vector fallback) contains literal brand hex values in SVG `stopColor`/`fill` attributes. This is fixed artwork depicting stage lighting, identical in both themes, not a theme token; SVG presentation attributes cannot carry Tailwind classes. It is the only place in `src/` with literal colours, and it is reviewed when the brand palette changes.
+
 **Transitions.** Colour transitions run for about **200 ms on surfaces and text only**. The video is never transitioned. All theme transitions are disabled under `prefers-reduced-motion: reduce`.
 
-**Toggle.** A Sun/Moon button appears in the header and again in the mobile menu. It has an accessible name that states the current and next theme, sets `aria-pressed` to reflect whether dark is active, and is fully keyboard operable with the standard focus ring.
+**Toggle.** A Sun/Moon button appears in the header and again in the mobile menu. Its accessible name states the current theme and what pressing it will do, and `aria-pressed` reflects whether dark is active; it is a native button, so it is keyboard operable with the standard focus ring.
 
 ### Hero background video
 
@@ -110,9 +111,10 @@ The home hero's flat green background is replaced by owner-supplied footage with
 
 - **Scrim.** A gradient overlay in `green-900` keeps hero text readable on every frame. Hero text stays ivory in both themes. Scrim opacity is tuned so display and body text meet WCAG AA against the **brightest sampled frames** of the clip, not against an average frame.
 - **Measured ratios.** The brightest-frame samples and resulting ratios are recorded here in Step 2 of the hero change request, before the component ships. They are deliberately left unstated until measured; no ratio in this section may be assumed.
-- **Renditions.** Two files are produced — a desktop rendition (1280×720, ≤ 12 MB) and a phone rendition (854×480 or smaller, ≤ 6 MB) — plus a poster image. The rendition is chosen in JavaScript with `matchMedia`; the `media` attribute of `<source>` is not used, because browsers ignore it for video.
+- **Renditions.** Two files are produced — a desktop rendition (target 1280×720, ≤ 12 MB) and a phone rendition (target 854×480, ≤ 6 MB) — plus a poster image. **Renditions are source-aware: the pipeline never encodes larger than the source resolution**, so 480p footage yields 854×480 and 640×360 rather than an upscale, and the summary table reports both the requested and the chosen size. The rendition is chosen in JavaScript with `matchMedia`; the `media` attribute of `<source>` is not used, because browsers ignore it for video.
 - **Poster first.** The poster paints first as the LCP element, then the video starts. The hero height is reserved before media loads, so there is no layout shift.
-- **Fallback chain.** Video fails → poster → brand gradient. A missing file, a network error, or a fresh clone without media must all render correctly and silently; no broken box and no console noise. The site works with the video files absent.
+- **Fallback chain.** Video → poster → **stage reel**. The stage reel (see §6) is the final fallback rather than a flat gradient, so the hero always shows something on-brand. A missing file, a network error, or a fresh clone without media must all render correctly and silently; no broken box and no console noise. The site works with the video files absent.
+- **Assessed footage.** Footage supplied for this change was reviewed against these requirements and **not adopted**: it carried broadcaster branding and on-screen captions, and its composition left no calm area for the headline. No footage is approved for the hero, so `public/media/` stays empty and the stage reel renders. The pipeline remains ready for licensed footage from the owner.
 - **Motion and data.** With `prefers-reduced-motion: reduce`, or when the browser reports `saveData`, only the poster is shown and the video is not loaded at all.
 - **Pause control.** Moving content that autoplays for more than five seconds needs a pause control (WCAG 2.2.2), so a visible, keyboard-accessible Pause/Play button with an accessible name sits on the hero. The video also pauses when the tab is hidden or the hero scrolls out of view, and resumes when it returns.
 
@@ -204,7 +206,12 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 | `≥ 1024px` (check 1280px) | 3–4 column grids; sticky profile vote card; admin sidebar visible; max 1200px |
 
 - Tables become labeled stacked cards below 768 px.
-- Never allow horizontal page scroll; diagram-like elements get their own scroll container if needed.
+- None of the following may introduce page overflow at 320, 360, 390, 412 or 768 px, in either theme: `check:mobile` must report `horizontal page overflow: 0`.
+- Tap targets are at least 44 × 44 px (icon buttons are 44 px; footer and standalone links carry `min-h-11`; inline links inside a paragraph are exempt).
+- Form controls are at least 16 px font size on phones (`text-base sm:text-sm`) so iOS Safari does not zoom on focus.
+- Fixed chrome (Demo controls, toasts, sticky bars) must not cover interactive content; the checker reports overlaps.
+- The home hero uses `min-h-svh` and must fit one phone screen height (`svh`/`dvh`, never `100vh`).
+- `npm run check:mobile` is the automated evidence for all of the above (see `02-architecture.md` §5.3).
 - Tap targets ≥ 44 × 44 px.
 - Test at 360, 390, 768, 1024, 1280 px.
 
@@ -277,8 +284,8 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 ## 13. Design acceptance checklist
 
 - [x] Tokens implemented once in `styles/tokens.css` and mapped to Tailwind.
-- [x] Light, dark, and system themes implemented with `darkMode: "class"`, a persisted preference, a no-flash boot script, and a header toggle.
-- [x] Home hero stage reel: six decorative views at 10 s, faded under the heading and countdown, pause and view controls, reduced-motion still frame. **(Superseded by the hero background video in Step 2 of the change request; removed when that component lands.)**
+- [x] Light and dark themes implemented with `data-theme` and Tailwind selector dark mode, a persisted preference, a no-flash boot script, and Sun/Moon toggles in the header and mobile menu.
+- [x] Home hero stage reel: six decorative views at 10 s, faded under the heading and countdown, pause and view controls, reduced-motion still frame. **Now the final fallback in the hero media chain (video → poster → stage reel).**
 - [x] Fraunces italic display axis loaded for hero emphasis.
 - [ ] Every listed primitive exists in the style guide with all states.
 - [x] Mobile layouts verified at 360 px with no horizontal scroll (Phase 6 smoke check recorded for 360, 390, 768, 1024, and 1280 px).

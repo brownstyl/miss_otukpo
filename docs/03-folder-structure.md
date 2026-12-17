@@ -222,9 +222,10 @@ Public-site slices, all within the existing layer rules:
 - `app/router.tsx` lazy-loads route pages and the demo panel to keep the initial bundle smaller.
 - Phase 6 includes the admin create-edition form, date-gated manual phase-transition controls, selected-edition registration filtering, synchronized failure-injection state, a distinct route-error recovery view, guarded unsaved content edits, and 30-second public standings refresh.
 - `VoteStandingsChart`, `VoteIntegrityPanel`, and `RevenueSummaryPanel` provide accessible finalist vote bars, a vote-integrity doughnut, and a collected/refunded payment bar comparison on the existing admin dashboard and voting-control screens.
-- Theme support: `src/lib/theme.ts` (pure helpers: mode resolution, cycle order, persisted read), `src/store/themeStore.ts` (zustand persist), `src/app/ThemeProvider.tsx` (applies the class and follows the OS setting), `src/components/ui/ThemeToggle.tsx` (header control), and `src/features/styleguide/ThemeSection.tsx` (style-guide documentation). `tests/lib/theme.test.ts` covers the cycle and resolution rules.
-- Home hero stage reel (interim, superseded by the hero background video component): `src/features/home/stageReel.ts` (clip data and 10 s duration; optional `source` for real footage under `public/stage/`), `useStageReel.ts` (timing, visibility pause, reduced motion), `StageScene.tsx` (original vector scenes), and `HeroVideoBackdrop.tsx` (crossfade, veils, controls).
-- `index.html` carries an inline pre-paint theme script; `tailwind.config.ts` uses `darkMode: "class"`.
+- Theme support: `src/lib/theme.ts` (pure resolution `resolveTheme`, system query, `applyThemeAttribute`, meta sync), `src/lib/themeStorage.ts` (the only storage access for the theme key), `src/store/themeStore.ts` (state only: mode + resolved), `src/app/ThemeProvider.tsx` (hydrates, persists, applies `data-theme`, follows the OS while "system"), `src/components/ui/ThemeToggle.tsx` (presentational Sun/Moon with `aria-pressed`), `src/components/layout/ThemeControl.tsx` (store-connected wrapper), and `src/features/styleguide/ThemeSection.tsx` (style-guide documentation). `tests/lib/theme.test.ts` covers resolution, the attribute, and persistence.
+- `BackgroundVideo` (`src/components/ui/BackgroundVideo.tsx`) — generic, imports only `lib` and React. Props in, no feature or store coupling.
+- Home hero stage reel (**retained as the final fallback**, not superseded): `src/features/home/stageReel.ts` (clip data and 10 s duration), `useStageReel.ts` (timing, visibility pause, reduced motion), `StageScene.tsx` (original vector scenes), and `HeroVideoBackdrop.tsx` (crossfade, veils, controls).
+- `index.html` carries an inline pre-paint theme script that sets `data-theme`; `tailwind.config.ts` uses `darkMode: ["selector", '[data-theme="dark"]']`.
 - The final manual acceptance pass and five-minute walkthrough remain.
 
 ## 11. Hero media change: new folders (Step 0 contract)
@@ -233,7 +234,7 @@ Three folders are added for the hero background video. Each is deliberate, and t
 
 | Folder | Committed? | Purpose | Why it cannot live elsewhere |
 |---|---|---|---|
-| `scripts/` | Yes (scripts only) | Node tooling: the video pipeline (`make-hero-video.mjs`), the metadata probe (`probe-mp4s.js`), and the contrast checker that produces the tables in `07`. | These are developer tools, not app code. They must not be imported by `src/`, must not enter the bundle, and must not depend on React or Vite. Keeping them outside `src/` makes that impossible rather than merely discouraged. Pure Node, no npm dependencies. |
+| `scripts/` | Yes (scripts only) | Node tooling: the video pipeline (`make-hero-video.mjs`) and the contrast checker that produces the tables in `07`. | These are developer tools, not app code. They must not be imported by `src/`, must not enter the bundle, and must not depend on React or Vite. Keeping them outside `src/` makes that impossible rather than merely discouraged. Pure Node, no npm dependencies. |
 | `media/` | Ignored (work area) | Source footage (`media/source/`), intermediate cuts (`media/work/clips/`), the real clip list (`media/hero.clips.json`), and the pipeline readme. | The source footage is third-party placeholder material that must never be committed or published, and the intermediates are disposable. Git-ignored so a clone never carries unlicensed media or large working files. `media/README.md` and `media/hero.clips.example.json` are the only committed files. |
 | `public/media/` | Outputs ignored; `.gitkeep` committed | The three processed deliverables: `hero-desktop.mp4`, `hero-mobile.mp4`, `hero-poster.jpg`. | Vite serves `public/` as static assets, so referenced URLs resolve with no import. This is the only place processed media may go: it keeps final files apart from the git-ignored work area while staying addressable as `/media/hero-desktop.mp4`. |
 
@@ -247,6 +248,7 @@ Three folders are added for the hero background video. Each is deliberate, and t
 **Documented deviations from §1's tree (Step 0)**
 
 - `scripts/contrast-check.mjs` — a small Node helper that recomputes every WCAG ratio printed in `07`. It exists so the contrast tables are reproducible rather than asserted; it is not app code and is never imported by `src/`.
-- `scripts/probe-mp4s.js` — the pre-existing metadata probe. It reads MP4 container headers in pure Node, so duration and resolution are available even when `ffmpeg` is not installed. Reused rather than duplicated, as the change request allows.
+- `scripts/migrate-colour-classes.mjs` — one-shot codemod that rewrites legacy colour utility classes (`bg-ivory-50`, `text-ink-600`, …) to semantic names (`bg-surface`, `text-content-muted`, …). Dry-run by default; `--write` applies. It is a migration aid, safe to delete once no legacy classes remain.
 - `hero-change-request.local.md` — the spec itself, git-ignored by the `*.local.md` rule; never committed.
+- **Removed:** `scripts/probe-mp4s.js` (interim container-header probe). It existed only as a fallback for a machine without `ffmpeg`; once `ffmpeg`/`ffprobe` were installed, `ffprobe` became the authority and the helper was deleted along with its references.
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowRight, Crown } from "lucide-react";
 import { Link } from "react-router-dom";
+import { BackgroundVideo } from "@/components/ui/BackgroundVideo";
 import { Countdown } from "@/components/ui/Countdown";
 import { buttonVariants } from "@/components/ui/buttonVariants";
 import { HeroVideoBackdrop } from "@/features/home/HeroVideoBackdrop";
@@ -13,10 +14,20 @@ export function HomeHero({ edition, badge }: { edition: Edition; badge?: ReactNo
   const votingOpen = edition.status === "voting_open";
 
   return (
-    <section className="relative isolate overflow-hidden bg-forest-950 text-on-brand">
-      <HeroVideoBackdrop />
+    <section className="relative isolate min-h-svh overflow-hidden bg-forest-950 text-on-brand">
+      {/*
+        Media chain: owner-supplied video → poster → stage reel.
+        No footage is approved for this demo, so public/media is empty; the
+        poster fails to load and the stage reel renders instead.
+      */}
+      <BackgroundVideo
+        desktopSrc="/media/hero-desktop.mp4"
+        mobileSrc="/media/hero-mobile.mp4"
+        posterSrc="/media/hero-poster.jpg"
+        fallback={<HeroVideoBackdrop />}
+      />
 
-      <div className="relative mx-auto w-full max-w-container px-4 py-14 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+      <div className="relative mx-auto w-full max-w-container px-4 py-10 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-3">
