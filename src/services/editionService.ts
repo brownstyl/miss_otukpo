@@ -43,10 +43,15 @@ export async function createEdition(input: EditionInput, actorId: string): Promi
   ensureSeeded();
   await delay();
   const editions = readJson<Edition[]>(storageKeys.editions, []);
+  // Contract (docs/04): at most one current edition, and creating a new draft
+  // must never replace an existing current one. The form can supply isCurrent,
+  // so the service enforces the invariant instead of trusting the caller.
+  const hasCurrent = editions.some((item) => item.isCurrent);
+  const isCurrent = !hasCurrent && input.isCurrent === true;
   const edition: Edition = {
     ...input,
     id: createId("edt"),
-    isCurrent: input.isCurrent ?? false,
+    isCurrent,
     drawCommitment: null,
     createdAt: nowIso(),
     updatedAt: nowIso(),

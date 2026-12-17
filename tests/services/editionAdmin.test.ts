@@ -174,6 +174,23 @@ describe("admin edition and draw flow", () => {
     expect(readRegistrations().filter((item) => item.status === "finalist")).toHaveLength(10);
   });
 
+  it("never lets a new draft replace the current edition, but allows a deliberate promotion", async () => {
+    const original = currentEdition();
+
+    // Creating with isCurrent set must not steal current status from a live edition.
+    const created = await createEdition(
+      editionInput({ name: "Promote Me", slug: "promote-me", isCurrent: true }),
+      "usr_000",
+    );
+    expect(created.isCurrent).toBe(false);
+    expect((await getCurrentEdition())?.id).toBe(original.id);
+
+    // The admin can still make it current on purpose through updateEdition.
+    const promoted = await updateEdition(created.id, { isCurrent: true }, "usr_000");
+    expect(promoted.isCurrent).toBe(true);
+    expect((await getCurrentEdition())?.id).toBe(created.id);
+  });
+
   afterEach(() => {
     vi.useRealTimers();
   });
