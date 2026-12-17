@@ -28,7 +28,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         ref={ref}
         id={inputId}
         className={cn(
-          "w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-body text-ink-900 placeholder:text-ink-400 transition-colors focus:border-gold-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/40 disabled:cursor-not-allowed disabled:bg-ivory-100 disabled:text-ink-400",
+          // 16px on phones so iOS Safari does not zoom on focus; smaller from sm up.
+          "w-full rounded-control border border-line bg-white px-3.5 py-2.5 text-base text-ink-900 placeholder:text-ink-400 transition-colors focus:border-gold-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-500/40 disabled:cursor-not-allowed disabled:bg-ivory-100 disabled:text-ink-400 sm:text-sm",
           error && "border-danger focus:border-danger focus-visible:ring-danger/30",
           className,
         )}

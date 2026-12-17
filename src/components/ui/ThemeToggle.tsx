@@ -1,43 +1,35 @@
-import { Monitor, Moon, Sun } from "lucide-react";
-import { nextThemeMode, themeLabel, type ThemeMode } from "@/lib/theme";
+import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-const icons = {
-  light: Sun,
-  dark: Moon,
-  system: Monitor,
-} as const;
-
 interface ThemeToggleProps {
-  mode: ThemeMode;
-  onCycle: () => void;
+  /** The theme currently in effect, after resolving "system". */
+  resolved: "light" | "dark";
+  onToggle: () => void;
   className?: string;
 }
 
 /**
- * Presentational theme control: each press advances Light → Dark → System.
- * The next state is announced in the accessible name so the cycle is
- * discoverable without a menu. State lives in the layout wrapper.
+ * Binary light/dark switch: Sun when light, Moon when dark, with `aria-pressed`
+ * reflecting whether dark mode is active. Choosing here sets an explicit theme;
+ * a first visit with no choice follows the system until this is pressed.
  */
-export function ThemeToggle({ mode, onCycle, className }: ThemeToggleProps) {
-  const Icon = icons[mode];
-  const upcoming = themeLabel(nextThemeMode(mode));
+export function ThemeToggle({ resolved, onToggle, className }: ThemeToggleProps) {
+  const isDark = resolved === "dark";
+  const Icon = isDark ? Moon : Sun;
 
   return (
     <button
       type="button"
-      onClick={onCycle}
-      aria-label={`Colour theme: ${themeLabel(mode)}. Switch to ${upcoming}.`}
-      title={`Theme: ${themeLabel(mode)} — click for ${upcoming}`}
+      onClick={onToggle}
+      aria-pressed={isDark}
+      aria-label={isDark ? "Dark theme (on). Switch to light theme." : "Light theme. Switch to dark theme."}
+      title={isDark ? "Dark theme" : "Light theme"}
       className={cn(
-        "inline-flex h-10 items-center gap-2 rounded-control border border-line bg-white px-3 text-ink-900 transition-colors hover:border-gold-500",
+        "inline-flex h-11 w-11 items-center justify-center rounded-control border border-border bg-surface-raised text-content transition-colors hover:border-gold-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface",
         className,
       )}
     >
       <Icon className="h-4 w-4" aria-hidden="true" />
-      <span className="text-xs font-semibold max-sm:sr-only">
-        <span aria-live="polite">{themeLabel(mode)}</span>
-      </span>
     </button>
   );
 }

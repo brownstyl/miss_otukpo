@@ -1,9 +1,12 @@
 import { create } from "zustand";
-import type { ThemeMode } from "@/lib/theme";
+import type { ResolvedTheme, ThemeMode } from "@/lib/theme";
 
 interface ThemeState {
   mode: ThemeMode;
+  /** The concrete theme in effect after resolving "system". Set by the provider. */
+  resolved: ResolvedTheme;
   setMode: (mode: ThemeMode) => void;
+  setResolved: (resolved: ResolvedTheme) => void;
 }
 
 /**
@@ -13,5 +16,7 @@ interface ThemeState {
  */
 export const useThemeStore = create<ThemeState>((set) => ({
   mode: "system",
+  resolved: "light",
   setMode: (mode) => set({ mode }),
+  setResolved: (resolved) => set({ resolved }),
 }));

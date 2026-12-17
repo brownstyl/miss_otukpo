@@ -11,14 +11,16 @@ const variants: Record<ButtonVariant, string> = {
   accent: "bg-gold-500 text-on-gold hover:bg-gold-300",
   outline:
     "border border-line bg-white text-ink-900 hover:border-gold-500 hover:text-accent-strong",
-  ghost: "text-accent-strong hover:bg-accent-soft dark:text-accent",
-  danger: "bg-danger text-white hover:bg-danger/90 dark:text-on-brand",
+  ghost: "text-accent-strong hover:bg-accent-soft",
+  // Light text on the dark-red fill: ivory on #A4362B measures 6.2:1.
+  danger: "bg-status-danger text-content-on-inverse hover:bg-status-danger/90",
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: "px-3.5 py-2 text-sm",
-  md: "px-5 py-2.5 text-body",
-  lg: "px-6 py-3 text-body-lg",
+  // min-h-11 keeps every button a 44px-tall touch target.
+  sm: "min-h-11 px-3.5 py-2 text-sm",
+  md: "min-h-11 px-5 py-2.5 text-body",
+  lg: "min-h-12 px-6 py-3 text-body-lg",
 };
 
 export interface ButtonStyleOptions {

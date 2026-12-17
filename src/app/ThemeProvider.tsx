@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
-  applyThemeClass,
+  applyThemeAttribute,
   resolveTheme,
   syncThemeColorMeta,
   systemPrefersDark,
@@ -13,12 +13,14 @@ import { useThemeStore } from "@/store/themeStore";
  * Owns the I/O around the theme so the store can stay pure:
  * - hydrates the saved choice once on mount,
  * - writes it back whenever the choice changes,
- * - applies the attribute and follows OS changes while "system" is active.
+ * - applies the `data-theme` attribute and follows OS changes while "system"
+ *   is active (no explicit choice).
  * The first paint is already themed by the inline script in index.html.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const mode = useThemeStore((state) => state.mode);
   const setMode = useThemeStore((state) => state.setMode);
+  const setResolved = useThemeStore((state) => state.setResolved);
   const [prefersDark, setPrefersDark] = useState(systemPrefersDark);
   const hydrated = useRef(false);
 
@@ -49,9 +51,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const resolved = resolveTheme(mode, prefersDark);
 
   useEffect(() => {
-    applyThemeClass(resolved);
+    applyThemeAttribute(resolved);
     syncThemeColorMeta(resolved);
-  }, [resolved]);
+    setResolved(resolved);
+  }, [resolved, setResolved]);
 
   return <>{children}</>;
 }

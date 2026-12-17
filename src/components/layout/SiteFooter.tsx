@@ -38,7 +38,7 @@ export function SiteFooter() {
               <Link
                 key={link.to}
                 to={link.to}
-                className="text-on-brand/80 transition-colors hover:text-gold-300"
+                className="inline-flex min-h-11 items-center text-on-brand/80 transition-colors hover:text-gold-300"
               >
                 {link.label}
               </Link>
