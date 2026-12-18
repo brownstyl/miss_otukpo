@@ -118,20 +118,26 @@ export function BackgroundVideo({
     }
   }, [shouldPlay, videoState]);
 
-  const showFallback = posterState === "failed";
+  // Chain: video -> poster -> fallback. A missing poster must NOT hide a working
+  // video, so the fallback only renders when no video can be used and the poster
+  // has also failed (or the video is suppressed by motion/save-data).
+  const videoUsable = shouldLoadVideo && videoState !== "failed";
+  const showFallback = posterState === "failed" && !videoUsable;
 
   const media = showFallback ? (
     fallback ?? <div className="h-full w-full bg-gradient-to-br from-forest-950 via-forest-900 to-forest-700" />
   ) : (
     <>
-      <img
-        src={posterSrc}
-        alt=""
-        className="absolute inset-0 h-full w-full object-cover"
-        onLoad={() => setPosterState("ready")}
-        onError={() => setPosterState("failed")}
-      />
-      {shouldLoadVideo && videoState !== "failed" ? (
+      {posterState !== "failed" ? (
+        <img
+          src={posterSrc}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover"
+          onLoad={() => setPosterState("ready")}
+          onError={() => setPosterState("failed")}
+        />
+      ) : null}
+      {videoUsable ? (
         <video
           ref={videoRef}
           className={cn(
@@ -139,7 +145,7 @@ export function BackgroundVideo({
             videoState === "ready" ? "opacity-100" : "opacity-0",
           )}
           src={isPhone ? mobileSrc : desktopSrc}
-          poster={posterSrc}
+          poster={posterState === "failed" ? undefined : posterSrc}
           muted
           loop
           playsInline
