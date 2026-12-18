@@ -6,7 +6,7 @@
 ## 1. Principles
 
 - **Obvious placeholders.** Names end in Sample/Demo/Example or use bracketed fields.
-- **No real faces.** Avatars are deterministic gradients with initials; no stock photos of real people.
+- **No real faces — illustrated placeholder portraits only.** Avatars default to a deterministic illustrated portrait (DiceBear `notionists` SVG, seeded from the display name, loaded over HTTPS) and fall back to the initials gradient when the image cannot load (offline or blocked). These are generated illustrations, not photographs of real people.
 - **Labelled everywhere.** The footer and demo surfaces show "Prototype: sample data".
 - **Deterministic where useful.** IDs, gradients, and seed vote counts are fixed so screenshots and tests are stable.
 - **Resettable.** A single action clears the namespace and writes a snapshot again.
@@ -123,7 +123,7 @@ Purpose: demonstrate threshold confirmation, carried-over status, and the winner
 
 - Threshold is 20, so **Ifeoma Demo (12)** and **Joy Example (5)** demonstrate the dropped/carried-over flow in Snapshot D.
 - **Ada Sample** is the seeded "trending" contestant.
-- Each profile has a short bio, an "about me" of 2–3 sentences with no real facts, three gradient photo placeholders, and optional sample socials (`#` or omitted).
+- Each profile has a short bio, an "about me" of 2–3 sentences with no real facts, a deterministic illustrated portrait (`avatarUrl`), three gradient photo placeholders, and optional sample socials (`#` or omitted).
 - All ten profiles are published in Snapshot C. In Snapshot A, one of the 14 registrants is unpublished to exercise public-visibility rules.
 
 ### 4.2 Not-selected sample profiles (4)

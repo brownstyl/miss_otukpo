@@ -14,7 +14,7 @@ export function ContestantCard({ contestant }: { contestant: PublicContestant })
       className="group flex flex-col rounded-card border border-line bg-white p-5 shadow-soft transition hover:border-gold-500 hover:shadow-lift focus-visible:border-gold-500"
     >
       <div className="flex items-start justify-between gap-3">
-        <Avatar name={profile.displayName} gradient={profile.avatarGradient} size="lg" decorative />
+        <Avatar name={profile.displayName} gradient={profile.avatarGradient} src={profile.avatarUrl} size="lg" decorative />
         {isTrending ? (
           <Badge variant="gold">
             <Flame className="h-3 w-3" aria-hidden="true" />

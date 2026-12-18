@@ -1,4 +1,5 @@
 import { Crown } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
@@ -29,6 +30,7 @@ export function HallOfFameView({ entries }: { entries: HallOfFameEntry[] }) {
               <Avatar
                 name={contestant?.displayName ?? "Sample winner"}
                 gradient={contestant?.avatarGradient ?? "gold-forest"}
+                src={contestant?.avatarUrl}
                 size="lg"
                 decorative
               />
@@ -45,7 +47,16 @@ export function HallOfFameView({ entries }: { entries: HallOfFameEntry[] }) {
                 <p className="mt-1 text-body text-ink-600">
                   {formatNumber(winner.voteCount)} valid votes at announcement
                   {winner.method === "admin_tiebreak" ? " · admin tie-break" : ""}
+                  {winner.method === "physical_pageant" ? " · physical pageant winner" : ""}
                 </p>
+                {contestant && edition.isCurrent ? (
+                  <Link
+                    to={`/contestants/${contestant.id}`}
+                    className="mt-2 inline-flex text-caption font-semibold text-accent hover:text-accent-strong"
+                  >
+                    View profile
+                  </Link>
+                ) : null}
                 {winner.reason ? (
                   <p className="mt-2 text-caption text-ink-600">Reason: {winner.reason}</p>
                 ) : null}

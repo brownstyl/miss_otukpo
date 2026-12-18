@@ -98,7 +98,7 @@ export function ContestantProfileView({
               {edition.name}
             </p>
             <div className="mt-3 flex items-center gap-3">
-              <Avatar name={profile.displayName} gradient={profile.avatarGradient} size="sm" decorative />
+              <Avatar name={profile.displayName} gradient={profile.avatarGradient} src={profile.avatarUrl} size="sm" decorative />
               <div>
                 <p className="font-display text-lg font-semibold">{profile.displayName}</p>
                 <p className="text-caption text-on-brand/70">Vote for her today</p>

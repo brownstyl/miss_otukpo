@@ -16,6 +16,7 @@ export type AuditAction =
   | "edition.voided"
   | "winner.announced"
   | "winner.tiebreak"
+  | "winner.inducted"
   | "refund.processed"
   | "vote.cast"
   | "vote.invalidated"

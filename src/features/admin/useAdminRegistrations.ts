@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { getCurrentEdition, listEditions } from "@/services/editionService";
 import { listAdminRegistrations } from "@/services/adminService";
 import { exitRegistration } from "@/services/registrationService";
+import { inductWinner } from "@/services/inductionService";
 import type { Edition } from "@/types/models";
 import type { AdminRegistrationRow } from "@/types/views";
 
@@ -74,6 +75,25 @@ export function useAdminRegistrations(actorId: string) {
     [actorId, reload],
   );
 
+  const induct = useCallback(
+    async (contestantId: string): Promise<boolean> => {
+      if (!editionId) return false;
+      setPending(true);
+      setError(null);
+      try {
+        await inductWinner(editionId, contestantId, actorId);
+        await reload();
+        return true;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Could not move the contestant to the Hall of Fame.");
+        return false;
+      } finally {
+        setPending(false);
+      }
+    },
+    [actorId, editionId, reload],
+  );
+
   useEffect(() => {
     void reload();
   }, [reload]);
@@ -89,5 +109,6 @@ export function useAdminRegistrations(actorId: string) {
     error,
     reload,
     exit,
+    induct,
   };
 }

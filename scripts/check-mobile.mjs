@@ -5,7 +5,11 @@ import path from "node:path";
 import { chromium, devices } from "playwright-core";
 import { auditPage } from "./mobile-audit.mjs";
 
-const BASE = process.env.CHECK_BASE_URL ?? "http://localhost:5173";
+// 127.0.0.1 avoids the IPv6/proxy ambiguity of "localhost" for both fetch and Chrome.
+const HOST = "127.0.0.1";
+const PORT = 5173;
+let BASE = process.env.CHECK_BASE_URL ?? `http://${HOST}:${PORT}`;
+const NAV_TIMEOUT = 120_000;
 // Printed before any work: if a run does not show this line, it is not this file.
 console.log("check-mobile v2 (report-first)");
 const THEME_KEY = "miss-otukpo:theme";
@@ -30,9 +34,9 @@ const DEVICE_RUNS = [
   },
 ].filter((run) => Boolean(run.options));
 
-async function reachable() {
+async function reachable(url = BASE) {
   try {
-    const res = await fetch(BASE, { method: "HEAD" });
+    const res = await fetch(url, { method: "HEAD" });
     return res.ok || res.status === 404;
   } catch {
     return false;
@@ -40,15 +44,28 @@ async function reachable() {
 }
 
 async function ensureServer() {
-  if (await reachable()) return () => {};
+  // Reuse an existing dev server on either spelling of localhost.
+  for (const candidate of [BASE, `http://localhost:${PORT}`]) {
+    if (await reachable(candidate)) {
+      BASE = candidate;
+      console.log(`using existing dev server at ${BASE}`);
+      return () => {};
+    }
+  }
   // A single command string avoids Node's DEP0190 warning about args + shell.
-  const server = spawn("npm run dev -- --port 5173 --strictPort", {
+  const server = spawn(`npx vite --host ${HOST} --port ${PORT} --strictPort`, {
     shell: true,
     stdio: "ignore",
   });
-  for (let i = 0; i < 60; i += 1) {
+  for (let i = 0; i < 90; i += 1) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
-    if (await reachable()) return () => server.kill();
+    for (const candidate of [BASE, `http://localhost:${PORT}`]) {
+      if (await reachable(candidate)) {
+        BASE = candidate;
+        console.log(`started dev server at ${BASE} after ${i + 1}s`);
+        return () => server.kill();
+      }
+    }
   }
   server.kill();
   throw new Error(`Dev server did not become reachable at ${BASE}`);
@@ -56,8 +73,8 @@ async function ensureServer() {
 
 async function readSeed(browser) {
   const page = await browser.newPage();
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#root > *", { timeout: 20000 });
+  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT });
+  await page.waitForSelector("#root > *", { timeout: NAV_TIMEOUT });
   const seed = await page.evaluate(() => {
     const read = (key) => {
       try {
@@ -123,14 +140,18 @@ async function openPage(context, BASE_URL, entry, seed, theme) {
     },
     { themeKey: THEME_KEY, themeValue: theme, sessionKey: SESSION_KEY, value: session },
   );
-  await page.goto(`${BASE_URL}${entry.path}`, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("#root > *", { timeout: 20000 });
+  await page.goto(`${BASE_URL}${entry.path}`, { waitUntil: "domcontentloaded", timeout: NAV_TIMEOUT });
+  await page.waitForSelector("#root > *", { timeout: NAV_TIMEOUT });
   await page.waitForTimeout(900);
   return page;
 }
 
 const stopServer = await ensureServer();
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({
+  channel: "chrome",
+  // System proxy settings can make localhost navigation hang; bypass them.
+  args: ["--no-proxy-server", "--proxy-bypass-list=*"],
+});
 const seed = await readSeed(browser);
 const routes = plan(seed);
 fs.mkdirSync(SCREENS, { recursive: true });
@@ -143,11 +164,34 @@ for (const run of runs) {
   for (const theme of ["light", "dark"]) {
     const context = await browser.newContext(run.options);
     for (const entry of routes) {
-      const page = await openPage(context, BASE, entry, seed, theme);
-      const viewport = page.viewportSize() ?? { width: 390, height: 820 };
-      const result = await auditPage(page, viewport.width, viewport.height);
-      rows.push({ run: run.label, theme, ...entry, ...result });
-      await page.close();
+      let page;
+      try {
+        page = await openPage(context, BASE, entry, seed, theme);
+        const viewport = page.viewportSize() ?? { width: 390, height: 820 };
+        const result = await auditPage(page, viewport.width, viewport.height);
+        rows.push({ run: run.label, theme, ...entry, ...result });
+      } catch (error) {
+        // A single unreachable route must not discard the whole report.
+        rows.push({
+          run: run.label,
+          theme,
+          ...entry,
+          pageOverflow: false,
+          overflowPx: 0,
+          beyond: [],
+          clippedContainers: [],
+          clippedText: [],
+          tap: [],
+          smallInputs: [],
+          fixedOverlap: [],
+          heroHeight: 0,
+          heroFits: true,
+          viewportHeight: 0,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      } finally {
+        if (page) await page.close();
+      }
     }
     await context.close();
   }
@@ -181,6 +225,9 @@ log(`tap targets under 44x44: ${tap.length} page loads`);
 log(`inputs under 16px: ${inputs.length} page loads`);
 log(`fixed elements covering interactive content: ${fixed.length} page loads`);
 log(`hero taller than viewport: ${hero.length} page loads`);
+const errored = rows.filter((r) => r.error);
+log(`pages that failed to load: ${errored.length}`);
+for (const row of errored.slice(0, 5)) log(`  ${row.path} @${row.run} ${row.theme}: ${row.error}`);
 
 for (const row of rows) {
   lines.push(
@@ -193,6 +240,7 @@ for (const row of rows) {
       `  tap: ${row.tap.join(", ") || "none"}`,
       `  smallInputs: ${row.smallInputs.join(", ") || "none"}`,
       `  fixedOverlap: ${row.fixedOverlap.join(", ") || "none"}`,
+      `  error: ${row.error ?? "none"}`,
     ].join("\n"),
   );
 }

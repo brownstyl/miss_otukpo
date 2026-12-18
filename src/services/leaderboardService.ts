@@ -27,6 +27,7 @@ export async function getLeaderboard(editionId: string): Promise<LeaderboardRow[
         contestantId: registration.contestantId,
         displayName: profile?.displayName ?? "Contestant",
         avatarGradient: profile?.avatarGradient ?? "forest-gold",
+        avatarUrl: profile?.avatarUrl ?? null,
         votes: votesForContestant,
         rank: 0,
         isTrending: false,

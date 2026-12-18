@@ -2,6 +2,7 @@ import { createId } from "@/lib/ids";
 import { nowIso } from "@/lib/dates";
 import { hashPhone, normalizePhone, phoneLast4 } from "@/lib/phone";
 import { sha256Hex } from "@/lib/hash";
+import { portraitFor } from "@/lib/portrait";
 import { AppError } from "@/types/errors";
 import type { ContestantProfile, User } from "@/types/models";
 import type { ProfileInput, SignupInput, LoginInput } from "@/types/inputs";
@@ -45,6 +46,7 @@ export async function signup(input: SignupInput): Promise<User> {
     bio: "",
     aboutMe: "",
     avatarGradient: "forest-gold",
+    avatarUrl: portraitFor(input.name.trim()),
     photoPlaceholders: [],
     socials: {},
     isPublished: false,

@@ -14,6 +14,7 @@ export interface LeaderboardRow {
   contestantId: ContestantId;
   displayName: string;
   avatarGradient: string;
+  avatarUrl?: string | null;
   votes: number;
   rank: number;
   isTrending: boolean;

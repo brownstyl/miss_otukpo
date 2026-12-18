@@ -127,18 +127,30 @@ describe("BackgroundVideo", () => {
     expect(container.querySelector("video")).toHaveAttribute("src", props.mobileSrc);
   });
 
-  it("falls back to the supplied fallback when the poster fails", () => {
+  it("keeps the video when only the poster is missing", () => {
     const { container } = render(
       <BackgroundVideo {...props} fallback={<span data-testid="stage-reel-fallback" />} />,
     );
     fireEvent.error(container.querySelector("img") as HTMLImageElement);
+    // Video is still usable, so the fallback must NOT replace it.
+    expect(screen.queryByTestId("stage-reel-fallback")).toBeNull();
+    expect(container.querySelector("video")).not.toBeNull();
+  });
+
+  it("falls back to the supplied fallback when poster and video both fail", () => {
+    const { container } = render(
+      <BackgroundVideo {...props} fallback={<span data-testid="stage-reel-fallback" />} />,
+    );
+    fireEvent.error(container.querySelector("img") as HTMLImageElement);
+    fireEvent.error(container.querySelector("video") as HTMLVideoElement);
     expect(screen.getByTestId("stage-reel-fallback")).toBeInTheDocument();
     expect(container.querySelector("img")).toBeNull();
   });
 
-  it("falls back to a brand gradient when the poster fails and no fallback is given", () => {
+  it("falls back to a brand gradient when poster and video fail and no fallback is given", () => {
     const { container } = render(<BackgroundVideo {...props} />);
     fireEvent.error(container.querySelector("img") as HTMLImageElement);
+    fireEvent.error(container.querySelector("video") as HTMLVideoElement);
     expect(container.querySelector("img")).toBeNull();
     expect(container.querySelector(".bg-gradient-to-br")).not.toBeNull();
   });
