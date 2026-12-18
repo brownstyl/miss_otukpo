@@ -40,7 +40,11 @@ export function WinnerPanel({
         </h2>
         <p className="mt-1 text-body text-on-brand/80">
           {formatNumber(winner.voteCount)} valid votes ·{" "}
-          {winner.method === "admin_tiebreak" ? "admin tie-break" : "highest valid votes"}
+          {winner.method === "admin_tiebreak"
+            ? "admin tie-break"
+            : winner.method === "physical_pageant"
+              ? "physical pageant winner"
+              : "highest valid votes"}
         </p>
         {winner.reason ? <p className="mt-2 text-caption text-on-brand/70">{winner.reason}</p> : null}
         <p className="mt-3 text-caption text-on-brand/60">

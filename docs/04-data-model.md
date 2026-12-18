@@ -61,7 +61,7 @@ export type RefundReason =
 
 export type NewsStatus = "draft" | "published";
 
-export type WinnerMethod = "votes" | "admin_tiebreak";
+export type WinnerMethod = "votes" | "admin_tiebreak" | "physical_pageant";
 
 export type DrawTransparencyMode =
   | "committed_hash"
@@ -293,6 +293,7 @@ export type AuditAction =
   | "edition.voided"
   | "winner.announced"
   | "winner.tiebreak"
+  | "winner.inducted"
   | "refund.processed"
   | "vote.cast"
   | "vote.invalidated"

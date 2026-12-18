@@ -230,7 +230,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - All inputs have visible labels; placeholder text is not a label.
 - Keyboard: visible focus ring, logical tab order, Escape closes dialogs, focus returns to the trigger, arrow-key tabs.
 - Toasts and vote confirmations use `aria-live="polite"`; errors use `role="alert"`.
-- Images: initials avatars marked decorative when name is adjacent; otherwise meaningful alt text. No real photos in the demo.
+- Images: avatars render a deterministic illustrated portrait (`Avatar src`), falling back to the initials gradient when the image cannot load; decorative when the name is adjacent.
 - Icons paired with text or `aria-label`; never icon-only without an accessible name.
 - Countdown updates use `aria-live="off"` to avoid screen-reader spam; a static text summary is provided.
 - The hero background video is decorative and `aria-hidden="true"`; it has no audio and needs no captions, and its pause control has an accessible name.

@@ -1,4 +1,5 @@
 import { sha256Hex } from "@/lib/hash";
+import { portraitFor } from "@/lib/portrait";
 import { phoneLast4 } from "@/lib/phone";
 import type { ContestantProfile, User } from "@/types/models";
 import {
@@ -50,6 +51,7 @@ function profileFor(
     aboutMe:
       "This placeholder biography exists so the prototype can demonstrate profiles without using a real person's story.",
     avatarGradient: person.gradient,
+    avatarUrl: portraitFor(person.name),
     photoPlaceholders: [person.gradient, "gold-forest", "ivory-jade"],
     socials: {},
     isPublished: true,

@@ -244,6 +244,16 @@ Rate limiting on OTP requests, disposable-number blocking, device/IP anomaly det
 - Announcement is irreversible in the UI; no re-announcement or deletion path exists.
 - If the edition is voided, no winner is created.
 
+### 7.1 One-tap Hall of Fame induction (physical pageant)
+
+The physical pageant decides the winner, independently of the online tally:
+
+- **From the admin registrations screen, an admin can move any active `finalist` to the Hall of Fame with a single "Move to Hall of Fame" button.** No reason is required.
+- The action creates the same `Winner` record as announcement, with `method: "physical_pageant"` and `voteCount` set to the finalist's current valid votes as a snapshot (it does not decide the winner).
+- Effects: the registration becomes `winner`; the edition becomes `completed`; the entry appears in the Hall of Fame with the contestant's profile and photo; the action is logged as `winner.inducted`.
+- Guards: one winner per edition (a second induction is rejected); only an active `finalist` can be inducted (`dropped`, `withdrawn`, `disqualified`, `not_selected` are rejected); a `voided` edition cannot be inducted.
+- The vote-based announcement flow (§7 above) remains available unchanged, so either path can produce the winner.
+
 ## 8. Audit logging
 
 The following actions always write an `AuditLogEntry`:

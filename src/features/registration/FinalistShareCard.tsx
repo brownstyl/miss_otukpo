@@ -54,7 +54,7 @@ export function FinalistShareCard({
       </p>
 
       <div className="mt-4 flex items-center gap-3 rounded-control bg-brand p-3 text-on-brand">
-        <Avatar name={profile.displayName} gradient={profile.avatarGradient} size="sm" decorative />
+        <Avatar name={profile.displayName} gradient={profile.avatarGradient} src={profile.avatarUrl} size="sm" decorative />
         <div>
           <p className="font-display text-lg font-semibold">{profile.displayName}</p>
           <p className="text-caption text-on-brand/70">

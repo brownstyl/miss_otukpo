@@ -121,7 +121,7 @@ export function ContestantDashboardScreen({
         <aside className="flex flex-col gap-4">
           <Card>
             <div className="flex items-center gap-3">
-              <Avatar name={profile.displayName} gradient={profile.avatarGradient} decorative />
+              <Avatar name={profile.displayName} gradient={profile.avatarGradient} src={profile.avatarUrl} decorative />
               <div>
                 <p className="font-display text-lg font-semibold text-ink-900">
                   {profile.displayName}

@@ -27,6 +27,7 @@ export function AdminRegistrationsScreen({ actorId }: { actorId: string }) {
     error,
     reload,
     exit,
+    induct,
   } =
     useAdminRegistrations(actorId);
   const { toast } = useToast();
@@ -81,6 +82,25 @@ export function AdminRegistrationsScreen({ actorId }: { actorId: string }) {
     }
     return ok;
   };
+
+  const handleInduct = async (contestantId: string): Promise<boolean> => {
+    const ok = await induct(contestantId);
+    if (ok) {
+      toast({
+        title: "Moved to the Hall of Fame",
+        description: "The winner, edition, and audit trail were updated.",
+        variant: "success",
+      });
+    } else {
+      toast({
+        title: "Could not move the contestant to the Hall of Fame",
+        variant: "error",
+      });
+    }
+    return ok;
+  };
+
+  const hasWinner = rows.some((row) => row.registration.status === "winner");
 
   return (
     <div>
@@ -150,6 +170,8 @@ export function AdminRegistrationsScreen({ actorId }: { actorId: string }) {
         pending={pending}
         onClose={() => setDetailOpen(false)}
         onExit={handleExit}
+        onInduct={handleInduct}
+        hasWinner={hasWinner}
       />
     </div>
   );

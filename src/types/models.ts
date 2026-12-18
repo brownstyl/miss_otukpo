@@ -34,7 +34,7 @@ export type DrawTransparencyMode = "committed_hash" | "live_public" | "audit_onl
 export type PaymentStatus = "pending" | "paid" | "failed";
 export type RefundStatus = "pending" | "processed" | "reversed";
 export type RefundReason = "not_selected" | "threshold_dropped" | "withdrawn" | "disqualified" | "edition_voided";
-export type WinnerMethod = "votes" | "admin_tiebreak";
+export type WinnerMethod = "votes" | "admin_tiebreak" | "physical_pageant";
 
 export type { FounderProfile, NewsPost, NewsStatus } from "./content";
 
@@ -58,6 +58,8 @@ export interface ContestantProfile {
   bio: string;
   aboutMe: string;
   avatarGradient: string;
+  /** Optional portrait photo (placeholder stock portrait for the demo). */
+  avatarUrl?: string | null;
   photoPlaceholders: string[];
   socials: { instagram?: string; x?: string; facebook?: string };
   isPublished: boolean;

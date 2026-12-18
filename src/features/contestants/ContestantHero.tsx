@@ -28,6 +28,7 @@ export function ContestantHero({
         <Avatar
           name={profile.displayName}
           gradient={profile.avatarGradient}
+          src={profile.avatarUrl}
           size="xl"
           decorative
           className="mx-auto sm:mx-0"

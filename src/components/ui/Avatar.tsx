@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { initials } from "@/lib/format";
 
@@ -29,6 +30,8 @@ const gradients: Record<string, string> = {
 interface AvatarProps {
   name: string;
   gradient?: string;
+  /** Optional portrait photo. Falls back to the initials gradient if it fails. */
+  src?: string | null;
   size?: AvatarSize;
   /** Overrides derived initials, e.g. the founder's "FO" placeholder. */
   initialsOverride?: string;
@@ -40,24 +43,38 @@ interface AvatarProps {
 export function Avatar({
   name,
   gradient = "forest-gold",
+  src,
   size = "md",
   initialsOverride,
   decorative = false,
   className,
 }: AvatarProps) {
+  const [failed, setFailed] = useState(false);
+  const showPhoto = Boolean(src) && !failed;
+
   return (
     <span
       role={decorative ? undefined : "img"}
       aria-hidden={decorative || undefined}
       aria-label={decorative ? undefined : name}
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br font-display font-semibold text-on-brand drop-shadow",
+        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br font-display font-semibold text-on-brand drop-shadow",
         sizes[size],
         gradients[gradient] ?? gradients["forest-gold"],
         className,
       )}
     >
-      <span aria-hidden="true">{initialsOverride ?? initials(name)}</span>
+      {showPhoto ? (
+        <img
+          src={src ?? undefined}
+          alt=""
+          loading="lazy"
+          className="h-full w-full object-cover"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span aria-hidden="true">{initialsOverride ?? initials(name)}</span>
+      )}
     </span>
   );
 }

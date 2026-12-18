@@ -39,7 +39,7 @@ export function FeaturedContestants({ rows }: { rows: LeaderboardRow[] }) {
               className="group flex flex-col rounded-card border border-line bg-white p-5 shadow-soft transition hover:border-gold-500 hover:shadow-lift"
             >
               <div className="flex items-start justify-between gap-2">
-                <Avatar name={row.displayName} gradient={row.avatarGradient} decorative />
+                <Avatar name={row.displayName} gradient={row.avatarGradient} src={row.avatarUrl} decorative />
                 {row.isTrending ? (
                   <Badge variant="gold">
                     <Flame className="h-3 w-3" aria-hidden="true" />

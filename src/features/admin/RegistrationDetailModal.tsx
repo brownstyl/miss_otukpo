@@ -17,12 +17,16 @@ export function RegistrationDetailModal({
   pending,
   onClose,
   onExit,
+  onInduct,
+  hasWinner,
 }: {
   row: AdminRegistrationRow | null;
   open: boolean;
   pending: boolean;
   onClose: () => void;
   onExit: (status: "withdrawn" | "disqualified", reason: string) => Promise<boolean>;
+  onInduct?: (contestantId: string) => Promise<boolean>;
+  hasWinner?: boolean;
 }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +40,15 @@ export function RegistrationDetailModal({
 
   const { registration, profile, user, payment, refund } = row;
   const canExit = canBeWithdrawnOrDisqualified(registration.status);
+  const canInduct =
+    Boolean(onInduct) && !hasWinner && registration.status === "finalist";
+
+  const handleInduct = async () => {
+    if (!onInduct) return;
+    setError(null);
+    const ok = await onInduct(registration.contestantId);
+    if (ok) onClose();
+  };
 
   const handleExit = async (status: "withdrawn" | "disqualified") => {
     if (reason.trim().length < 10) {
@@ -111,6 +124,26 @@ export function RegistrationDetailModal({
         <p className="mt-4 rounded-control border border-line bg-ivory-100 p-3 text-caption text-ink-600">
           Recorded reason: {registration.statusReason}
         </p>
+      ) : null}
+
+      {canInduct ? (
+        <div className="mt-5 border-t border-line pt-4">
+          <h3 className="text-body font-semibold text-ink-900">Hall of Fame</h3>
+          <p className="mt-1 text-caption text-ink-600">
+            One tap moves this finalist into the Hall of Fame with her profile, records her as the
+            edition winner, completes the edition, and logs the action. The online vote count is
+            kept as a snapshot; it does not decide the winner.
+          </p>
+          <Button
+            type="button"
+            variant="accent"
+            className="mt-3"
+            isLoading={pending}
+            onClick={() => void handleInduct()}
+          >
+            Move to Hall of Fame
+          </Button>
+        </div>
       ) : null}
 
       {canExit ? (
