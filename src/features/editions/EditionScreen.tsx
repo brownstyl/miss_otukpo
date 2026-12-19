@@ -131,7 +131,8 @@ export function EditionScreen() {
               <li>2. Registration closes and a seeded draw picks the finalists.</li>
               <li>3. Verified phones vote once; invalid votes never count.</li>
               <li>4. Finalists below the threshold drop out and carry over.</li>
-              <li>5. The highest valid vote count becomes the winner.</li>
+              <li>5. Online votes select who proceeds to the physical show.</li>
+              <li>6. The physical show decides the winner; the admin appoints her to the Hall of Fame.</li>
             </ol>
           </Card>
         </aside>

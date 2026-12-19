@@ -1,8 +1,8 @@
 # Miss Otukpo Contest Platform (Prototype)
 
-**One permanent online home for the Miss Otukpo pageant:** meet the contestants, vote, follow the season, and see past winners.
+**One permanent online home for the Miss Otukpo pageant:** meet the contestants, follow the season, vote for who proceeds to the physical show, and see past winners. The platform does not decide the winner from online votes — the winner is decided and announced at the physical show and then appointed on the platform by an admin.
 
-> **Status: Phases 1–5 implemented and verified.** The public site, contestant area, and admin area are live: edition creation and settings, date-gated phase transitions, edition-filtered registrations and draw controls, phone-verified voting, threshold/no-qualifier handling, winner announcement, content editing, and the audit log. **Phase 6 — demo polish and the final walkthrough — is in progress:** role switching, phase snapshots, fake votes, one-shot failure injection, recoverable route errors, route code-splitting, guarded unsaved content edits, 30-second public standings refresh, and admin analytics including finalist vote bars, a vote-integrity doughnut, and mock-payment bars are implemented. The landing page carries a hero background video (owner-supplied, not in this repository) with a brand scrim, poster-first paint, and a pause control; the site supports light and dark themes from the header and the mobile menu. Responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; remaining UI acceptance checks and the five-minute demo walkthrough are tracked in [`docs/07-ui-ux-design.md`](docs/07-ui-ux-design.md).
+> **Status: Phases 1–5 implemented and verified.** The public site, contestant area, and admin area are live: edition creation and settings, date-gated phase transitions, edition-filtered registrations and draw controls, phone-verified voting, threshold/no-qualifier handling, winner appointment to the Hall of Fame, content editing, and the audit log. **Phase 6 — demo polish and the final walkthrough — is in progress:** role switching, phase snapshots, fake votes, one-shot failure injection, recoverable route errors, route code-splitting, guarded unsaved content edits, 30-second public standings refresh, and admin analytics including finalist vote bars, a vote-integrity doughnut, and mock-payment bars are implemented. The landing page carries a hero background video (owner-supplied, not in this repository) with a brand scrim, poster-first paint, and a pause control; the site supports light and dark themes from the header and the mobile menu. Responsive overflow and keyboard smoke checks passed at 360, 390, 768, 1024, and 1280 px; remaining UI acceptance checks and the five-minute demo walkthrough are tracked in [`docs/07-ui-ux-design.md`](docs/07-ui-ux-design.md).
 >
 > **Working guide:** This README plus the files in [`docs/`](docs/) are the source of truth. Do not invent routes, rules, or screens outside them; update them when behavior changes.
 >
@@ -27,10 +27,10 @@ A website with three audiences and one clear story:
 
 | Role | What they do |
 |---|---|
-| **Visitor** | Follow the edition, browse contestants, read news, see the Hall of Fame and the founder's page |
-| **Voter** | Verify a phone number with a one-time code, then vote |
-| **Contestant** | Create an account and profile, pay the registration fee, track status, share a personal voting link |
-| **Admin** (the organiser) | Configure the edition, run the draw, review votes, confirm eliminations, announce the winner, manage content |
+| **Visitor** | Follow the edition, browse contestants (photos, about, socials), read news, see the Hall of Fame and the founder's page |
+| **Voter** | Verify a phone number with a one-time code, then vote for who proceeds to the physical show |
+| **Contestant** | Create an account and profile (identity details, about, photos, socials), pay the registration fee, track status, share a personal voting link |
+| **Admin** (the organiser) | Configure the edition, run the draw, review votes, confirm eliminations, appoint the physical-show winner to the Hall of Fame, manage content |
 
 ### How a season works
 
@@ -42,7 +42,8 @@ flowchart LR
     D --> E[Finalists share<br/>voting links]
     E --> F[Voting closes]
     F --> G[Finalists below the<br/>vote threshold drop out]
-    G --> H[Winner announced,<br/>added to Hall of Fame]
+    G --> H[Physical show decides<br/>the winner]
+    H --> I[Admin appoints the winner<br/>to the Hall of Fame]
     D -. not selected .-> R[Full refund]
 ```
 
@@ -50,10 +51,11 @@ flowchart LR
 
 - **Fair, checkable draw.** If more people register than there are places, finalists are chosen by a seeded random draw. By default, a hash of the seed is published *before* registration closes and the seed is revealed at the draw, so anyone can re-run it and confirm the result. Re-running the draw is limited to one logged override per edition.
 - **Phone-verified voting.** A voter verifies a phone number by OTP. One verified phone number counts as one vote (the exact limit is an open decision for the organiser). Only a salted hash and the last four digits of the number are ever stored; full numbers are never displayed.
-- **Votes can't be rewritten.** Votes are append-only. An admin can mark a vote *invalid* with a logged reason (for example, fraud), but cannot edit or delete it. Invalid votes are excluded from counts and the winner calculation.
-- **Vote threshold.** Finalists below the organiser's minimum vote count are dropped from the edition and flagged to carry over to the next season. The admin previews the result and confirms it.
+- **Votes can't be rewritten.** Votes are append-only. An admin can mark a vote *invalid* with a logged reason (for example, fraud), but cannot edit or delete it. Invalid votes are excluded from counts, leaderboards, and threshold evaluation.
+- **The winner is decided at the physical show.** Online votes are a selection draw for who proceeds to the physical show; the platform never calculates a winner from votes. After the show announces its winner, the admin opens that contestant's registration and uses **Move to Hall of Fame** to appoint her in one tap (logged as `winner.inducted`; no congratulation emails in the prototype).
+- **Vote threshold.** Finalists below the organiser's minimum vote count are dropped from the edition and flagged to carry over to the next season; they do not proceed to the physical show. The admin previews the result and confirms it.
 - **Refunds.** Anyone who paid but was not selected in the draw is refunded in full.
-- **Audit trail.** Every important action (draw, eliminations, winner, vote invalidation, content changes) is written to a read-only log.
+- **Audit trail.** Every important action (draw, eliminations, winner appointment, vote invalidation, content changes) is written to a read-only log.
 - **Withdrawals and disqualifications** are handled with a logged reason; they are never silent.
 
 Every rule is written precisely in [`docs/06-business-rules.md`](docs/06-business-rules.md). Choices that belong to the organiser (for example refund treatment and vote limits) are listed as **Open Decisions**, with a labelled default so the demo can run.
@@ -67,7 +69,8 @@ This is a **front-end prototype** meant to show the idea to the organiser before
 | Accounts, profiles, votes, draws, refunds | Simulated, stored in the browser (`localStorage`) |
 | Payments | Mock screen, clearly labelled, no real money |
 | SMS verification | Simulated; the demo code is shown on screen |
-| Photos | Gradient and initials placeholders |
+| Photos | Illustrated placeholder portraits with an initials fallback; no real photos |
+| Emails and SMS | OTP is simulated; no congratulation emails are sent in the prototype |
 | Hero video | Owner-supplied footage; **not included in this repository**. See below. |
 | Theme | Light and dark; first visit follows the system, choice is remembered |
 | Content | Sample data only |
@@ -76,7 +79,7 @@ This is a **front-end prototype** meant to show the idea to the organiser before
 
 ### Hero background video
 
-The home hero plays a muted, looping background video behind the heading and countdown, with a brand scrim for text contrast, a Pause/Play control, and a poster that paints first. When no media is present — as in a fresh clone — the hero falls back to the poster and then to a brand gradient, and the site runs normally.
+The home hero plays a muted, looping background video behind the heading and countdown, with a brand scrim for text contrast, a Pause/Play control, and a poster that paints first. When no media is present — as in a fresh clone — the hero falls back to the poster and then to the on-brand stage reel, and the site runs normally.
 
 The video is **supplied by the project owner** and is **not included in this repository**. It is not sample data. Footage assessed for this change was **not adopted**: it carried broadcaster branding and on-screen captions and left no calm area for the headline. No footage is currently approved, so the hero falls back to its poster, then to the on-brand stage reel.
 
@@ -179,8 +182,8 @@ npm run test:run   # Vitest once
 | `/` | Home: edition, countdown, featured finalists, news, poll, founder/Hall of Fame teasers |
 | `/edition` | Current edition: phase, timeline, rules, dates, draw commitment |
 | `/contestants` | Contestant gallery with search and filters |
-| `/contestants/:id` | Profile, photos, standing, OTP voting, sharing |
-| `/hall-of-fame` | Winners by year |
+| `/contestants/:id` | Profile with photos, about, socials, standing, OTP voting (support for the physical show), sharing |
+| `/hall-of-fame` | Winners by year (appointed after the physical show) |
 | `/founder` | Founder profile (placeholder content) |
 | `/news`, `/news/:slug` | Published news list and article |
 | `/dev/styleguide` | Living design-system reference |
@@ -201,8 +204,8 @@ npm run test:run   # Vitest once
 |---|---|
 | `/admin` | Dashboard, phase health, vote integrity, and mock-payment summary |
 | `/admin/edition` | Create/select/edit editions, date-gated phase transitions, draw commitment |
-| `/admin/registrations` | Edition/status/search filters, withdraw/disqualify, seeded draw and override |
-| `/admin/voting` | Vote analytics, valid/invalid records, invalidation, threshold, no-qualifier, winner |
+| `/admin/registrations` | Edition/status/search filters, withdraw/disqualify, seeded draw and override, one-tap Hall of Fame winner appointment |
+| `/admin/voting` | Vote analytics, valid/invalid records, invalidation, threshold, no-qualifier resolution |
 | `/admin/content` | News and founder editors |
 | `/admin/audit` | Read-only audit trail, draw details, override count |
 
@@ -242,8 +245,8 @@ The suite covers domain rules, services, auth, profile validation, OTP-to-vote c
 2. Demo controls → **Registration Open** → Contestant: sign up, build and publish a profile, review the edition, complete the mock payment, and see the **Registered — awaiting the draw** status.
 3. Demo controls → **Registration Closed** → Admin: publish the commitment if needed, run the seeded draw, inspect the hash/seed/result/refunds, and use the single override.
 4. Demo controls → **Voting** → Visitor: open a finalist, verify a phone with OTP `123456`, vote, and see the updated count and already-voted state.
-5. Demo controls → **Results Ready** → Admin: review the threshold drops, test no-qualifier resolution if desired, announce the winner, and open the Hall of Fame.
-6. Open the audit log: draw hash/seed, override count, vote invalidation, threshold, winner, and content changes.
+5. Demo controls → **Results Ready** → Admin: review the threshold drops, test no-qualifier resolution if desired, open the winner's registration and use **Move to Hall of Fame** to appoint the physical-show winner, then open the Hall of Fame. (No congratulation email is sent in the prototype.)
+6. Open the audit log: draw hash/seed, override count, vote invalidation, threshold, winner appointment, and content changes.
 7. Reset demo data and return to the default Voting snapshot.
 
 ### Remaining before Phase 6 closes

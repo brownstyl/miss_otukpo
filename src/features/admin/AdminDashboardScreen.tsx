@@ -84,10 +84,10 @@ export function AdminDashboardScreen() {
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {[
-          { to: "/admin/registrations", title: "Registrations", body: "Search, inspect, withdraw, disqualify, and run the draw." },
-          { to: "/admin/voting", title: "Voting control", body: "Valid counts, vote invalidation, threshold, and winner." },
+          { to: "/admin/registrations", title: "Registrations", body: "Search, inspect, withdraw, disqualify, run the draw, and appoint the winner to the Hall of Fame." },
+          { to: "/admin/voting", title: "Voting control", body: "Valid counts, vote invalidation, and threshold qualification." },
           { to: "/admin/edition", title: "Edition settings", body: "Dates, fee, finalist target, threshold, and draw commitment." },
-          { to: "/admin/audit", title: "Audit log", body: "Read-only trail of draw, vote, threshold, and winner actions." },
+          { to: "/admin/audit", title: "Audit log", body: "Read-only trail of draw, vote, threshold, and winner appointment actions." },
         ].map((item) => (
           <Card key={item.to}>
             <h2 className="text-heading-md text-ink-900">{item.title}</h2>

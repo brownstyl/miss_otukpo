@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { listHallOfFame } from "@/services/hallOfFameService";
 import { confirmThreshold, previewThreshold, resolveNoQualifier } from "@/services/resultsService";
-import { announceWinner, previewWinner } from "@/services/winnerService";
+import { getWinnerForEdition } from "@/services/winnerService";
 import { readJson, storageKeys } from "@/services/storage";
 import type { Edition } from "@/types/models";
 import {
@@ -48,27 +48,18 @@ describe("threshold and winner services", () => {
     expect(readRefunds().filter((refund) => refund.reason === "threshold_dropped")).toHaveLength(2);
   });
 
-  it("announces the highest valid-vote finalist and updates the Hall of Fame", async () => {
+  it("never creates a winner from votes after threshold confirmation", async () => {
     const edition = closeVoting();
     await confirmThreshold(edition.id, "usr_000");
 
-    const preview = await previewWinner(edition.id);
-    expect(preview.winnerId).toBe("cst_001");
-    expect(preview.requiresTieBreak).toBe(false);
-
-    const winner = await announceWinner(edition.id, "usr_000");
-    expect(winner.contestantId).toBe("cst_001");
-    expect(winner.voteCount).toBe(142);
-    expect(winner.method).toBe("votes");
-
+    expect(await getWinnerForEdition(edition.id)).toBeNull();
     const stored = readJson<Edition[]>(storageKeys.editions, []).find(
       (item) => item.id === edition.id,
     );
-    expect(stored?.status).toBe("completed");
+    expect(stored?.status).toBe("voting_closed");
 
     const hall = await listHallOfFame();
-    expect(hall[0]?.contestant?.displayName).toBe("Ada Sample");
-    expect(hall.map((entry) => entry.contestant?.displayName)).toContain("Ngozi Sample");
+    expect(hall.map((entry) => entry.edition.id)).not.toContain(edition.id);
   });
 
   it("requires voting to be closed before threshold evaluation", async () => {

@@ -1,6 +1,6 @@
 # Miss Otukpo — UI/UX Design Direction
 
-> Phase 0 contract · Last updated: 2026-12-15
+> Phase 0 contract · Last updated: 2026-12-19
 > Mood: elegant, celebratory, modern, unmistakably Nigerian, never tacky. Premium editorial layout with restrained motion.
 
 ## 1. Design principles
@@ -162,31 +162,33 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 **Primitives (`components/ui`)**
 
 - `Button` — primary (green), accent (gold), outline, ghost, danger; sizes sm/md/lg; loading and disabled states.
-- `Card` — default, interactive, feature (green).
-- `Input`, `Textarea`, `Select`, `Checkbox`, `RadioGroup` — label, hint, error, required indicator.
-- `Modal` / `ConfirmDialog` — focus trap, Escape to close, scroll lock, destructive variant.
-- `Badge` — status colours: draft, open, closed, finalist, not selected, dropped, carried over, withdrawn, disqualified, invalid vote, winner.
+- `Card` — default, feature (green), muted.
+- `Input`, `Textarea`, `Select` — label, hint, error, disabled states. (There is no generic checkbox or radio-group primitive; multi-choice flows use tabs, segmented buttons, or selects.)
+- `Modal` — focus trap, Escape to close, scroll lock, backdrop close; confirms are composed with `Modal` + footer buttons.
+- `Badge` — status colours: neutral, gold, green, success, warning, danger, outline.
+- `EditionStatusBadge` — maps every edition phase onto `Badge`.
 - `Tabs` — keyboard arrow navigation.
-- `Skeleton` — text, card, avatar, table row.
+- `Skeleton` — text, card, avatar, row.
 - `Toast` — success, error, info; aria-live.
 - `EmptyState` — icon, title, body, optional action.
-- `Avatar` — gradient + initials; deterministic per contestant.
-- `Countdown` — days/hours/minutes/seconds, tabular numerals, reduced-motion safe.
-- `VoteBar` — count, percentage, animated width, threshold marker.
-- `StatCard` — label, value, delta/caption.
-- `Table` — responsive: table on desktop, stacked cards on mobile.
-- `Stepper` — registration and payment progress.
+- `ErrorState` — title, description, retry action.
+- `Avatar` — portrait or gradient + initials fallback; deterministic per contestant.
+- `Countdown` — days/hours/minutes/seconds, tabular numerals, reduced-motion safe; default and dark tones.
+- `VoteBar` — count, animated width, threshold marker; accessible progressbar.
+- `StatCard` — label, value, optional caption.
 - `ShareMenu` — copy, WhatsApp, Facebook, X.
-- `Pagination` / `FilterBar` (gallery).
-- `PhotoLightbox` — keyboard navigable.
+- `ThemeToggle` — Sun/Moon theme switch (wired by `layout/ThemeControl`).
+- `BackgroundVideo` — decorative hero video with poster-first paint and fallback chain (documented in §2; it is not rendered in the style guide).
 
 **Layout (`components/layout`)**
 
-- `SiteHeader` — wordmark, nav, "Vote" CTA, account menu, mobile drawer.
+- `SiteHeader` — wordmark, nav, "Vote" CTA, account menu, mobile drawer, theme control.
 - `SiteFooter` — links, socials, prototype label, sample-data notice.
-- `PageHeader`, `SectionHeading`, `Container`, `AdminSidebar`, `AccountNav`.
+- `PageHeader`, `SectionHeading`, `Container`, `AdminSidebar`, `AccountNav`, `PageSkeleton`.
 
-**Domain feature components** live in their feature folders and compose primitives.
+**Domain feature components** live in their feature folders and compose primitives. Feature-level controls that are not generic primitives: responsive tables (`RegistrationTable`, the admin voting table, the audit table), the photo gallery lightbox (`PhotoGallery`), gallery and registration filter bars, and the registration/payment steps inside `RegisterScreen`.
+
+All primitives in this inventory except `BackgroundVideo` (hero-only, §2) are demonstrated in the style guide (`/dev/styleguide`) with their states.
 
 ## 6. Page composition notes
 
@@ -194,7 +196,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - **Gallery:** ivory background, white cards, gold hover border, gradient initials avatars. Filters sticky on mobile.
 - **Profile:** two-column desktop (story left, sticky vote card right); single column mobile with vote CTA fixed at bottom while reading.
 - **Admin:** dense but calm; green sidebar, ivory content, white tables, status chips consistent with public badges. The dashboard leads with a labeled horizontal bar chart of the top five finalists' valid votes and minimum-vote threshold, followed by a vote-integrity doughnut and a collected/refunded payment bar comparison. The audit header shows draw override count; charts retain readable labels and accessible values.
-- **Hall of Fame:** year tabs or vertical timeline; winner card with gold laurel motif.
+- **Hall of Fame:** year tabs or vertical timeline; winner card with gold laurel motif. Winners are appointed after the physical show; a current-edition winner links to her public profile.
 
 ## 7. Responsive rules
 
@@ -262,7 +264,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 **Success**
 - Payment success: confirmation with status and next step.
 - Vote success: contestant name, vote count, share prompt.
-- Draw/winner/audit actions: confirmation dialog then result panel; never a silent state change.
+- Draw/threshold/winner-appointment/audit actions: confirmation dialog then result panel; never a silent state change.
 
 ## 11. Content and tone
 
@@ -270,6 +272,8 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - Address the visitor as "you"; refer to contestants by name.
 - Never invent founder facts or winner histories; bracketed placeholders are visible in demo.
 - Status copy is always explicit: what happened, why, and what happens next.
+- **Voting copy is honest about the contract:** online votes select who proceeds to the physical show; they do not decide the winner. The winner is decided at the physical show and appointed on the platform. Never label the vote as "vote for the winner" or "crown the winner".
+- **Winner copy:** "appointed to the Hall of Fame after the physical show"; no congratulation-email promise in the prototype.
 - Numbers formatted for Nigeria: `₦2,000`, dates like `12 March 2027`, time in WAT.
 
 ## 12. Demo labelling
@@ -279,7 +283,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - OTP: hint "Demo code: 123456".
 - Founder: "Content placeholder — real details to be supplied."
 - Demo Control Panel: clearly floating, labelled "Demo controls", collapsible.
-- Winners and contestants: all names are obviously fictional; no real photos.
+- Winners and contestants: all names are obviously fictional; illustrated placeholder portraits (initials fallback); no real photos.
 
 ## 13. Design acceptance checklist
 
@@ -287,7 +291,7 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - [x] Light and dark themes implemented with `data-theme` and Tailwind selector dark mode, a persisted preference, a no-flash boot script, and Sun/Moon toggles in the header and mobile menu.
 - [x] Home hero stage reel: six decorative views at 10 s, faded under the heading and countdown, pause and view controls, reduced-motion still frame. **Now the final fallback in the hero media chain (video → poster → stage reel).**
 - [x] Fraunces italic display axis loaded for hero emphasis.
-- [ ] Every listed primitive exists in the style guide with all states.
+- [x] Every listed primitive exists in the style guide with all states (`/dev/styleguide`: tokens, theme, actions, forms, identity/metrics/sharing/error primitives, feedback).
 - [x] Mobile layouts verified at 360 px with no horizontal scroll (Phase 6 smoke check recorded for 360, 390, 768, 1024, and 1280 px).
 - [ ] Focus states verified on every interactive element (keyboard smoke checks are recorded; a complete control-by-control check remains).
 - [x] No full phone numbers are shown in the UI or seeded records.
@@ -295,4 +299,4 @@ Sentence case everywhere except small labels and the wordmark. No long all-caps 
 - [x] Motion respects reduced-motion.
 - [ ] Empty, loading, and error states demonstrated for each major data view.
 
-The unchecked items remain acceptance work. In particular, the primitive inventory above still includes generic controls not currently exposed by the style guide; reconcile that inventory or add the needed primitives before marking it complete.
+The unchecked items remain acceptance work. The primitive inventory above was reconciled on 2026-12-19 against the components that exist in `src/components/ui`; feature-level tables, the photo lightbox, and filter bars are listed separately because they compose primitives rather than living in `components/ui`.

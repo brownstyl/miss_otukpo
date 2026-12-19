@@ -1,6 +1,6 @@
 # Miss Otukpo — Data Model
 
-> Phase 0 contract · Last updated: 2026-12-07
+> Phase 0 contract · Last updated: 2026-12-18
 > Types are implemented in `src/types/models.ts` in Phase 2. IDs are strings with readable prefixes (`usr_`, `edt_`, `reg_`, `vote_`). Dates are ISO 8601 strings in UTC; display converts to Africa/Lagos.
 
 ## 1. Enumerations
@@ -61,6 +61,12 @@ export type RefundReason =
 
 export type NewsStatus = "draft" | "published";
 
+/**
+ * New winner records always use "physical_pageant": the winner is decided at
+ * the physical show and appointed by an admin. "votes" and "admin_tiebreak"
+ * are legacy values kept only for seeded historical records; no current flow
+ * writes them (see 06-business-rules.md §7).
+ */
 export type WinnerMethod = "votes" | "admin_tiebreak" | "physical_pageant";
 
 export type DrawTransparencyMode =
@@ -237,10 +243,14 @@ export interface Winner {
   id: string;
   editionId: EditionId;
   contestantId: ContestantId;
-  /** Snapshot at announcement; never recalculated. */
+  /**
+   * Snapshot of valid votes at appointment; never recalculated. Recorded for
+   * history only — it does not decide the winner.
+   */
   voteCount: number;
   method: WinnerMethod;
   reason: string | null;
+  /** Appointment timestamp and actor (field names kept for compatibility). */
   announcedAt: string;
   announcedBy: string;
 }
@@ -277,6 +287,10 @@ export interface FounderProfile {
   updatedAt: string;
 }
 
+/**
+ * `winner.announced` and `winner.tiebreak` are legacy seed-only values; the
+ * only active winner action is `winner.inducted` (physical-show appointment).
+ */
 export type AuditAction =
   | "edition.created"
   | "edition.updated"
@@ -317,7 +331,7 @@ export interface AuditLogEntry {
   summary: string;
   /**
    * Action-specific facts, e.g. draw seed and ordered contestant IDs,
-   * threshold value, winner tie-break reason.
+   * threshold value, winner appointment snapshot.
    */
   metadata: Record<string, unknown>;
 }
@@ -362,14 +376,14 @@ Relationship notes:
    - `per_contestant`: `(editionId, voterPhoneHash, contestantId)` is unique.
    - Uniqueness applies even when a vote is later marked invalid; invalidation does not reopen the phone's eligibility.
 8. Votes are append-only: no service edits or deletes a vote. An admin may set `invalidatedAt` and `invalidReason`; the original vote record and phone hash remain intact.
-9. Invalid votes are excluded from vote counts, leaderboards, threshold evaluation, and winner calculation.
-10. `Winner.contestantId` must be a registration with status `finalist` (or `selected`) at announcement time, must not be `dropped`, `withdrawn`, or `disqualified`, and the winner is calculated from valid votes only.
-11. `Winner.voteCount` is a snapshot of valid votes; later vote records cannot change it.
+9. Invalid votes are excluded from vote counts, leaderboards, and threshold evaluation.
+10. `Winner.contestantId` must be a registration with status `finalist` (or `selected`) at appointment time and must not be `dropped`, `withdrawn`, or `disqualified`. The winner is appointed by an admin after the physical show with `method = "physical_pageant"`; the platform never calculates a winner from votes.
+11. `Winner.voteCount` is a snapshot of valid votes at appointment; later vote records cannot change it and it does not decide the winner.
 12. A registration can be refunded only when `not_selected`, `dropped` under the refund policy, `withdrawn`/`disqualified` under the pending refund decision, or the edition is voided. Selected finalists who competed are non-refundable.
 13. Full phone numbers never appear in models, UI, or seed data. Only `phoneHash` and `phoneLast4` are allowed.
 14. Every admin action that changes edition outcomes writes an `AuditLogEntry` in the same service call.
 15. `drawCommitment.revealedSeed` must hash to `drawCommitment.seedHash` before it is used or displayed; a mismatch blocks the draw.
-16. An announced `winner` cannot be moved to `withdrawn` or `disqualified` in the prototype; that would require a separate business decision and flow.
+16. An appointed `winner` cannot be moved to `withdrawn` or `disqualified` in the prototype; that would require a separate business decision and flow.
 17. Self-voting is evaluated by comparing the voter's normalized phone hash with the contestant's registered phone hash. Under `block_own_entry` (prototype default), the contestant's own phone cannot vote for her entry; under `blocked`, a verified contestant cannot vote at all; under `allowed`, no self-vote restriction applies. Raw phone numbers are never compared or displayed.
 
 ## 5. Derived view models (not persisted)

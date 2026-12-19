@@ -56,8 +56,7 @@ export function InvalidateVoteModal({
     >
       <p className="text-body text-ink-600">
         The vote record and phone hash remain. Invalid votes are excluded from counts,
-        leaderboards, threshold evaluation, and the winner calculation. The phone is not allowed to
-        vote again.
+        leaderboards, and threshold evaluation. The phone is not allowed to vote again.
       </p>
       <Textarea
         label="Reason (10+ characters)"

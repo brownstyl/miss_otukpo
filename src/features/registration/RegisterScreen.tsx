@@ -185,7 +185,8 @@ export function RegisterScreen({
               <li>1. Pay the mock fee; your status becomes registered.</li>
               <li>2. Registration closes and the admin runs the seeded draw.</li>
               <li>3. Finalists campaign with a shareable voting link.</li>
-              <li>4. Voting closes, the threshold is confirmed, and the winner is announced.</li>
+              <li>4. Voting closes, the threshold is confirmed, and qualifying finalists proceed to the physical show.</li>
+              <li>5. The physical show decides the winner; the admin appoints her to the Hall of Fame.</li>
             </ol>
           </Card>
         </div>

@@ -1,6 +1,6 @@
 # Miss Otukpo — Mock Data
 
-> Phase 0 contract · Last updated: 2026-12-15
+> Phase 0 contract · Last updated: 2026-12-18
 > Everything in this document is fictional. No real names, photos, phone numbers, founder facts, or winner histories are used.
 
 ## 1. Principles
@@ -100,9 +100,9 @@ Purpose: the default demo. Visitors can vote, finalists can share, and the admin
 | Draw | Complete once; seed revealed; no override used |
 | Draw commitment | Published and revealed |
 | Threshold | Confirmed (20 votes); Ifeoma Demo and Joy Example dropped |
-| Winner | Not yet announced |
+| Winner | Not yet appointed |
 
-Purpose: demonstrate threshold confirmation, carried-over status, and the winner announcement. The admin can announce the winner to complete the edition.
+Purpose: demonstrate threshold confirmation, carried-over status, and winner appointment. The physical show decides the winner; the admin appoints that contestant via **Move to Hall of Fame** on `/admin/registrations` to complete the edition. The platform does not compute a winner from votes, and no congratulation email is sent.
 
 ## 4. Contestants
 
@@ -153,7 +153,7 @@ These profiles appear only in admin tables. In Snapshot C/D their registrations 
 - Vote counts per finalist match Section 4 for Snapshots C and D, excluding dropped contestants from eligibility; the Section 4 numbers are total recorded votes, before any invalidation.
 - One fake verified voter is seeded with an existing vote for Ada Sample, so "already voted" can be demonstrated using the Demo Panel's phone hint.
 - Because the default self-voting mode is `block_own_entry`, voting for Ada Sample with the phone registered to the seeded Ada contestant is blocked; the UI explains that a contestant cannot vote for her own entry.
-- In Snapshot D, two recorded votes for Joy Example (already below the threshold) are marked invalid. This demonstrates invalid-vote exclusion without changing the winner; eligible finalists' valid counts still match Section 4. Invalid votes remain visible to the admin with `invalidReason` and do not reopen voter eligibility.
+- In Snapshot D, two recorded votes for Joy Example (already below the threshold) are marked invalid. This demonstrates invalid-vote exclusion without changing standings; eligible finalists' valid counts still match Section 4. Invalid votes remain visible to the admin with `invalidReason` and do not reopen voter eligibility.
 - No voter identities are exposed in any admin screen.
 
 ## 7. Draw records and audit seeds
@@ -171,8 +171,8 @@ These profiles appear only in admin tables. In Snapshot C/D their registrations 
 | Miss Otukpo 2026 | `completed` | Ngozi Sample | 214 | "Sample winner quote." |
 | Miss Otukpo 2025 | `completed` | Amara Example | 180 | "Sample winner quote." |
 
-- Winners are obviously fictional and stored as `Winner` records plus Hall of Fame entries.
-- No photographs; gold laurel placeholder and initials avatar.
+- Winners are obviously fictional and stored as `Winner` records plus Hall of Fame entries. New appointments use `method: "physical_pageant"`; seeded historical records may carry legacy methods.
+- No photographs; illustrated placeholder portrait or initials avatar, plus the gold laurel placeholder.
 
 ## 9. Founder profile (placeholder)
 

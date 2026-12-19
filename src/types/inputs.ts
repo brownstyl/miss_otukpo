@@ -90,12 +90,6 @@ export interface NoQualifierInput {
   newVotingClosesAt?: string;
 }
 
-export interface WinnerAnnounceInput {
-  editionId: EditionId;
-  contestantId?: string;
-  reason?: string;
-}
-
 export interface NewsInput {
   id?: string;
   slug: string;

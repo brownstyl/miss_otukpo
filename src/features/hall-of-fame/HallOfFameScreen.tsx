@@ -22,8 +22,7 @@ export function HallOfFameScreen() {
       <PageHeader
         eyebrow="History of the crown"
         title="Hall of Fame"
-        description="Every winner of Miss Otukpo, with the valid-vote snapshot recorded at announcement."
-      />
+        description="Every winner of Miss Otukpo, appointed to the Hall of Fame after the physical show, with the valid-vote snapshot recorded at appointment."      />
       <div className="py-10">
         <HallOfFameView entries={entries} />
       </div>

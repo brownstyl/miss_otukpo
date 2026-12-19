@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { ActionsSection } from "@/features/styleguide/ActionsSection";
 import { FeedbackSection } from "@/features/styleguide/FeedbackSection";
 import { FormsSection } from "@/features/styleguide/FormsSection";
+import { PrimitivesSection } from "@/features/styleguide/PrimitivesSection";
 import { ThemeSection } from "@/features/styleguide/ThemeSection";
 import { TokensSection } from "@/features/styleguide/TokensSection";
 
@@ -19,6 +20,7 @@ export function StyleguidePage() {
         <ThemeSection />
         <ActionsSection />
         <FormsSection />
+        <PrimitivesSection />
         <FeedbackSection />
       </div>
     </Container>

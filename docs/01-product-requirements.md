@@ -1,7 +1,9 @@
 # Miss Otukpo — Product Requirements
 
-> Phase 0 contract · Last updated: 2026-12-07
+> Phase 0 contract · Last updated: 2026-12-18
 > Priority key: **MUST** = required for the demo; **SHOULD** = valuable if time allows; **COULD** = nice to have.
+>
+> **Winner boundary (business owner, 2026-12-18):** this platform does not decide the winner from online votes. Voting is a selection draw for who proceeds to the physical show. The winner is decided and announced at the physical show and then appointed on the platform by an admin (one-tap Hall of Fame appointment). No congratulation emails are sent in the prototype.
 
 ## 1. Visitor stories
 
@@ -38,8 +40,8 @@ Acceptance criteria:
 As a visitor, I want a contestant's profile with photos, bio, and voting status, so I can decide whom to support.
 
 Acceptance criteria:
-- Shows display name, age, location, "about me", gallery (placeholder avatars), valid-vote count, and share action.
-- Primary CTA opens the vote flow; when voting is closed the CTA is disabled with an explanation.
+- Shows display name, age, location, "about me", gallery (placeholder avatars), social links visitors can follow, valid-vote count, and share action.
+- Primary CTA opens the vote flow; copy frames the vote as support for the contestant's place at the physical show, not as a vote to decide the winner. When voting is closed the CTA is disabled with an explanation.
 - A withdrawn/disqualified contestant shows "No longer in this edition" and no vote panel.
 - Full phone numbers are never shown.
 
@@ -47,7 +49,7 @@ Acceptance criteria:
 As a visitor, I want a Hall of Fame with winners by year, so the pageant's history is visible.
 
 Acceptance criteria:
-- Year-by-year winner cards with edition, winner name, and a short note.
+- Year-by-year winner cards with edition, winner name, and a short note; winners are appointed after the physical show.
 - Empty state explains that history will appear after the first completed edition.
 
 ### V-06 — Learn about the founder — **MUST**
@@ -94,11 +96,12 @@ Acceptance criteria:
 - Only the last four digits are ever displayed after entry.
 
 ### O-02 — Cast one vote — **MUST**
-As a verified voter, I want to vote for a contestant, so I can support them.
+As a verified voter, I want to vote for a contestant, so I can support their place at the physical show.
 
 Acceptance criteria:
 - Vote succeeds only while voting is open and the phone has not already voted under the edition's mode.
 - Confirmation names the contestant and states that the vote is final.
+- Vote copy makes clear that online votes select who proceeds to the physical show and do not decide the winner.
 - Vote records are append-only; admins may mark a vote invalid with a reason but never edit or delete it.
 - Under "per edition", the voter picks exactly one contestant; under "per contestant", they may vote for several but only once each.
 - Under the default self-voting policy, a contestant's registered phone cannot vote for her own entry; the attempt is blocked with a clear message and creates no vote record.
@@ -138,13 +141,14 @@ Acceptance criteria:
 - Duplicate email is rejected.
 
 ### C-02 — Build a profile — **MUST**
-As a contestant, I want a profile with bio, age, location, photos, and about me, so voters can know me.
+As a contestant, I want a profile with my identity details, bio, age, location, photos, about me, and socials, so visitors can know me and follow me.
 
 Acceptance criteria:
 - Fields: display name, age (18+), location, short bio, about me, photo placeholders, optional socials.
-- Draft saves are possible; published profile appears publicly.
+- Draft saves are possible; published profile appears publicly with photos, about me, and social links.
 - Validation messages are specific and shown inline.
 - Profile editing is blocked after the edition's registration closes.
+- Real identity-document upload and real photo upload are future work; the prototype uses self-declared details and illustrated placeholder portraits.
 
 ### C-03 — Register and pay for an edition — **MUST**
 As a contestant, I want to register for the current edition and pay the fee, so I can compete.
@@ -162,11 +166,13 @@ As a contestant, I want a status tracker, so I always know where I stand.
 Acceptance criteria:
 - Shows one of: draft, paid, registered, selected/finalist, not selected + refunded, dropped + carried over, withdrawn, disqualified, winner.
 - Each status has a plain-language explanation and next step.
+- Finalists see that votes select who proceeds to the physical show and do not decide the winner.
+- A winner sees that she was appointed to the Hall of Fame after the physical show, with a link to the Hall of Fame/profile; no congratulation email is sent in the prototype.
 - Refund and carried-over states show mock refund status and target season.
 - Withdrawn/disqualified shows the recorded reason where appropriate and "Refund policy pending"; no automatic refund is implied.
 
 ### C-05 — Get and share my voting link — **MUST**
-As a finalist, I want my voting link and live vote count, so I can campaign.
+As a finalist, I want my voting link and live vote count, so I can campaign for a place at the physical show.
 
 Acceptance criteria:
 - Voting link is available only to selected finalists.
@@ -188,7 +194,7 @@ As an admin, I want one dashboard, so I can see the health of the current editio
 
 Acceptance criteria:
 - Cards: registrations, paid amount (mock), finalists, votes cast, current phase, days to next milestone.
-- Quick links to draw, threshold, winner, and content screens.
+- Quick links to draw, threshold, registrations (winner appointment), and content screens.
 - Prototype/admin identity is visibly labelled.
 
 ### A-02 — Configure an edition — **MUST**
@@ -208,6 +214,7 @@ Acceptance criteria:
 - Filter by status and edition; search by name/email.
 - Row detail drawer shows profile and payment/refund state.
 - Admin can mark a registration `withdrawn` or `disqualified` with a reason of 10+ characters; the action is logged and the refund shows "Policy pending".
+- Admin can move an active `finalist` to the Hall of Fame in one tap (winner appointment); no reason is required, the action is logged as `winner.inducted`, and the control is disabled once the edition has a winner.
 - No full phone numbers displayed.
 
 ### A-04 — Run the seeded draw — **MUST**
@@ -229,7 +236,7 @@ Acceptance criteria:
 - Withdrawn and disqualified registrations are excluded.
 - Nothing changes until "Confirm eliminations" is pressed.
 - Confirmation logs the list and each dropped registration gets a carried-over flag.
-- Dropped finalists are excluded from winner calculation.
+- Dropped finalists do not proceed to the physical show and cannot be appointed as winner.
 
 ### A-06 — Resolve "no one qualifies" — **MUST**
 As an admin, I want controlled options when nobody reaches the threshold, so the edition can continue fairly.
@@ -238,16 +245,18 @@ Acceptance criteria:
 - Screen appears only when no eligible finalist meets the threshold.
 - Options: lower threshold, extend voting, void edition.
 - Each option requires confirmation and a reason; each is logged.
-- Lowering the threshold re-evaluates eligibility; extending voting reopens the window; voiding closes the edition with no winner.
+- Lowering the threshold re-evaluates eligibility; extending voting reopens the window; voiding closes the edition with no winner appointed.
 
-### A-07 — Announce the winner — **MUST**
-As an admin, I want to announce the winner, so the season can conclude.
+### A-07 — Appoint the winner after the physical show — **MUST**
+As an admin, I want to appoint the physical-show winner to the Hall of Fame in one tap, so the platform records the real outcome.
 
 Acceptance criteria:
-- Winner is the highest count of valid votes among eligible, non-dropped finalists; invalid votes and withdrawn/disqualified contestants are excluded.
-- A tie requires the admin to choose and enter a reason; the decision and snapshot are logged.
-- Confirmation creates a Winner record with a valid-vote snapshot, sets the registration to `winner`, and adds the entry to the Hall of Fame.
-- Winner announcement is irreversible in the UI.
+- The winner is decided and announced at the physical show; the platform never computes a winner from votes.
+- Admin opens an active finalist's registration and uses "Move to Hall of Fame"; no reason is required.
+- Only one winner per edition; a voided edition cannot receive one; dropped, withdrawn, disqualified, and not-selected registrations cannot be appointed.
+- Confirmation creates a Winner record (`method = "physical_pageant"`, valid-vote snapshot for history only), sets the registration to `winner`, sets the edition to `completed`, and adds the entry to the Hall of Fame with profile/photo/about/socials.
+- Appointment is irreversible in the UI; the action is logged as `winner.inducted`.
+- No congratulation email or SMS is sent in the prototype.
 
 ### A-08 — Manage news and founder content — **MUST**
 As an admin, I want to edit news posts and the founder profile, so the public site stays current.
@@ -282,7 +291,7 @@ As an admin, I want to mark a vote invalid with a logged reason, so fraud can be
 Acceptance criteria:
 - Admin can select a vote record (no voter identity) and mark it invalid with a reason of 10+ characters.
 - The vote keeps its record and phone hash; `invalidatedAt` and `invalidReason` are set; `vote.invalidated` is logged.
-- Invalid votes are excluded from counts, leaderboards, threshold evaluation, and winner calculation.
+- Invalid votes are excluded from counts, leaderboards, and threshold evaluation.
 - Invalidation does not reopen the phone's voting eligibility.
 - No edit or delete action exists for votes.
 
@@ -295,8 +304,8 @@ Acceptance criteria:
 - **MUST** — Mock data labelled; no real people or founder facts invented.
 - **MUST** — Mobile-first at 360 px minimum.
 - **SHOULD** — Subtle Framer Motion transitions that respect `prefers-reduced-motion`.
-- **COULD** — Print-friendly winner announcement; downloadable share card image.
+- **COULD** — Print-friendly winner announcement (for the physical show); downloadable share card image.
 
 ## 6. Out of scope for the prototype
 
-Real payment capture, real SMS, real email, image uploads, multi-language, native apps, multi-admin permissions, public APIs, production analytics, and legal compliance flows.
+Real payment capture, real SMS, real email (including congratulation emails), real identity-document or photo upload, multi-language, native apps, multi-admin permissions, public APIs, production analytics, and legal compliance flows.

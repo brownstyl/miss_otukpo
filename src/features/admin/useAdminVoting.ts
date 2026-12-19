@@ -8,10 +8,9 @@ import {
   previewThreshold,
   resolveNoQualifier,
 } from "@/services/resultsService";
-import { getWinnerForEdition, previewWinner, announceWinner } from "@/services/winnerService";
+import { getWinnerForEdition } from "@/services/winnerService";
 import { invalidateVote } from "@/services/votingService";
 import type { ThresholdResult } from "@/domain/threshold";
-import type { WinnerResult } from "@/domain/winner";
 import type { Edition, Winner } from "@/types/models";
 import type { AdminVoteRow, EditionStats, LeaderboardRow } from "@/types/views";
 
@@ -30,7 +29,6 @@ export function useAdminVoting(actorId: string) {
   const [names, setNames] = useState<Record<string, string>>({});
   const [threshold, setThreshold] = useState<ThresholdResult | null>(null);
   const [thresholdConfirmed, setThresholdConfirmed] = useState(false);
-  const [winnerPreview, setWinnerPreview] = useState<WinnerResult | null>(null);
   const [winner, setWinner] = useState<Winner | null>(null);
   const [loading, setLoading] = useState(true);
   const [pending, setPending] = useState(false);
@@ -46,7 +44,6 @@ export function useAdminVoting(actorId: string) {
       setNames({});
       setThreshold(null);
       setThresholdConfirmed(false);
-      setWinnerPreview(null);
       setWinner(null);
       return;
     }
@@ -87,16 +84,6 @@ export function useAdminVoting(actorId: string) {
       }
     } else {
       setThreshold(null);
-    }
-
-    if (confirmed) {
-      try {
-        setWinnerPreview(await previewWinner(current.id));
-      } catch {
-        setWinnerPreview(null);
-      }
-    } else {
-      setWinnerPreview(null);
     }
   }, []);
 
@@ -149,14 +136,6 @@ export function useAdminVoting(actorId: string) {
     [actorId, edition, runAction],
   );
 
-  const announce = useCallback(
-    (contestantId?: string, reason?: string) =>
-      runAction(() =>
-        edition ? announceWinner(edition.id, actorId, contestantId, reason) : Promise.resolve(),
-      ),
-    [actorId, edition, runAction],
-  );
-
   useEffect(() => {
     void reload();
   }, [reload]);
@@ -169,7 +148,6 @@ export function useAdminVoting(actorId: string) {
     names,
     threshold,
     thresholdConfirmed,
-    winnerPreview,
     winner,
     loading,
     pending,
@@ -178,6 +156,5 @@ export function useAdminVoting(actorId: string) {
     invalidate,
     confirmVoteThreshold,
     resolve,
-    announce,
   };
 }

@@ -10,14 +10,14 @@ import { appendAudit } from "@/services/auditService";
 import { readJson, storageKeys, writeJson } from "@/services/storage";
 
 /**
- * One-tap induction: move a finalist from the physical pageant into the Hall of
- * Fame. This writes the same record the vote-based announcement does — a
- * `Winner` plus registration status `winner` — but the admin picks the
- * contestant directly, because the physical event decides the winner rather
- * than the online tally.
+ * One-tap appointment: move the physical-show winner into the Hall of Fame.
+ * The admin picks the contestant directly because the physical event decides
+ * the winner, not the online tally. The platform never calculates a winner
+ * from votes.
  *
- * Rules kept intact: one Winner per edition; the edition is completed; the
- * registration becomes `winner`; the action is audited; nothing is deleted.
+ * Rules: one Winner per edition; the edition is completed; the registration
+ * becomes `winner`; the valid-vote count is stored as a historical snapshot
+ * only; the action is audited; nothing is deleted.
  */
 export async function inductWinner(
   editionId: string,

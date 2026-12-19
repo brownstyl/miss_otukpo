@@ -47,6 +47,11 @@ export function EditionRules({ edition }: { edition: Edition }) {
         <Row label="Eligibility" value="18+, female, with a connection to Otukpo (placeholder)" />
       </dl>
       <p className="mt-3 text-caption text-ink-600">
+        Online votes are a selection draw for who proceeds to the physical show; they do not decide
+        the winner. The winner is decided and announced at the physical show, then appointed on the
+        platform by an admin.
+      </p>
+      <p className="mt-3 text-caption text-ink-600">
         Votes are append-only. The admin can mark a vote invalid with a logged reason, but cannot
         edit or delete it. Invalid votes never count.
       </p>

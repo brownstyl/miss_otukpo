@@ -74,7 +74,7 @@ export function FinalistShareCard({
       <ShareMenu
         className="mt-4"
         url={shareUrl}
-        message={`Vote for ${profile.displayName} in ${edition.name}.`}
+        message={`Back ${profile.displayName} for the physical show in ${edition.name}.`}
         label="Share your voting link"
       />
     </Card>

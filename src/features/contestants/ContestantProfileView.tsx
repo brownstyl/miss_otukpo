@@ -101,14 +101,14 @@ export function ContestantProfileView({
               <Avatar name={profile.displayName} gradient={profile.avatarGradient} src={profile.avatarUrl} size="sm" decorative />
               <div>
                 <p className="font-display text-lg font-semibold">{profile.displayName}</p>
-                <p className="text-caption text-on-brand/70">Vote for her today</p>
+                <p className="text-caption text-on-brand/70">Back her for the physical show</p>
               </div>
             </div>
           </div>
           <ShareMenu
             className="mt-4"
             url={shareUrl}
-            message={`Vote for ${profile.displayName} in ${edition.name}.`}
+            message={`Back ${profile.displayName} for the physical show in ${edition.name}.`}
           />
         </Card>
       </aside>

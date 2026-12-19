@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/Modal";
+import { Select } from "@/components/ui/Select";
 import { Tabs } from "@/components/ui/Tabs";
+import { Textarea } from "@/components/ui/Textarea";
 
 const tabItems = [
   {
@@ -18,7 +20,7 @@ const tabItems = [
   {
     id: "admin",
     label: "Admin",
-    content: "Draw, threshold preview, winner announcement, and audit trail.",
+    content: "Draw, threshold preview, winner appointment, and audit trail.",
   },
 ];
 
@@ -43,6 +45,21 @@ export function FormsSection() {
             readOnly
             disabled
           />
+          <Select label="Voting mode" hint="Shown with a hint." defaultValue="per_edition">
+            <option value="per_edition">One vote per phone per edition</option>
+            <option value="per_contestant">One vote per phone per contestant</option>
+          </Select>
+          <Textarea
+            label="Reason"
+            placeholder="At least 10 characters"
+            error="Provide a reason of at least 10 characters."
+          />
+          <Textarea
+            label="Disabled textarea"
+            value="Read-only sample"
+            readOnly
+            disabled
+          />
         </div>
       </section>
 
@@ -64,20 +81,21 @@ export function FormsSection() {
         <Modal
           open={modalOpen}
           onClose={() => setModalOpen(false)}
-          title="Confirm winner"
+          title="Confirm winner appointment"
           description="This is a sample confirmation dialog."
           footer={
             <>
               <Button variant="outline" onClick={() => setModalOpen(false)}>
                 Cancel
               </Button>
-              <Button onClick={() => setModalOpen(false)}>Confirm announcement</Button>
+              <Button onClick={() => setModalOpen(false)}>Confirm appointment</Button>
             </>
           }
         >
           <p>
-            The winner would be added to the Hall of Fame and the edition moved to completed.
-            This prototype does not perform that action yet.
+            Confirm moves the finalist into the Hall of Fame, sets her registration to winner,
+            and completes the edition. The real admin action lives on the winner&apos;s
+            registration.
           </p>
         </Modal>
       </section>

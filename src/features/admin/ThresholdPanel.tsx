@@ -93,8 +93,8 @@ export function ThresholdPanel({
 
       {confirmed ? (
         <p className="mt-3 text-caption text-ink-600">
-          Eliminations were confirmed. Dropped finalists are carried over and excluded from the
-          winner calculation.
+          Eliminations were confirmed. Dropped finalists are carried over and do not proceed to
+          the physical show.
         </p>
       ) : (
         <Button

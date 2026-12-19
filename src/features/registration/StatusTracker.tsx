@@ -53,7 +53,7 @@ function explanation(
       return { body: "The draw selected you.", next: "Finalist activation is in progress." };
     case "finalist":
       return {
-        body: "You are competing. Share your voting link and watch your valid votes.",
+        body: "You are a finalist. Share your voting link: online votes decide who proceeds to the physical show — they do not decide the winner.",
         next: "Keep your profile current while voting is open.",
       };
     case "not_selected":
@@ -63,7 +63,7 @@ function explanation(
       };
     case "dropped":
       return {
-        body: `You did not meet the minimum valid votes.${carriedOverEdition ? ` You are carried over to ${carriedOverEdition.name}.` : " You are flagged to carry over to the next season."}${refund ? ` A ${formatNaira(refund.amountMinor)} mock refund was processed.` : ""}`,
+        body: `You did not meet the minimum valid votes and do not proceed to the physical show.${carriedOverEdition ? ` You are carried over to ${carriedOverEdition.name}.` : " You are flagged to carry over to the next season."}${refund ? ` A ${formatNaira(refund.amountMinor)} mock refund was processed.` : ""}`,
         next: "Check the edition rules for the carried-over fee.",
       };
     case "withdrawn":
@@ -78,8 +78,8 @@ function explanation(
       };
     case "winner":
       return {
-        body: "You won the edition and were added to the Hall of Fame.",
-        next: "Your winner announcement is final.",
+        body: "You were appointed to the Hall of Fame after the physical show. The platform does not decide the winner from votes.",
+        next: "Your winner appointment is final. No congratulation email is sent in this prototype.",
       };
     default:
       return { body: "Your registration status is being updated.", next: "Refresh to see the latest." };

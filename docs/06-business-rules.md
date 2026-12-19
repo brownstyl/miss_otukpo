@@ -1,7 +1,9 @@
 # Miss Otukpo — Business Rules
 
-> Phase 0 contract · Last updated: 2026-12-07
+> Phase 0 contract · Last updated: 2026-12-18
 > These rules are implemented as pure functions in `src/domain/` and enforced again in the mock service layer. `[BOSS DECISION]` items are placeholders with prototype defaults, never final business answers.
+>
+> **Winner contract (business owner, 2026-12-18).** The platform does **not** decide the winner from online votes. Online voting is a selection draw: it decides which finalists go on to contest at the physical show. The winner of Miss Otukpo is decided and announced at the physical show; the admin then appoints that contestant on the platform by moving her profile to the Hall of Fame in one tap (§7). No congratulation emails or SMS are sent in the prototype.
 
 ## 1. Edition lifecycle
 
@@ -18,7 +20,7 @@ Any non-completed state -> voided (admin resolution only)
   - registration: `registration_open` and now within the registration window,
   - voting: `voting_open` and now within the voting window.
 - Dates are authoritative: a phase flag alone cannot open a closed window.
-- `voided` and `completed` are terminal; no voting, registration, draw, or winner announcement may follow.
+- `voided` and `completed` are terminal; no voting, registration, draw, or winner appointment may follow.
 
 ## 2. Registration state machine
 
@@ -32,9 +34,9 @@ States: `draft`, `paid`, `registered`, `selected`, `not_selected`, `finalist`, `
 | `registered` | `selected` | Draw selects contestant | Registration closed; draw executed |
 | `registered` | `not_selected` | Draw does not select | Registration closed; draw executed |
 | `selected` | `finalist` | Finalist activation | Immediate after selection |
-| `finalist` | `dropped` | Threshold confirmed below minimum | Voting closed; admin confirmation |
-| `finalist` | `winner` | Winner announced | Voting closed; threshold confirmed; highest valid votes |
-| `finalist` | `finalist` | Not dropped and not winner | Remains a qualifying finalist; no extra state |
+| `finalist` | `dropped` | Threshold confirmed below minimum | Voting closed; admin confirmation; finalist does not proceed to the physical show |
+| `finalist` | `winner` | Winner appointed after the physical show | Physical show has decided and announced its winner; admin one-tap Hall of Fame appointment; no existing winner for the edition |
+| `finalist` | `finalist` | Not dropped and not appointed | Remains a qualifying finalist proceeding to the physical show; no extra state |
 | `draft`/`paid`/`registered`/`selected`/`finalist` | `withdrawn` | Admin records a withdrawal | Reason ≥ 10 chars; logged; refund policy pending |
 | `draft`/`paid`/`registered`/`selected`/`finalist` | `disqualified` | Admin disqualifies the entry | Reason ≥ 10 chars; logged; refund policy pending |
 | `not_selected` | `registered` | Draw override re-run selects them | Explicit admin override; prior refund reversed |
@@ -47,16 +49,16 @@ Terminal states: `not_selected` (refunded), `dropped` (carried over), `withdrawn
 - A registration may exist only once per `(editionId, contestantId)`.
 - A contestant must have a published profile to register.
 - Payment failure leaves the registration in `draft`; retry is allowed.
-- Admin cannot manually change a registration status outside the draw, threshold, winner, override, withdrawal, or disqualification flows.
+- Admin cannot manually change a registration status outside the draw, threshold, winner appointment, override, withdrawal, or disqualification flows.
 - `not_selected` always carries a full mock refund.
-- `dropped` always carries the carried-over flag and is excluded from winner calculation.
+- `dropped` always carries the carried-over flag, does not proceed to the physical show, and cannot be appointed as winner.
 - `withdrawn` and `disqualified` are admin-recorded terminal states:
   - the reason is stored on the registration (`statusReason`) and in the audit log;
   - the refund policy is a `[BOSS DECISION]`; the prototype processes **no automatic refund** and shows "Refund policy pending";
-  - the contestant is excluded from the draw candidate list, public gallery, voting eligibility, leaderboard, threshold evaluation, and winner calculation;
+  - the contestant is excluded from the draw candidate list, public gallery, voting eligibility, leaderboard, threshold evaluation, and winner appointment;
   - withdrawing or disqualifying a selected finalist does not auto-replace them; the finalist count simply decreases in the prototype;
-  - votes already cast for them remain as records but do not count toward the winner;
-  - an announced `winner` cannot be withdrawn or disqualified in the prototype.
+  - votes already cast for them remain as records but do not count toward standings or the threshold;
+  - an appointed `winner` cannot be withdrawn or disqualified in the prototype.
 
 ## 3. Random draw (fairness)
 
@@ -123,6 +125,10 @@ How the prototype implements default (a):
 
 ## 4. Voting
 
+### Purpose
+
+Online voting is a **selection draw for the physical show**: it shows which finalists have enough public support to go on and contest at the actual Miss Otukpo show. It does **not** decide the winner. The winner is decided and announced at the physical show and then appointed on the platform by an admin (§7). All public and admin copy must present the vote this way.
+
 ### Eligibility
 
 - Voting is allowed only when:
@@ -166,7 +172,7 @@ Implementation:
 - An admin may **mark a vote invalid** with a reason of at least 10 characters:
   - sets `invalidatedAt` and `invalidReason` on the vote; the original record and phone hash remain;
   - writes an audit entry `vote.invalidated` with the vote ID, contestant, reason, and actor;
-  - invalid votes are excluded from vote counts, leaderboards, threshold evaluation, and the winner calculation;
+  - invalid votes are excluded from vote counts, leaderboards, and threshold evaluation;
   - invalidation does **not** reopen the phone's voting eligibility, and it does not delete the vote;
   - the admin UI shows counts as "valid votes" and a separate invalid count; voters are never identified.
 - Admins see aggregate counts, unique voter counts, and the audit trail only. They never see voter identities.
@@ -186,16 +192,16 @@ Rate limiting on OTP requests, disposable-number blocking, device/IP anomaly det
 
 ## 5. Threshold rule
 
-- The edition's `minimumVotes` (default 20) is the minimum count of **valid votes** to remain in the edition.
+- The edition's `minimumVotes` (default 20) is the minimum count of **valid votes** a finalist needs to proceed to the physical show.
 - When voting closes, no status changes until the admin previews and confirms.
 - Preview lists every eligible finalist below the threshold with valid vote count and projected carried-over flag. `withdrawn` and `disqualified` registrations are not listed and are not candidates.
 - On confirmation:
   - each below-threshold finalist becomes `dropped`,
   - `isCarriedOver = true` and, if a next edition exists, `carriedOverToEditionId` is set,
-  - dropped finalists are excluded from winner calculation,
+  - dropped finalists do not proceed to the physical show and cannot be appointed as winner,
   - a refund is created according to the threshold-drop refund policy (Section 6),
   - an `AuditLogEntry` (`threshold.confirmed`) records the threshold, dropped IDs, and refund policy.
-- If at least one eligible finalist meets the threshold, the winner flow unlocks.
+- If at least one eligible finalist meets the threshold, those qualifying finalists proceed to the physical show. The physical show then decides the winner, and the admin may appoint that winner on the platform (§7).
 - If **no** eligible finalist meets the threshold, the no-qualifier resolution flow is required before anything changes.
 
 ### No one qualifies
@@ -204,13 +210,13 @@ Rate limiting on OTP requests, disposable-number blocking, device/IP anomaly det
 
 1. **Lower threshold** — admin enters a new value that is ≥ 0 and ≤ the highest vote count; re-evaluate eligibility; log `threshold.lowered` with old and new values.
 2. **Extend voting** — admin sets a future `votingClosesAt`; edition returns to `voting_open`; log `voting.extended` with the new date; threshold confirmation is required again at the new close.
-3. **Void edition** — confirm; edition becomes `voided`; no winner is announced; log `edition.voided`. Refund treatment for a voided edition is a separate `[BOSS DECISION]` (see `10-roadmap.md`).
+3. **Void edition** — confirm; edition becomes `voided`; no winner is appointed; log `edition.voided`. Refund treatment for a voided edition is a separate `[BOSS DECISION]` (see `10-roadmap.md`).
 
 **Prototype default:** `extend_voting` is preselected in the UI but nothing happens until the admin confirms.
 
 ### Carried-over contestants
 
-- A finalist dropped by the threshold is flagged `isCarriedOver = true` (and linked to the next edition when one exists). They are not part of this edition's winner calculation.
+- A finalist dropped by the threshold is flagged `isCarriedOver = true` (and linked to the next edition when one exists). They do not proceed to this edition's physical show and cannot be appointed as this edition's winner.
 - `[BOSS DECISION]` Do carried-over contestants pay the registration fee again next season, or enter free? Build this as an edition setting (`carryOverFeeRule`) with both options.
 - **Prototype default:** `pay_again`.
 - The rule is shown on the contestant's status tracker and in the edition rules so expectations are clear.
@@ -228,37 +234,35 @@ Rate limiting on OTP requests, disposable-number blocking, device/IP anomaly det
 - Refund records are never deleted. A refund can be `reversed` only by an admin draw override that reselects the contestant; the reversal is logged.
 - Refunds and payments are mock states; no money moves.
 
-## 7. Winner
+## 7. Winner (appointed after the physical show)
 
-- Only after voting has closed and threshold confirmation is complete.
-- Winner = the highest count of **valid votes** among eligible finalists who are not `dropped`, `withdrawn`, or `disqualified`.
-- Invalid votes are excluded from the count. Votes are counted from vote records at announcement time.
-- Tie: the admin must choose one tied finalist and enter a reason. The winner record uses `method: "admin_tiebreak"`; the choice, tied IDs, valid counts, and reason are logged.
-- No tie: `method: "votes"`.
-- Announcement:
-  - creates exactly one `Winner` per edition with a valid-vote-count snapshot,
+**The platform does not decide the winner from online votes.** The Miss Otukpo winner is decided and announced at the physical show. The platform's role is to record that outcome and present the winner in the Hall of Fame.
+
+### 7.1 One-tap Hall of Fame appointment
+
+- After the physical show has announced its winner, an admin opens `/admin/registrations`, selects that contestant's registration, and uses the one-tap **"Move to Hall of Fame"** action.
+- The contestant must be an active `finalist` in that edition. `dropped`, `withdrawn`, `disqualified`, and `not_selected` registrations cannot be appointed.
+- An edition can have exactly one winner. If a winner already exists for the edition, a second appointment is rejected.
+- A `voided` edition cannot receive a winner.
+- No vote count, tie-break, or reason is required: the physical show is the source of truth for the decision.
+- Appointment:
+  - creates exactly one `Winner` per edition with `method: "physical_pageant"` and `voteCount` set to the contestant's current valid-vote count as a historical snapshot (recorded for transparency only; it does not decide the winner),
   - sets the registration to `winner`,
-  - adds the winner to the Hall of Fame,
-  - sets edition status to `completed` (single terminal transition),
-  - logs `winner.announced`.
-- Announcement is irreversible in the UI; no re-announcement or deletion path exists.
-- If the edition is voided, no winner is created.
-
-### 7.1 One-tap Hall of Fame induction (physical pageant)
-
-The physical pageant decides the winner, independently of the online tally:
-
-- **From the admin registrations screen, an admin can move any active `finalist` to the Hall of Fame with a single "Move to Hall of Fame" button.** No reason is required.
-- The action creates the same `Winner` record as announcement, with `method: "physical_pageant"` and `voteCount` set to the finalist's current valid votes as a snapshot (it does not decide the winner).
-- Effects: the registration becomes `winner`; the edition becomes `completed`; the entry appears in the Hall of Fame with the contestant's profile and photo; the action is logged as `winner.inducted`.
-- Guards: one winner per edition (a second induction is rejected); only an active `finalist` can be inducted (`dropped`, `withdrawn`, `disqualified`, `not_selected` are rejected); a `voided` edition cannot be inducted.
-- The vote-based announcement flow (§7 above) remains available unchanged, so either path can produce the winner.
+  - sets the edition status to `completed` (single terminal transition),
+  - publishes the winner in the Hall of Fame with her profile, photo, about, and social links,
+  - logs `winner.inducted` with the contestant, edition, actor, and valid-vote snapshot.
+- Appointment is irreversible in the UI; no un-appoint, re-appoint, or deletion path exists.
+- **No congratulation emails or SMS are sent in the prototype.** The winner sees her status on the contestant dashboard, and the public Hall of Fame updates immediately.
+- If the edition is voided, no winner is appointed.
+- The vote-based winner calculation, tie-break, and `winner.announced` / `winner.tiebreak` flows are retired and are not part of this contract. Seeded historical records may carry legacy methods; no current flow writes them.
 
 ## 8. Audit logging
 
 The following actions always write an `AuditLogEntry`:
 
-`edition.created`, `edition.updated`, `edition.phase_changed`, `registration.paid`, `registration.withdrawn`, `registration.disqualified`, `draw.commitment`, draw run/override, threshold confirmation, threshold lowering, voting extension, edition voiding, winner announcement and tie-break, refunds, `vote.cast`, `vote.invalidated`, voter verification, content updates, demo role/phase/vote actions, demo reset.
+`edition.created`, `edition.updated`, `edition.phase_changed`, `registration.paid`, `registration.withdrawn`, `registration.disqualified`, `draw.commitment`, draw run/override, threshold confirmation, threshold lowering, voting extension, edition voiding, winner appointment (`winner.inducted`), refunds, `vote.cast`, `vote.invalidated`, voter verification, content updates, demo role/phase/vote actions, demo reset.
+
+Legacy `winner.announced` and `winner.tiebreak` values exist only for seeded historical records; no current flow writes them.
 
 - Entries are append-only; no update/delete API exists.
 - Entries include actor, role, action, entity, timestamp, and action-specific metadata.
@@ -286,4 +290,4 @@ The full list, including missing business details, is in `10-roadmap.md`.
 
 ## 10. Explicit non-goals in these rules
 
-Real payment capture, real SMS delivery, legal eligibility verification, identity verification, fraud adjudication, and production data retention are out of scope for the prototype.
+Real payment capture, real SMS delivery, real email/congratulation notifications, legal eligibility verification, real identity-document upload or verification, real photo upload, fraud adjudication, and production data retention are out of scope for the prototype. Contestant identity details and photos are self-declared/placeholder content; the public profile shows identity details, about, photo placeholders, and social links for visitors to browse and follow.
