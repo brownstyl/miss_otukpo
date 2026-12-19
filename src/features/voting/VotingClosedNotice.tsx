@@ -11,11 +11,11 @@ export function VotingClosedNotice({
 }) {
   const status = contestant.registration.status;
   let message = "Voting is not open right now.";
-  if (status === "winner") message = "This contestant won the edition. Voting has concluded.";
+  if (status === "winner") message = "This contestant won the edition after the physical show. Voting has concluded.";
   else if (status === "paid" || status === "registered") {
     message = "This contestant is registered. Voting opens after the finalist draw.";
   } else if (edition.status === "completed") message = "The edition has concluded.";
-  else if (edition.status === "voided") message = "This edition was voided. No winner was announced.";
+  else if (edition.status === "voided") message = "This edition was voided. No winner was appointed.";
   else if (edition.status === "voting_closed") message = "Voting has closed for this edition.";
   else if (edition.status === "voting_open") {
     message =

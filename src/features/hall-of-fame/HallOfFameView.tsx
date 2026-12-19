@@ -45,9 +45,9 @@ export function HallOfFameView({ entries }: { entries: HallOfFameEntry[] }) {
                   {contestant?.displayName ?? "Sample winner"}
                 </h2>
                 <p className="mt-1 text-body text-ink-600">
-                  {formatNumber(winner.voteCount)} valid votes at announcement
-                  {winner.method === "admin_tiebreak" ? " · admin tie-break" : ""}
-                  {winner.method === "physical_pageant" ? " · physical pageant winner" : ""}
+                  {formatNumber(winner.voteCount)} valid votes recorded
+                  {winner.method === "admin_tiebreak" ? " · legacy admin tie-break" : ""}
+                  {winner.method === "physical_pageant" ? " · appointed after the physical show" : ""}
                 </p>
                 {contestant && edition.isCurrent ? (
                   <Link

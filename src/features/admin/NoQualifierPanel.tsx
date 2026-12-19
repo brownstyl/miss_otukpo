@@ -83,7 +83,7 @@ export function NoQualifierPanel({
 
         {resolution === "void_edition" ? (
           <p className="rounded-control border border-danger/30 bg-danger/5 p-3 text-caption text-ink-600">
-            Voiding is terminal: the edition closes with no winner. Refund treatment remains the
+            Voiding is terminal: the edition closes with no winner appointed. Refund treatment remains the
             organiser’s pending decision.
           </p>
         ) : null}

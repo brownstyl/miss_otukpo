@@ -1,6 +1,6 @@
 # Miss Otukpo — Product Overview
 
-> Phase 0 contract · Last updated: 2026-12-07
+> Phase 0 contract · Last updated: 2026-12-18
 > This document is the source of truth for vision and scope. Every later decision must trace back to it.
 
 ## 1. Vision
@@ -25,15 +25,18 @@ Information lives in scattered social posts and word of mouth. The pageant lacks
 1. Demonstrate the end-to-end business flow clickably, with no real backend.
 2. Look modern, polished and professional enough to sell the idea.
 3. Show visitors, voters, contestants, and the admin the value each role gets.
-4. Enforce and make visible the core business rules: registration states, fair seeded draw, phone-verified voting, threshold elimination, refunds, winner announcement.
+4. Enforce and make visible the core business rules: registration states, fair seeded draw, phone-verified voting, threshold elimination, refunds, and winner appointment after the physical show.
 5. Keep a clean seam so the mock service layer can be replaced with real HTTP calls without rewriting the UI.
+
+**Winner boundary (business owner, 2026-12-18):** the platform does not decide the winner from online votes. Voting is a selection draw for who proceeds to the physical show. The winner is decided and announced at the physical show and then appointed on the platform by an admin in one tap (Hall of Fame). No congratulation emails are sent in the prototype.
 
 ## 4. Non-goals (prototype)
 
 - Real payments (no Paystack/Flutterwave integration).
 - Real SMS OTP delivery.
 - Real authentication or security hardening.
-- Image upload, processing, or storage.
+- Image upload, processing, or storage; real identity-document upload or verification.
+- Real email or SMS notifications, including congratulation emails.
 - Production hosting, analytics, SEO, or legal/compliance work.
 - Multi-admin roles or granular permissions.
 - A public API or real database.
@@ -43,14 +46,14 @@ Information lives in scattered social posts and word of mouth. The pageant lacks
 
 | Role | Description | Primary needs |
 |---|---|---|
-| **Visitor** | Anyone browsing the pageant | See what is happening, meet contestants, read news, view past winners and the founder |
-| **Voter** | A visitor who supports a contestant | Verify a phone number once, vote, get clear confirmation, avoid double voting |
-| **Contestant** | An aspiring participant | Create a profile, pay the fee, track status, share a voting link, watch votes |
-| **Admin** | The boss or pageant team | Configure editions, run a fair draw, confirm threshold outcomes, announce the winner, manage content, inspect audit trail |
+| **Visitor** | Anyone browsing the pageant | See what is happening, meet contestants (photos, about, socials), read news, view past winners and the founder |
+| **Voter** | A visitor who supports a contestant | Verify a phone number once, vote to support a contestant's place at the physical show, get clear confirmation, avoid double voting |
+| **Contestant** | An aspiring participant | Create a profile with identity details, about, photos, and socials; pay the fee; track status; share a voting link; watch votes |
+| **Admin** | The boss or pageant team | Configure editions, run a fair draw, confirm threshold outcomes, appoint the physical-show winner to the Hall of Fame, manage content, inspect audit trail |
 
 ## 6. Success criteria for the demo
 
-- The boss can experience the whole story (edition setup → registration → draw → voting → threshold → winner) in about five minutes using the Demo Control Panel.
+- The boss can experience the whole story (edition setup → registration → draw → voting → threshold → winner appointment after the physical show) in about five minutes using the Demo Control Panel.
 - Every route in `docs/05-pages-and-user-flows.md` is reachable and functional with sample data.
 - Business rules fail safely and explain themselves in the UI (for example: voting closed, already voted, below threshold).
 - The site is usable at 360 px, 768 px and 1280 px widths.
@@ -82,7 +85,9 @@ Information lives in scattered social posts and word of mouth. The pageant lacks
 - **Registration** — a contestant's paid entry into one edition, carrying a status through the lifecycle.
 - **Draw** — the seeded random selection of exactly N finalists from paid registrations.
 - **Finalist** — a selected contestant who competes in the edition.
-- **Threshold** — the minimum number of valid votes a finalist needs to remain in the edition after voting closes.
+- **Threshold** — the minimum number of valid votes a finalist needs to proceed to the physical show after voting closes.
+- **Physical show** — the in-person Miss Otukpo event where the winner is decided and announced. The platform does not decide the winner from online votes.
+- **Winner appointment** — the admin's one-tap action moving the physical-show winner's profile to the Hall of Fame (`method: "physical_pageant"`); it completes the edition.
 - **Carried over** — a finalist dropped by the threshold who is flagged for the next season.
 - **Vote** — an append-only record tying a verified phone hash to one contestant in one edition; it may be marked invalid with a logged reason but is never edited or deleted.
 - **Sample data** — fictional content generated for the prototype; never presented as real.

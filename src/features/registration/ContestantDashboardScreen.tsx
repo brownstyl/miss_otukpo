@@ -152,7 +152,7 @@ export function ContestantDashboardScreen({
                   Hall of Fame
                 </Link>
               ) : null}
-              {registration?.status === "finalist" ? (
+              {registration?.status === "finalist" || registration?.status === "winner" ? (
                 <Link
                   to={`/contestants/${profile.id}`}
                   className={buttonVariants({ variant: "outline", size: "sm" })}

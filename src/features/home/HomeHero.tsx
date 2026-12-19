@@ -16,13 +16,14 @@ export function HomeHero({ edition, badge }: { edition: Edition; badge?: ReactNo
   return (
     <section className="relative isolate min-h-svh overflow-hidden bg-forest-950 text-on-brand">
       {/*
-        Media chain: video → poster → stage reel. Uses the segment clip present
-        in public/media; the stage reel renders only if both the video and the
-        poster fail to load (or motion/save-data suppresses the video).
+        Media chain: video → poster → stage reel. The processed renditions are
+        git-ignored, so a fresh clone has none: the poster paints first and the
+        stage reel renders if both files are absent. Motion/save-data visitors
+        get the poster only.
       */}
       <BackgroundVideo
-        desktopSrc="/media/hero-segment.mp4"
-        mobileSrc="/media/hero-segment.mp4"
+        desktopSrc="/media/hero-desktop.mp4"
+        mobileSrc="/media/hero-mobile.mp4"
         posterSrc="/media/hero-poster.jpg"
         fallback={<HeroVideoBackdrop />}
       />
@@ -42,11 +43,12 @@ export function HomeHero({ edition, badge }: { edition: Edition; badge?: ReactNo
               <em className="font-display font-medium italic text-shimmer motion-reduce:text-gold-300">
                 Follow the season.
               </em>{" "}
-              Vote for the crown.
+              Send her to the show.
             </h1>
             <p className="mt-5 max-w-xl text-body-lg text-on-brand/80">
-              One home for {edition.name}: the finalists, the live vote, the rules, and the road to
-              contest night.
+              One home for {edition.name}: the finalists, the road to the physical show, the rules,
+              and contest night. Online votes select who competes at the show; the winner is
+              decided at the physical show.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/contestants" className={buttonVariants({ variant: "accent", size: "lg" })}>

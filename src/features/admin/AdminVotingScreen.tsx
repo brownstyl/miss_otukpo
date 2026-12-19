@@ -73,22 +73,12 @@ export function AdminVotingScreen({ actorId }: { actorId: string }) {
     return ok;
   };
 
-  const handleAnnounce = async (contestantId?: string, reason?: string): Promise<boolean> => {
-    const ok = await voting.announce(contestantId, reason);
-    toast({
-      title: ok ? "Winner announced" : "Could not announce the winner",
-      description: ok ? "The winner was added to the Hall of Fame." : undefined,
-      variant: ok ? "success" : "error",
-    });
-    return ok;
-  };
-
   return (
     <div>
       <PageHeader
         eyebrow="Admin area"
         title="Voting control"
-        description={`Valid votes, invalidation, threshold, no-qualifier resolution, and winner for ${edition.name}.`}
+        description={`Valid votes, invalidation, threshold qualification, and no-qualifier resolution for ${edition.name}. The winner is decided at the physical show and appointed from registrations.`}
         actions={
           <div className="flex flex-wrap gap-2">
             <EditionStatusBadge status={edition.status} />
@@ -175,16 +165,7 @@ export function AdminVotingScreen({ actorId }: { actorId: string }) {
       </div>
 
       <div className="mt-6">
-        <WinnerPanel
-          edition={edition}
-          confirmed={voting.thresholdConfirmed}
-          winner={voting.winner}
-          preview={voting.winnerPreview}
-          names={voting.names}
-          leaderboard={voting.leaderboard}
-          pending={voting.pending}
-          onAnnounce={handleAnnounce}
-        />
+        <WinnerPanel winner={voting.winner} names={voting.names} />
       </div>
 
       <InvalidateVoteModal
