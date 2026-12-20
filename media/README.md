@@ -42,6 +42,17 @@ node scripts/make-hero-video.mjs --source media/source/pageant-source.mp4
 HERO_SOURCE=media/source/pageant-source.mp4 node scripts/make-hero-video.mjs
 ```
 
+## Hero clip slideshow (Part C)
+
+The hero now plays a ten-slide playlist rendered as separate files under `public/media/reel/` (`slide-01-desktop.mp4`, `slide-01-mobile.mp4`, …, `slide-01-poster.jpg`). The clip list lives in `media/hero.reel.json` (git-ignored); copy the example and fill in approved start times:
+
+```sh
+cp media/hero.reel.example.json media/hero.reel.json
+node scripts/make-hero-reel.mjs
+```
+
+The script prints per-slide sizes plus the desktop total (≤ 12 MB), mobile total (≤ 6 MB), and slide 1 mobile (≤ 600 KB) budgets. Render only after the clip windows are approved.
+
 ## Outputs
 
 Written to `public/media/` (git-ignored):

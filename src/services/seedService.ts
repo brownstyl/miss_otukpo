@@ -23,10 +23,11 @@ import {
   buildWinners,
 } from "@/mocks/seedContent";
 import { selectFinalistsBySeed } from "@/domain/draw";
-import { at, createSalt, SAMPLE_SEED } from "@/mocks/seedUtils";
+import { at, createSalt, reanchorSeedBase, SAMPLE_SEED } from "@/mocks/seedUtils";
 
 export function ensureSeeded(): void {
   if (readMeta()) return;
+  reanchorSeedBase();
 
   const salt = createSalt();
   const { users, profiles, admin, historicalWinnerIds } = buildPeople(salt);

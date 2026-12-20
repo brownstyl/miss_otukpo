@@ -1,6 +1,6 @@
 # Miss Otukpo — UI/UX Design Direction
 
-> Phase 0 contract · Last updated: 2026-12-19
+> Phase 0 contract · Last updated: 2026-12-20
 > Mood: elegant, celebratory, modern, unmistakably Nigerian, never tacky. Premium editorial layout with restrained motion.
 
 ## 1. Design principles
@@ -109,14 +109,16 @@ The site ships with **light and dark** themes as first-class options. A first vi
 
 The home hero's flat green background is replaced by owner-supplied footage with a brand scrim. The video is **decorative**: it is `aria-hidden="true"`, carries no audio, and therefore needs no captions.
 
+The hero now plays a **slide playlist** (Part C of the local change request): ten 10-second slides rendered as separate files under `public/media/reel/` (`slide-NN-desktop.mp4`, `slide-NN-mobile.mp4`, plus `slide-01-poster.jpg`). Two stacked video elements cross-fade over about 800 ms; only slide 1 loads first, slide N+1 preloads while slide N plays, and the playlist loops back to slide 1. The playlist is configurable in `src/features/home/heroSlides.ts` (`HERO_SLIDE_COUNT`, `HERO_SLIDE_SECONDS`, `HERO_TRANSITION_MS`).
+
 - **Scrim.** A gradient overlay in `green-900` keeps hero text readable on every frame. Hero text stays ivory in both themes. Scrim opacity is tuned so display and body text meet WCAG AA against the **brightest sampled frames** of the clip, not against an average frame.
 - **Measured ratios.** The brightest-frame samples and resulting ratios are recorded here in Step 2 of the hero change request, before the component ships. They are deliberately left unstated until measured; no ratio in this section may be assumed.
-- **Renditions.** Two files are produced — a desktop rendition (target 1280×720, ≤ 12 MB) and a phone rendition (target 854×480, ≤ 6 MB) — plus a poster image. **Renditions are source-aware: the pipeline never encodes larger than the source resolution**, so 480p footage yields 854×480 and 640×360 rather than an upscale, and the summary table reports both the requested and the chosen size. The rendition is chosen in JavaScript with `matchMedia`; the `media` attribute of `<source>` is not used, because browsers ignore it for video.
+- **Renditions.** Each slide is rendered at a desktop target (1280×720) and a phone target (854×480) with budgets of ≤ 12 MB desktop total, ≤ 6 MB mobile total, and slide 1 mobile ≤ 600 KB. **Renditions are source-aware: the pipeline never encodes larger than the source resolution**, so 480p footage yields 854×480 and 640×360 rather than an upscale. The rendition is chosen in JavaScript with `matchMedia`; the `media` attribute of `<source>` is not used, because browsers ignore it for video.
 - **Poster first.** The poster paints first as the LCP element, then the video starts. The hero height is reserved before media loads, so there is no layout shift.
-- **Fallback chain.** Video → poster → **stage reel**. The stage reel (see §6) is the final fallback rather than a flat gradient, so the hero always shows something on-brand. A missing file, a network error, or a fresh clone without media must all render correctly and silently; no broken box and no console noise. The site works with the video files absent.
+- **Fallback chain.** Slide videos → poster → **stage reel**. The stage reel (see §6) is the final fallback rather than a flat gradient, so the hero always shows something on-brand. A missing file, a network error, or a fresh clone without media must all render correctly and silently; no broken box and no console noise. The site works with the video files absent.
 - **Assessed footage.** Footage supplied for this change was reviewed against these requirements and **not adopted**: it carried broadcaster branding and on-screen captions, and its composition left no calm area for the headline. No footage is approved for the hero, so `public/media/` stays empty and the stage reel renders. The pipeline remains ready for licensed footage from the owner.
 - **Motion and data.** With `prefers-reduced-motion: reduce`, or when the browser reports `saveData`, only the poster is shown and the video is not loaded at all.
-- **Pause control.** Moving content that autoplays for more than five seconds needs a pause control (WCAG 2.2.2), so a visible, keyboard-accessible Pause/Play button with an accessible name sits on the hero. The video also pauses when the tab is hidden or the hero scrolls out of view, and resumes when it returns.
+- **Pause control.** Moving content that autoplays for more than five seconds needs a pause control (WCAG 2.2.2). The hero carries a small icon-only Pause/Play button (about 32 px, bottom-right, 40 % opacity, full opacity on hover and keyboard focus) with an accessible name; it is keyboard operable. The media also pauses when the tab is hidden or the hero scrolls out of view, and resumes when it returns. No other visible controls or labels sit on the hero; a small "Placeholder footage" note lives in the footer.
 
 ### Logo
 
