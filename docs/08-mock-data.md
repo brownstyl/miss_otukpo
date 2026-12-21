@@ -242,4 +242,3 @@ The home hero can play a background video. That media is **not** part of this do
 - **Video rights: [TO CONFIRM BY OWNER]** — this line stays until the owner replaces it.
 - Processed outputs live in `public/media/` and are git-ignored; intermediates live in the git-ignored `media/` work area. Nothing enters the seeded `localStorage` dataset, and no seed snapshot, test fixture, or demo snapshot references video.
 - When media is absent, the hero shows the poster, or the on-brand stage reel when there is no poster. This is expected behavior, not an error state, and it must not surface a warning to the visitor.
-- The hero plays a slide playlist rendered to `public/media/reel/` (`slide-NN-desktop.mp4`, `slide-NN-mobile.mp4`, `slide-01-poster.jpg`). Like the single-video files these are git-ignored and never described as sample data. `scripts/make-hero-reel.mjs` produces them from an approved clip list in `media/hero.reel.json`.
