@@ -15,7 +15,6 @@ coverage
 media/source/
 media/work/
 media/hero.clips.json
-media/hero.reel.json
 
 # Processed media outputs are git-ignored; public/media/.gitkeep stays tracked.
 public/media/*
