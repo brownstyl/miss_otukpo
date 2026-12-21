@@ -31,9 +31,6 @@ export function SiteFooter() {
               <span className="h-1.5 w-1.5 rounded-full bg-gold-300" aria-hidden="true" />
               Prototype: sample data
             </p>
-            <p className="mt-3 text-caption text-on-brand/60">
-              Placeholder footage — not for publication.
-            </p>
           </div>
 
           <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
