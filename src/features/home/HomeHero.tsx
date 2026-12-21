@@ -1,16 +1,10 @@
 import type { ReactNode } from "react";
 import { ArrowRight, Crown } from "lucide-react";
 import { Link } from "react-router-dom";
-import { HeroSlideshow } from "@/components/ui/HeroSlideshow";
+import { BackgroundVideo } from "@/components/ui/BackgroundVideo";
 import { Countdown } from "@/components/ui/Countdown";
 import { buttonVariants } from "@/components/ui/buttonVariants";
 import { HeroVideoBackdrop } from "@/features/home/HeroVideoBackdrop";
-import {
-  HERO_POSTER_SRC,
-  HERO_SLIDE_SECONDS,
-  HERO_SLIDES,
-  HERO_TRANSITION_MS,
-} from "@/features/home/heroSlides";
 import { formatNaira } from "@/lib/format";
 import { nextMilestone } from "@/lib/dates";
 import type { Edition } from "@/types/models";
@@ -22,16 +16,15 @@ export function HomeHero({ edition, badge }: { edition: Edition; badge?: ReactNo
   return (
     <section className="relative isolate min-h-svh overflow-hidden bg-forest-950 text-on-brand">
       {/*
-        Media chain: slide playlist → poster → stage reel. The reel outputs are
+        Media chain: video → poster → stage reel. The processed renditions are
         git-ignored, so a fresh clone has none: the poster paints first and the
         stage reel renders if both files are absent. Motion/save-data visitors
         get the poster only.
       */}
-      <HeroSlideshow
-        slides={HERO_SLIDES}
-        posterSrc={HERO_POSTER_SRC}
-        slideMs={HERO_SLIDE_SECONDS * 1000}
-        transitionMs={HERO_TRANSITION_MS}
+      <BackgroundVideo
+        desktopSrc="/media/hero-desktop.mp4"
+        mobileSrc="/media/hero-mobile.mp4"
+        posterSrc="/media/hero-poster.jpg"
         fallback={<HeroVideoBackdrop />}
       />
 
