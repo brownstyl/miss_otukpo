@@ -79,13 +79,13 @@ This is a **front-end prototype** meant to show the idea to the organiser before
 
 ### Hero background video
 
-The home hero plays a muted, looping background **slide playlist** (ten 10-second slides rendered as separate files under `public/media/reel/`, cross-faded over about 800 ms) behind the heading and countdown, with a brand scrim for text contrast, a small icon-only pause control, and a poster that paints first. When no media is present — as in a fresh clone — the hero falls back to the poster and then to the on-brand stage reel, and the site runs normally.
+The home hero plays a muted, looping background video behind the heading and countdown, with a brand scrim for text contrast, a Pause/Play control, and a poster that paints first. When no media is present — as in a fresh clone — the hero falls back to the poster and then to the on-brand stage reel, and the site runs normally.
 
 The video is **supplied by the project owner** and is **not included in this repository**. It is not sample data. Footage assessed for this change was **not adopted**: it carried broadcaster branding and on-screen captions and left no calm area for the headline. No footage is currently approved, so the hero falls back to its poster, then to the on-brand stage reel.
 
 **Video rights: [TO CONFIRM BY OWNER]**
 
-Processed files, when present, live in `public/media/reel/` (`slide-NN-desktop.mp4`, `slide-NN-mobile.mp4`, `slide-01-poster.jpg`). The pipeline that produces them is developer tooling in `scripts/` (`make-hero-reel.mjs`); it requires `ffmpeg`, is never part of the app bundle, and is documented in `media/README.md`.
+Processed files, when present, live in `public/media/` (`hero-desktop.mp4`, `hero-mobile.mp4`, `hero-poster.jpg`). The pipeline that produces them is developer tooling in `scripts/`; it requires `ffmpeg`, is never part of the app bundle, and is documented in `media/README.md`.
 
 ### Testing on a real phone
 
